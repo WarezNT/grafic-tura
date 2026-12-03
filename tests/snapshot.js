@@ -20,6 +20,9 @@ async function runSnapshot() {
   applyOrgToDOM();
 
   const snapUI = name => {
+    // Starea de pliere a secțiunilor din sumar nu face parte din comportamentul testat: altfel
+    // hash-ul depinde de ce a deschis utilizatorul în profilul lui (fals pozitiv).
+    summaryCardsOpen = true; summaryTableOpen = false; summaryYearOpen = false;
     render();
     const g = id => ($(id) ? $(id).innerHTML : '');
     out[name] = {

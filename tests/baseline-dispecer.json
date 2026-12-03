@@ -102,8 +102,8 @@
     "org": "c8ec5a6f",
     "add": "fd093843",
     "edit": "ac2070a9",
-    "changelog": "697461f7",
-    "help": "f0a00d61"
+    "changelog": "ada70dea",
+    "help": "e2ec6a72"
   },
   "d-n7-nov:xlsx": "eae0529d",
   "d-n7-nov-co:xlsx": "a8db2646",
@@ -145,7 +145,7 @@
       "st": "69021956",
       "msg": "68aa7625"
     },
-    "exportFull": "60055cb2",
+    "exportFull": "8f944581",
     "exportMonth": "bce16afc",
     "importFull": {
       "st": "41c6c90f",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "438bcf60",
-    "len": 65273
+    "hash": "a9a41f2b",
+    "len": 65487
   }
 }

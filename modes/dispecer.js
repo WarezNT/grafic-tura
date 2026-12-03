@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.4';
+const APP_VERSION = 'V2026.12.5';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -370,6 +370,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.5': {
+    title: 'Înghețare robustă la angajați noi',
+    items: [
+      { icon: '🧊', text: 'Dacă adaugi un dispecer după ce semestrul e generat, lunile deja încheiate rămân neatinse. Noul dispecer apare doar în lunile generate de acum înainte (sau după „Curăță" + „Generare" pe luna dorită).' },
+      { icon: 'ℹ️', text: 'Când o lună e doar pe jumătate generată, confirmarea spune explicit că se completează de la prima zi lipsă și că restul lunii se regenerează.' }
+    ]
+  },
   'V2026.12.4': {
     title: '6 luni pe semestre calendaristice',
     items: [
@@ -634,6 +641,7 @@ function defaultState() {
     schedule: {},
     preservedCOCM: {},
     pinned: {},
+    generatedMonths: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),
@@ -1057,9 +1065,11 @@ function renderGapList(y, m) {
   el.innerHTML = lines.map(esc).join('<br>');
 }
 
-// O lună e „completă" când fiecare angajat are o intrare în fiecare zi. Doar lunile complete
-// sunt înghețate de butonul „6 luni"; cele lipsă/parțiale se completează.
+// O lună e „completă" când a fost generată până la capăt (marcaj) sau, pentru statele vechi fără
+// marcaj, când fiecare angajat are o intrare în fiecare zi. Marcajul e important: după ce adaugi
+// un angajat, lunile vechi rămân înghețate — nu devin brusc „incomplete".
 function monthComplete(y, m) {
+  if (isMonthGenerated(y, m)) return true;
   const n = state.employees.length;
   if (!n) return false;
   const dim = daysInMonth(y, m);
@@ -1090,11 +1100,18 @@ function generateSixMonths() {
   }
   const semMonths = semester === 1 ? s1 : s2;
   const frozenMonths = done(semMonths);
+  const partialMonths = months.filter(m => {
+    if (monthComplete(y, m)) return false;
+    const dim = daysInMonth(y, m);
+    for (let d = 1; d <= dim; d++) { if (state.schedule[dateKey(y, m, d)]) return true; }
+    return false;
+  });
 
   let msg = (semester === 1
     ? 'Completez semestrul I ' + y + ': ' + names(months) + '.'
     : 'Semestrul I e complet. Generez semestrul II ' + y + ': ' + names(months) + '.')
-    + (frozenMonths.length ? ' Lunile deja complete (' + names(frozenMonths) + ') rămân neatinse.' : '');
+    + (frozenMonths.length ? ' Lunile deja complete (' + names(frozenMonths) + ') rămân neatinse.' : '')
+    + (partialMonths.length ? ' Lunile parțiale (' + names(partialMonths) + ') se completează de la prima zi lipsă, iar restul lunii se regenerează.' : '');
   if (semester === 2) {
     msg += ' Ianuarie–iunie rămân neatinse; echilibrarea continuă din ianuarie, ca să recuperezi diferențele.';
     const now = new Date();

@@ -124,7 +124,8 @@ dimineața de 6h) la n ≥ 5.
 - `▶▶ 6 luni`: completează semestrele calendaristice ale anului afișat — întâi I (ian–iun), apoi II
   (iul–dec) când primul e complet. Nu regenerează lunile complete și nu șterge nimic; lunile lipsă
   sau parțiale se completează. Echilibrarea continuă din ianuarie, ca semestrul II să compenseze
-  diferențele din primul semestru.
+  diferențele din primul semestru. Marcajul `state.generatedMonths` ține lunile înghețate și după
+  adăugarea unui angajat nou (acesta apare doar în lunile generate ulterior).
 - Tabel: un rând pe dispecer, o coloană pe zi, dropdown per celulă (`L, T1+T4, T2, T3, T4, IL, EMP, Z, A`;
   `CO`/`CM` doar în zilele lucrătoare). Coloane finale: Lucrate, CO/CM, Normă.
 - Sub tabel: legendă, sărbători legale, carduri + două tabele de statistici: „Statistici ture — <luna>”

@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-const COMMIT_COUNT = 147;
+const COMMIT_COUNT = 148;
 
 const DB_VERSION = 1;
 
@@ -128,6 +128,74 @@ function dateKey(year, month, day) {
   return year + '-' + pad(month) + '-' + pad(day);
 }
 
+function monthKey(year, month) {
+  return year + '-' + pad(month);
+}
+
+// O lună e „plină" dacă fiecare angajat are o intrare în fiecare zi. Se folosește la migrarea
+// statelor vechi (fără marcaj de lună generată), nu la înghețarea propriu-zisă.
+function monthFullyFilled(s, year, month) {
+  const n = s.employees ? s.employees.length : 0;
+  if (!n) return false;
+  const dim = daysInMonth(year, month);
+  for (let d = 1; d <= dim; d++) {
+    const day = s.schedule && s.schedule[dateKey(year, month, d)];
+    if (!day || Object.keys(day).length < n) return false;
+  }
+  return true;
+}
+
+function inferGeneratedMonths(s) {
+  const out = {};
+  const seen = new Set();
+  for (const k in (s.schedule || {})) {
+    const p = k.slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(p) || seen.has(p)) continue;
+    seen.add(p);
+    const y = parseInt(p.slice(0, 4), 10), m = parseInt(p.slice(5, 7), 10);
+    if (monthFullyFilled(s, y, m)) out[p] = true;
+  }
+  return out;
+}
+
+// Marcajele existente sunt autoritative (o lună rămâne înghețată și după ce adaugi un angajat).
+// Pentru state-urile foarte vechi, fără marcaje, le deducem o singură dată din grafic.
+function sanitizeGeneratedMonths(g, s) {
+  const hasData = p => Object.keys(s.schedule || {}).some(k => k.startsWith(p + '-'));
+  const out = {};
+  if (g && typeof g === 'object' && !Array.isArray(g)) {
+    for (const p in g) {
+      if (!/^\d{4}-\d{2}$/.test(p) || !g[p]) continue;
+      if (hasData(p)) out[p] = true;
+    }
+  }
+  const inferred = inferGeneratedMonths(s);
+  for (const p in inferred) { if (!(p in out)) out[p] = true; }
+  return out;
+}
+
+function markMonthGenerated(year, month) {
+  if (!state.generatedMonths) state.generatedMonths = {};
+  state.generatedMonths[monthKey(year, month)] = true;
+}
+
+function unmarkMonthGenerated(year, month) {
+  if (state.generatedMonths) delete state.generatedMonths[monthKey(year, month)];
+}
+
+function isMonthGenerated(year, month) {
+  return !!(state.generatedMonths && state.generatedMonths[monthKey(year, month)]);
+}
+
+// Validează nu doar forma YYYY-MM-DD, ci și data reală (2026-02-30 nu există).
+function isValidDateKey(dk) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return false;
+  const y = +dk.slice(0, 4), m = +dk.slice(5, 7), d = +dk.slice(8, 10);
+  if (y < 1900 || y > 2099) return false;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() + 1 === m && dt.getDate() === d;
+}
+
 function getMonthName(m) {
   const names = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
   return names[m - 1];
@@ -161,7 +229,7 @@ function sanitizePinned(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
   const maxV = (typeof SHIFT_NAMES !== 'undefined' ? SHIFT_NAMES.length : 11) - 1;
   for (const dk in p) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+    if (!isValidDateKey(dk)) continue;
     const src = p[dk];
     if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
     const day = {};
@@ -829,7 +897,7 @@ function clearSchedule() {
     const parts = k.split('-');
     return +parts[0] === y && +parts[1] === m;
   });
-  if (keysToDelete.length === 0) return;
+  if (keysToDelete.length === 0) { unmarkMonthGenerated(y, m); return; }
   const mn = ['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'][m];
   if (!confirm('Ștergeți turele generate pentru ' + mn + ' ' + y + '? (' + MODE.words.keptLong + ' introduse și turele fixate manual se păstrează.)')) return;
   keysToDelete.forEach(k => {
@@ -844,6 +912,7 @@ function clearSchedule() {
   // necondiționat state.gen* cu variabilele de modul, deci un reset doar pe state.* era anulat
   // instant (bug găsit la audit: după Curăță, butoanele de generare rămâneau active, iar un
   // "Ziua →" scria o zi orfană într-o lună altfel goală).
+  unmarkMonthGenerated(y, m);
   state.genDay = 0; state.genStats = null; state.genYear = 0; state.genMonth = 0; state.genDim = 0;
   genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
   updateButtons();
@@ -1091,6 +1160,7 @@ function startGeneration() {
   genMonth = month;
   updateButtons();
   if (firstEmpty > dim) {
+    markMonthGenerated(year, month);
     setStatus('Toate zilele sunt deja generate.', 'info');
   } else {
     setStatus('Generare pornită. Ziua ' + firstEmpty + '/' + genDim + '. Apasă „Ziua următoare" sau „Generare grafic totală"', 'info');
@@ -1148,6 +1218,7 @@ function generateNextDay() {
   genDay++;
   if (genDay > genDim) {
     genDay = genDim;
+    markMonthGenerated(genYear, genMonth);
     updateButtons();
     setStatus('Grafic generat complet pentru ' + getMonthName(genMonth) + ' ' + genYear + '.', 'success');
   } else {
@@ -1168,6 +1239,7 @@ function generateAll() {
     genDay = d + 1;
   }
   genDay = genDim;
+  markMonthGenerated(genYear, genMonth);
   updateButtons();
   setStatus('Generare grafic totală completă: zilele ' + from + '–' + genDim + ' generate.', 'success');
   render();
@@ -1563,7 +1635,7 @@ function sanitizeSchedule(schedule) {
   const maxV = (typeof SHIFT_NAMES !== 'undefined' ? SHIFT_NAMES.length : 11) - 1;
   if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule)) return { schedule: out, dropped };
   for (const dk in schedule) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) { dropped++; continue; }
+    if (!isValidDateKey(dk)) { dropped++; continue; }
     const src = schedule[dk];
     if (!src || typeof src !== 'object' || Array.isArray(src)) { dropped++; continue; }
     const day = {};
@@ -1585,6 +1657,7 @@ function adoptState(s) {
   migrateState(s);
   const clean = sanitizeSchedule(s.schedule || {});
   s.schedule = clean.schedule;
+  s.generatedMonths = sanitizeGeneratedMonths(s.generatedMonths, s);
   s.pinned = sanitizePinned(s.pinned || {});
   // Angajatii stersi nu trebuie sa lase urme: un id refolosit ar mosteni fixari vechi.
   const ids = new Set(s.employees.map(e => String(e.id)));
@@ -1667,6 +1740,9 @@ function applyJSON(text) {
       document.getElementById('sel-year').value = year;
       genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
       adoptState(state);
+      // Luna importată înlocuiește tot: marcajul de „lună generată" se recalculează.
+      if (monthFullyFilled(state, year, month)) markMonthGenerated(year, month);
+      else unmarkMonthGenerated(year, month);
       saveState();
       render();
       updateButtons();

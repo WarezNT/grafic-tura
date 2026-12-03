@@ -92,8 +92,8 @@
     "org": "f9fba0dd",
     "add": "c688f93",
     "edit": "5400201d",
-    "changelog": "ca0a28ec",
-    "help": "64d39121"
+    "changelog": "932d1baa",
+    "help": "488b90b2"
   },
   "e-t12-sep2": {
     "sched": "ed3db309",
@@ -145,7 +145,7 @@
       "st": "fbb9642a",
       "msg": "68aa7625"
     },
-    "exportFull": "762b9611",
+    "exportFull": "aa83e166",
     "exportMonth": "612d1d6a",
     "importFull": {
       "st": "93fe3c8d",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "715839a7",
-    "len": 74243
+    "hash": "b660fb66",
+    "len": 74457
   }
 }

@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.12.2';
+const APP_VERSION = 'V2026.12.3';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -63,7 +63,10 @@ const MODE = {
     const emp = state.employees.find(e => e.id === empId);
     if (emp) {
       const weekend = dow === 0 || dow === 6;
-      const cfg = (state.config && state.config[emp.category]) || {};
+      // Citim configuratia din inputuri (daca exista), ca validarea sa foloseasca valorile curente,
+      // nu ultimul state.config ramas de la generarea anterioara.
+      const hasInputs = typeof readConfig === 'function' && document.getElementById('cfg-' + (emp.category || 'urban') + '-t1');
+      const cfg = hasInputs ? readConfig(emp.category) : ((state.config && state.config[emp.category]) || {});
       const need = weekend ? ({ 1: cfg.t1 || 0, 2: cfg.t2 || 0 }[v] || 0)
         : ({ 1: cfg.t1 || 0, 2: cfg.t2 || 0, 3: cfg.t1a || 0, 4: cfg.t2a || 0, 7: cfg.c8 || 0 }[v] || 0);
       let others = 0;
@@ -584,6 +587,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.3': {
+    title: 'Validare corectă la fixări',
+    items: [
+      { icon: '🛡️', text: 'Verificarea unei ture fixate manual folosește capacitatea curentă din câmpurile T1/T2/T1A/T2A/8h, nu valorile rămase de la generarea anterioară.' }
+    ]
+  },
   'V2026.12.2': {
     title: 'Ture fixate manual',
     items: [
@@ -890,6 +899,7 @@ function defaultState() {
     schedule: {},
     preservedCOCM: {},
     pinned: {},
+    generatedMonths: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),
