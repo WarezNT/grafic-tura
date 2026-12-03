@@ -52,55 +52,73 @@ Compară 12 chei (5 scenarii de grafic, tabel, sumar, legendă, modale, Excel, a
 markup-ului) cu `tests/baseline-<mod>.json` — **comis în repo** (excepție în `.gitignore`; fără `_` la început,
 fiindcă GitHub Pages nu publică fișierele cu `_`), deci testul merge pe orice clone **și pe site**.
 `diffs: []` = comportament identic. După o schimbare VOITĂ de comportament sau de markup,
-regenerează baseline-urile cu `node tools/harness/make-baseline.mjs` (rulează în Chrome real, ca să prindă și
-hash-urile Excel) și verifică imediat cu `--verify` (poți da și un URL: `--verify https://wareznt.github.io/grafic-tura/`). **Atenție**: testul își înlocuiește starea cu scenarii
+regenerează baseline-urile din `..\Tools\harness` cu `node make-baseline.mjs` (rulează în jsdom,
+inclusiv hash-urile Excel — nu cere Chrome) și verifică imediat cu `--verify` (local; pentru site
+folosește Browser pane). **Atenție**: testul își înlocuiește starea cu scenarii
 (`state.employees`/`state.schedule`, `saveOrg`) — rulează-l într-un profil de browser separat, nu pe datele
 reale. Atenție și la cache: JS-urile se cer cu `{cache:'reload'}`.
 
-## Harness headless (fără browser) — `PJ\tools\harness`
+## Harness headless (fără browser) — `..\Tools\harness`
 
 Testarea din Browser pane cere un browser; harness-ul rulează aceleași funcții ale aplicației
-într-un DOM simulat (jsdom), deci merge și dintr-un terminal. **Stă în afara repo-ului**
-(`C:\Users\OMFG\Documents\PJ\tools\harness`) — `node_modules` nu are ce căuta în proiect, iar
-`package.json` ar fi oricum ignorat de `*.json` din `.gitignore`.
+într-un DOM simulat (jsdom), deci merge și dintr-un terminal. **Stă în afara repo-ului**, în
+`..\Tools\harness` (folder frate cu `Grafic_tura`) — `node_modules` nu are ce căuta în proiect,
+iar `package.json` ar fi oricum ignorat de `*.json` din `.gitignore`. Nu se comite.
+Prima dată: `cd ..\Tools\harness; npm install`.
 
 Cum funcționează: `lib/load.mjs` citește **ordinea scripturilor direct din `index.html` /
 `dispecer.html`**, le încarcă pe rând ca `<script>` (deci `const`/`let` de nivel superior se
-leagă exact ca în browser), blochează `confirm()`, apoi `inject.js` expune `window.__h`
-(`setup`, `generate`, `hours`, `report`). Nimic din proiect nu e modificat.
+leagă exact ca în browser) și adaugă `inject.js`, care expune `window.__h` (`reset`, `generate`,
+`setInterval`, `appStats`, `state`, `manual`, ...). Nimic din proiect nu e modificat; IndexedDB e
+stub-uit, `localStorage` rămâne disponibil pentru testele de pornire a stării.
 
 ```powershell
-cd C:\Users\OMFG\Documents\PJ\tools\harness
-node matrix.mjs              # Exploatare: 6 moduri x 3/4/5 echipaje x Sept+Oct 2026
-node matrix.mjs --dispecer   # Dispecer: 5/6/7/8 persoane x Oct+Nov 2026
-node year.mjs --dispecer 7   # 12 luni generate în secvență, pe aceeași stare
-node year.mjs --exploatare 5
-node audit-disp.mjs          # Dispecer: an întreg, verificări independente (acoperire, odihnă, serii, ore)
-node trace-disp.mjs 4        # Dispecer: primele 14 zile + câte zile libere are fiecare pe an
+cd ..\Tools\harness
+node probe.mjs               # sanity: pagina se incarca, elementele cheie exista, generare fara erori
+node matrix.mjs              # Exploatare: 6 moduri x 3/4/5 echipaje x Sept+Oct 2026 (36 scenarii)
+node matrix.mjs --dispecer   # Dispecer: 5/6/7/8 persoane x Oct+Nov 2026 (8 scenarii)
+node year.mjs --dispecer 7   # 12 luni in secventa, pe aceeasi stare (continuitate)
+node year.mjs --exploatare 5 # idem; optional --mode=rotation5 / rotation / rotation3 / rotation4
+node audit-disp.mjs          # Dispecer: an intreg, verificari independente (acoperire, odihna, serii, ore)
+node trace-disp.mjs 4        # Dispecer: primele 14 zile + cate zile libere are fiecare pe an
 node norma.mjs               # norma pe ambele module (Dispecer 6h/zi, Exploatare 8h/zi) + % acoperit
-node check-7.mjs             # Dispecer 7 oameni: scenarii cu/fără concedii suprapuse
-node make-baseline.mjs       # regenerează tests/baseline-*.json (Chrome real); --verify doar compară
-node verify-state.mjs        # cele 3 căi de pornire a stării: instalare nouă / date corupte / date valide
-node verify-manual.mjs       # manualul vs. cifrele din cod (normă/zi, oct, ian, an, limite, valori de tură)
+node check-7.mjs             # Dispecer 7 oameni: concedii suprapuse
+node verify-state.mjs        # cele 3 cai de pornire: instalare noua / date corupte / date valide
+node verify-manual.mjs       # manualul vs. cifrele din cod (norma/zi, oct, ian, an, limite, valori de tura)
 node verify-shell-stability.mjs  # amprenta de shell nu depinde de datele din profil
-node probe.mjs               # sanity: ce globals/elemente există în pagină
+node make-baseline.mjs       # regenereaza tests/baseline-*.json (jsdom, inclusiv Excel); --verify doar compara
+node check-deploy.mjs        # branch/commit/deployment + versiunile servite de site
+node deploy-status.mjs       # ultimele build-uri Pages + deployment-uri
+node poll-site.mjs 142       # asteapta pana cand site-ul serveste commit-ul #142
 ```
 
-`report()` verifică exact regulile de mai sus: max 4 zile consecutive, max 5 zile/săptămână
-(**doar** Exploatare — regula asta nu există în Dispecer), gap `T2→T1/T1A` (doar Exploatare),
-acoperirea sloturilor (Dispecer: lipsă/dublură pe T1–T4, cu `SLOT_VALUES`), plus spread-ul de ore.
+`lib/analyze.mjs` recalculează **independent** regulile: max 4 zile consecutive, max 5
+zile/săptămână (**doar** Exploatare), gap `T2→T1/T1A` (doar Exploatare), odihna 11h și acoperirea
+sloturilor T1–T4 (Dispecer), ore/lună (inclusiv T4 peste granița de lună) și spread-ul. Orele
+calculate așa sunt comparate cu `getEmployeeStats()` din aplicație.
 
-**Rezultate de referință (2026-10-30, cod la commit `7d6eb9c`)**: Exploatare — 36 de scenarii,
-**0 violări** de consecutive/săptămânal/gap; spread 0–16h (coincide cu cifrele din secțiunea
-`rotation` de mai sus); goluri de acoperire doar la `rotation`/`rotation5`/`rotation4` cu 3
-echipaje (limita documentată: ciclul fix nu poate acoperi capacitatea cerută). Dispecer —
-0 lipsuri, 0 dubluri, 0 încălcări de consecutive, la 5–8 persoane pe tot anul.
+**Rezultate de referință (2026-12-03, commit `ebc9884`)**: Exploatare — 36 scenarii, **0 violări**
+de consecutive/săptămânal/gap; goluri de acoperire doar la `rotation*` cu 3 echipaje (limita
+documentată: ciclul fix nu poate acoperi capacitatea cerută). Dispecer — 0 lipsuri, 0 dubluri,
+0 probleme de odihnă sau serii la 5–8 persoane; an întreg la 7 persoane: **1224–1272h**, spread 48h.
+`make-baseline --verify` → **0 diferențe** față de baseline-urile comise, inclusiv hash-ul Excel
+(jsdom reproduce fidel Chrome-ul).
 
-**Dispecer: `report()` numără acum și dimineața de 6h de după T4** ca zi lucrată (ca
-`isWorkedDay`), altfel regula „max 4 zile la rând" părea respectată când de fapt oamenii lucrau
-până la 24 de zile la rând — vezi `audit-disp.mjs` și V2026.10.12. Verifică ambele:
-`node matrix.mjs --dispecer` (rapid) și `node audit-disp.mjs` (an întreg, recalculează
-independent acoperirea, odihna 11h, seriile, contabilitatea orelor și spread-ul).
+**Bug găsit de harness și reparat în V2026.12.1**: `rebuildGenStats()` pornea doar din zilele
+lunii curente, deci pe 1 ale lunii `yesterday`/`consec` erau `null`/`0` → serii de 5 zile lucrate
+la rând și `T1` după `T2` din ultima zi a lunii precedente. Acum seeding-ul pornește din coada
+lunii precedente (inclusiv seria care traversează granița). Regresie:
+`node year.mjs --exploatare 5 --mode=rotation5` trebuie să dea 0 încălcări.
+
+**Dispecer: analiza numără și dimineața de 6h de după T4** ca zi lucrată (ca `isWorkedDay`),
+altfel regula „max 4 zile la rând" părea respectată când de fapt oamenii lucrau până la 24 de zile
+la rând — vezi `audit-disp.mjs`. Verifică ambele: `node matrix.mjs --dispecer` (rapid) și
+`node audit-disp.mjs` (an întreg, recalculează independent acoperirea, odihna 11h, seriile,
+contabilitatea orelor și spread-ul).
+
+`check-7.mjs` tratează **seriile >4 ca WARN, nu FAIL, când au fost sub 5 oameni disponibili**:
+acoperirea 24h are prioritate, iar aplicația semnalează situația în UI. Dublurile și odihna < 11h
+rămân FAIL în orice scenariu.
 
 **Atenție la cifrele din `DISPECER.md` §4/§12** — cele vechi erau măsurate ÎNAINTE de V2026.10.10,
 când T1 și T4 erau persoane diferite. Acum `valoarea 1 = T1+T4` la aceeași persoană, deci **3 oameni
@@ -194,7 +212,7 @@ Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
 
 Plus IndexedDB (`GraficTuraDB`) ca back-up secundar la `saveState()`.
 
-**Cum pornește `loadState()`** (trei căi, verificate cu `tools/harness/verify-state.mjs`):
+**Cum pornește `loadState()`** (trei căi, verificate cu `..\Tools\harness\verify-state.mjs`):
 nimic în storage → `seedInitialState()` = stare goală + `MODE.seedEmployee()` (angajatul-exemplu, ca
 tabelul să nu fie gol la prima rulare); date corupte (JSON rupt sau formă greșită) → `defaultState()`
 **fără** angajat-exemplu + banner + copia raw-ului în `<STORAGE_KEY>_corrupt_backup`; date valide →
@@ -610,10 +628,10 @@ doar publicarea a eșuat.
 Cum verifici rapid (fără să ghicești):
 
 ```powershell
-cd C:\Users\OMFG\Documents\PJ\tools\harness
+cd ..\Tools\harness
 node check-deploy.mjs      # compară branch-ul, deployments-urile și ce servește site-ul
 node deploy-status.mjs     # ultimele deployment-uri + status (success / failure / error)
-node poll-site.mjs 132     # așteaptă până când site-ul servește commit-ul #132
+node poll-site.mjs 142     # așteaptă până când site-ul servește commit-ul #142
 ```
 
 Remediu: **un push nou** (orice commit; sau „Re-run failed jobs" din fila Actions). Un build reușit
