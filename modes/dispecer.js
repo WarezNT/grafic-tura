@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.1';
+const APP_VERSION = 'V2026.12.2';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -31,6 +31,52 @@ const MODE = {
   weekendNoCount: [5, 6],                // doar CO/CM nu se contorizează în weekend; IL/EMP/Z/A da (6h)
   leaveHoursPerDay() { return NORM_H_PER_DAY; },
   isWorkShift(v) { return v > 0 && (SHIFT_HOURS[v] || 0) > 0; },
+  // Varianta B: validare la editare pentru turele fixate manual (pin). Întoarce lista de
+  // încălcări; nucleul cere confirmarea explicită, apoi păstrează tura.
+  validatePin(dk, empId, v) {
+    const issues = [];
+    const [ys, ms, ds] = dk.split('-').map(Number);
+    const shiftDate = off => { const dt = new Date(ys, ms - 1, ds + off); return dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); };
+    const prevOf = k => {
+      const [yy, mm, dd] = k.split('-').map(Number);
+      const dt = new Date(yy, mm - 1, dd - 1);
+      return dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    };
+    const getV = (id, k) => {
+      if (k === dk && id === empId) return v;
+      const x = (state.schedule[k] || {})[String(id)];
+      return x === undefined ? 0 : x;
+    };
+    const hasT4v = x => x === 1 || x === 4;
+    const covers = (x, t) => t === 1 ? x === 1 : t === 2 ? x === 2 : t === 3 ? x === 3 : (x === 1 || x === 4);
+    // cel mult un dispecer pe tură (T1+T4 acoperă T1 și T4)
+    const slots = v === 1 ? [1, 4] : v === 4 ? [4] : [v];
+    for (const t of slots) {
+      const others = state.employees.filter(e => e.id !== empId && covers(getV(e.id, dk), t)).map(e => e.name);
+      if (others.length) issues.push('slotul ' + SLOT_LABELS[t] + ' e deja acoperit de ' + others.join(', '));
+    }
+    // odihnă minimă 11h, cu ziua de ieri și de mâine
+    const prev = getV(empId, shiftDate(-1)), next = getV(empId, shiftDate(1));
+    const rest = (a, b) => (!SHIFT_SPAN[a] || !SHIFT_SPAN[b]) ? Infinity : 24 + SHIFT_SPAN[b][0] - SHIFT_SPAN[a][1];
+    if (rest(prev, v) < MIN_REST_H) issues.push('doar ' + rest(prev, v) + 'h odihnă față de ' + SHIFT_NAMES[prev] + ' ieri (minim ' + MIN_REST_H + 'h)');
+    if (rest(v, next) < MIN_REST_H) issues.push('doar ' + rest(v, next) + 'h până la ' + SHIFT_NAMES[next] + ' mâine (minim ' + MIN_REST_H + 'h)');
+    // serie de zile lucrate la rând (inclusiv dimineața de după T4)
+    const worked = (id, k) => {
+      const x = getV(id, k);
+      return (x >= 1 && x <= 4) || x >= 7 || hasT4v(getV(id, prevOf(k)));
+    };
+    let before = 0, after = 0;
+    for (let off = 1; off <= 6; off++) { if (!worked(empId, shiftDate(-off))) break; before++; }
+    for (let off = 1; off <= 6; off++) { if (!worked(empId, shiftDate(off))) break; after++; }
+    const run = before + 1 + after;
+    if (run > MAX_CONSEC_DAYS) issues.push('serie de ' + run + ' zile lucrate la rând (maxim ' + MAX_CONSEC_DAYS + ')');
+    // restul blocului care ar urma după valoarea fixată
+    const projected = before + 1 + Math.max(after, BLOCK_REMAINING[v] || 0);
+    if (projected > MAX_CONSEC_DAYS && run <= MAX_CONSEC_DAYS) {
+      issues.push('blocul ar ajunge la ' + projected + ' zile lucrate la rând (maxim ' + MAX_CONSEC_DAYS + ')');
+    }
+    return [...new Set(issues)];
+  },
   // Norma lunară a unui dispecer = zile lucrătoare (L–V, fără sărbători legale) × 6h. Tura standard are 6h
   // (T2/T3); T1+T4 = 12h = două ture. NU se calculează pe zile calendaristice: acoperirea 24h/zi e asigurată
   // de echipă, nu de fiecare om (vezi nota de la avgHoursPerDay și din DISPECER.md §5).
@@ -324,6 +370,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.2': {
+    title: 'Ture fixate manual',
+    items: [
+      { icon: '📌', text: 'O tură aleasă manual rămâne fixată și se păstrează la „Generare” și „Curăță”, ca CO/CM. Marcajul 📌 din colțul celulei arată că e fixată; schimbi în L ca să o deblochezi.' },
+      { icon: '🛡️', text: 'La fixare, aplicația verifică un singur dispecer pe tură, odihna de 11h, max. 4 zile la rând și restul blocului T3→T2→T1+T4; dacă ceva se încalcă, îți arată exact ce și cere confirmarea.' }
+    ]
+  },
   'V2026.12.1': {
     title: 'Statistici pe an, în tabel',
     items: [
@@ -566,6 +619,7 @@ function defaultState() {
     module: 'dispecer',
     schedule: {},
     preservedCOCM: {},
+    pinned: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),
@@ -584,6 +638,7 @@ function migrateState(s) {
   });
   if (!s.schedule) s.schedule = {};
   if (!s.preservedCOCM) s.preservedCOCM = {};
+  if (!s.pinned) s.pinned = {};
   if (s.genDay === undefined) s.genDay = 0;
   if (s.genStats === undefined) s.genStats = null;
   if (s.genYear === undefined) s.genYear = 0;
@@ -635,13 +690,18 @@ function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   }
   const yesterday = e => hasHistory ? (prev[String(e.id)] || 0) : (virtual[e.id] || 0);
   const today = state.schedule[dk];
+  // Sloturile deja acoperite de o fixare manuala nu se mai aloca altcuiva.
+  const pinsToday = (state.pinned && state.pinned[dk]) || {};
+  const covers = (v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : (v === 1 || v === 4);
+  const slotPinned = t => Object.values(pinsToday).some(v => covers(v, t));
   emps.forEach(e => {
     const next = BLOCK_NEXT[yesterday(e)] || 0;
-    if (next > 0) {
+    if (next > 0 && !slotPinned(next)) {
       today[String(e.id)] = next;
       if (!assigned.includes(e.id)) assigned.push(e.id);
     }
   });
+  if (slotPinned(3)) return;   // T3 fixat manual = blocul zilei e deja pornit
   // fără CO/CM în următoarele 2 zile (restul blocului)
   const leaveSoon = e => [1, 2].some(off => {
     const v = (state.schedule[ctx.key(off)] || {})[String(e.id)];
@@ -802,7 +862,11 @@ function rebalanceCoverage(dk, year, month, day) {
   const val = e => today[String(e.id)] || 0;
   if (COVER_SLOTS.every(t => emps.filter(e => val(e) === t).length === 1)) return;
   const ctx = dayContext(year, month, day);
-  const avail = emps.filter(e => val(e) < 5);
+  // Turele fixate manual ramân pe loc: nu intra in redistribuire si nu li se dubleaza slotul.
+  const pins = (state.pinned && state.pinned[dk]) || {};
+  const isPinned = e => String(e.id) in pins;
+  const pinnedCovers = t => emps.some(e => isPinned(e) && pins[String(e.id)] === t);
+  const avail = emps.filter(e => val(e) < 5 && !isPinned(e));
   const hrs = {};
   avail.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
   const can = {}; // can[e.id][t]: poate `e` lucra tura t azi? (tura lui curentă — întotdeauna)
@@ -827,7 +891,7 @@ function rebalanceCoverage(dk, year, month, day) {
       const h = holderOf[t];
       if (!pick[t] && h && !taken.has(h.id)) { final[h.id] = t; taken.add(h.id); }
     }
-    const covered = COVER_SLOTS.filter(t => avail.some(e => final[e.id] === t)).length;
+    const covered = COVER_SLOTS.filter(t => pinnedCovers(t) || avail.some(e => final[e.id] === t)).length;
     let sq = 0, changes = 0;
     avail.forEach(e => {
       const h = hrs[e.id] + (SHIFT_HOURS[final[e.id]] || 0);
@@ -842,6 +906,7 @@ function rebalanceCoverage(dk, year, month, day) {
   const rec = t => {
     if (t > COVER_SLOTS.length) { evaluate(); return; }
     pick[t] = null;
+    if (pinnedCovers(t)) { rec(t + 1); return; }   // slot acoperit deja de o fixare manuala
     rec(t + 1);                                // tura t: nereasignată
     for (const e of avail) {
       if (used.has(e.id) || !can[e.id][t]) continue;

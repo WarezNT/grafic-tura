@@ -197,6 +197,7 @@ MANUALS.exp = {
           <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1, T2, T1A, T2A, CO, CM, 8h, INST</strong>. Modificarea se salvează imediat, iar orele, cardurile și statisticile se actualizează în timp real.</p>
           <p>În weekend (S/D), opțiunile T1A, T2A, 8h, CO, CM și INST nu sunt oferite. Dacă o celulă de weekend are deja CO/CM/INST din date mai vechi sau din extensia automată, se afișează ca L.</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
+          <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, exact ca CO/CM. La fixare aplicația verifică regulile — max. 4 zile la rând, max. 5 zile/săptămână, gap T2→T1/T1A, capacitatea configurată pe grupă și „Forțat 8h” — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L (sau în altă tură) ca să o deblochezi.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🏖️ CO / CM / Instruire pe interval</div>

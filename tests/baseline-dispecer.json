@@ -54,6 +54,28 @@
     "sig": "431dd1ee",
     "title": "28f15985"
   },
+  "d-pinned": {
+    "sched": "30c40ed1",
+    "head": "5722c40e",
+    "body": "ba81a879",
+    "sum": "f84715c3",
+    "legend": "d80f2d5e",
+    "hol": "2c590ca4",
+    "gap": "1f086357",
+    "sig": "431dd1ee",
+    "title": "28f15985"
+  },
+  "d-pinned-clear": {
+    "sched": "30c40ed1",
+    "head": "5722c40e",
+    "body": "ba81a879",
+    "sum": "f84715c3",
+    "legend": "d80f2d5e",
+    "hol": "2c590ca4",
+    "gap": "1f086357",
+    "sig": "431dd1ee",
+    "title": "28f15985"
+  },
   "d-dups": {
     "sched": "69d8734d",
     "head": "5722c40e",
@@ -80,8 +102,8 @@
     "org": "c8ec5a6f",
     "add": "fd093843",
     "edit": "ac2070a9",
-    "changelog": "7ebee1e0",
-    "help": "52d682d3"
+    "changelog": "fecd7e98",
+    "help": "5edd3232"
   },
   "d-n7-nov:xlsx": "eae0529d",
   "d-n7-nov-co:xlsx": "a8db2646",
@@ -107,7 +129,7 @@
     "leaveBad": "65392274",
     "cell": {
       "st": "41c6c90f",
-      "td": "25ba1084",
+      "td": "c3cdcc21",
       "sum": "4e3b5f5"
     },
     "del": {
@@ -117,14 +139,14 @@
     },
     "clear": {
       "st": "f65f33c1",
-      "msg": "534970b0"
+      "msg": "8ae073d2"
     },
     "step": {
       "st": "69021956",
       "msg": "68aa7625"
     },
-    "exportFull": "b1057760",
-    "exportMonth": "301b4906",
+    "exportFull": "60055cb2",
+    "exportMonth": "bce16afc",
     "importFull": {
       "st": "41c6c90f",
       "same": true,
@@ -148,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "574e0616",
-    "len": 62511
+    "hash": "cffd7d6f",
+    "len": 63377
   }
 }
