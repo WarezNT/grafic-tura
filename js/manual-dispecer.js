@@ -219,8 +219,9 @@ MANUALS.disp = {
           <ul class="help-list">
             <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu CO scăzut), câte ture de fiecare tip (T1–T4, CO, CM, IL, EMP, Z, A) și „🎉 Sărb.” (în lună · în an).</li>
             <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, sărbători (lună și an), ore, normă și diferența (±).</li>
+            <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an și diferența (±). Norma anului scade automat CO/CM.</li>
           </ul>
-          <p>Ambele secțiuni se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
+          <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
         </div>
       </div>
 
