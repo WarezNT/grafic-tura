@@ -128,7 +128,8 @@ dimineața de 6h) la n ≥ 5.
   până la luna afișată (doar lunile generate).
 - Ture fixate manual: celula aleasă din dropdown primește marcaj 📌 și se păstrează la generare/Curăță
   (ca CO/CM). `MODE.validatePin` verifică la editare un singur om pe tură, odihna 11h, seriile și
-  restul blocului; dacă ceva se încalcă, utilizatorul confirmă explicit.
+  restul blocului; dacă ceva se încalcă, utilizatorul confirmă explicit. Conflictele rămase
+  (odihnă <11h, dubluri, ture neacoperite) apar ca avertismente sub tabel, cu marcaj „fixat manual”.
 - Bara de jos: Fișiere (JSON), Excel, Print/PDF, Manual, versiune.
 
 ## 7. Funcții eliminate din Dispecer (specifice Exploatare)

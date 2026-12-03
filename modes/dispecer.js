@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.2';
+const APP_VERSION = 'V2026.12.3';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -370,6 +370,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.3': {
+    title: 'Avertismente pentru odihnă',
+    items: [
+      { icon: '⚠️', text: 'Sub tabel apare acum și avertismentul „Odihnă sub 11h între ture”, cu ziua, dispecerul, turele și orele — inclusiv când perechea vine dintr-o tură fixată manual (marcată „fixat manual”).' }
+    ]
+  },
   'V2026.12.2': {
     title: 'Ture fixate manual',
     items: [
@@ -693,10 +699,13 @@ function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   // Sloturile deja acoperite de o fixare manuala nu se mai aloca altcuiva.
   const pinsToday = (state.pinned && state.pinned[dk]) || {};
   const covers = (v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : (v === 1 || v === 4);
+  const slotsOf = v => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
   const slotPinned = t => Object.values(pinsToday).some(v => covers(v, t));
+  // T1+T4 acopera doua sloturi: daca oricare e fixat, continuarea nu se mai scrie (altfel dublura).
+  const slotTaken = v => slotsOf(v).some(slotPinned);
   emps.forEach(e => {
     const next = BLOCK_NEXT[yesterday(e)] || 0;
-    if (next > 0 && !slotPinned(next)) {
+    if (next > 0 && !slotTaken(next)) {
       today[String(e.id)] = next;
       if (!assigned.includes(e.id)) assigned.push(e.id);
     }
@@ -866,6 +875,9 @@ function rebalanceCoverage(dk, year, month, day) {
   const pins = (state.pinned && state.pinned[dk]) || {};
   const isPinned = e => String(e.id) in pins;
   const pinnedCovers = t => emps.some(e => isPinned(e) && pins[String(e.id)] === t);
+  const slotsOf = v => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
+  // T1+T4 acopera T1 si T4: daca oricare slot e fixat manual, nu se mai aloca altcuiva.
+  const slotTakenByPin = t => slotsOf(t).some(s => emps.some(e => isPinned(e) && slotsOf(pins[String(e.id)]).includes(s)));
   const avail = emps.filter(e => val(e) < 5 && !isPinned(e));
   const hrs = {};
   avail.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
@@ -873,7 +885,7 @@ function rebalanceCoverage(dk, year, month, day) {
   avail.forEach(e => {
     can[e.id] = {};
     COVER_SLOTS.forEach(t => {
-      can[e.id][t] = val(e) === t || (ctx.restOk(e, t) && ctx.consecOk(e, t));
+      can[e.id][t] = val(e) === t || (!slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t));
     });
   });
   const holderOf = {};
@@ -948,6 +960,35 @@ function duplicateShifts(year, month) {
   return out;
 }
 
+// Perechi de ture cu odihnă sub minim (11h). Generatorul le respectă, dar o tură fixată manual
+// poate produce o pereche ilegală — o arătăm sub tabel, ca să nu fie nevoie de click pe fiecare celulă.
+function restGaps(year, month) {
+  const out = [];
+  const emps = state.employees;
+  if (!emps.length) return out;
+  const dim = daysInMonth(year, month);
+  for (let d = 1; d <= dim; d++) {
+    const dk = dateKey(year, month, d);
+    const day = state.schedule[dk];
+    if (!day) continue;
+    const pd = new Date(year, month - 1, d - 1);
+    const pk = dateKey(pd.getFullYear(), pd.getMonth() + 1, pd.getDate());
+    const prevDay = state.schedule[pk] || {};
+    const pinToday = (state.pinned && state.pinned[dk]) || {};
+    const pinPrev = (state.pinned && state.pinned[pk]) || {};
+    emps.forEach(e => {
+      const cur = day[String(e.id)] || 0;
+      const prev = prevDay[String(e.id)] || 0;
+      const rest = restBetween(prev, cur);
+      if (rest >= MIN_REST_H) return;
+      const pinned = Object.prototype.hasOwnProperty.call(pinToday, String(e.id))
+        || Object.prototype.hasOwnProperty.call(pinPrev, String(e.id));
+      out.push({ day: d, name: e.name, from: prev, to: cur, rest, pinned });
+    });
+  }
+  return out;
+}
+
 // Avertismente sub tabel: ture neacoperite (după redistribuirea automată) și ture cu mai mulți dispeceri.
 function renderGapList(y, m) {
   const el = document.getElementById('gap-list');
@@ -959,6 +1000,13 @@ function renderGapList(y, m) {
     + gaps.map(g => g.day + '.' + pad(m) + ' (' + g.shifts.join(', ') + ')').join(' • ') + ' — corectează manual din dropdown.');
   if (dups.length) lines.push('⚠️ Ture cu mai mulți dispeceri (regula: cel mult unul pe tură): '
     + dups.map(g => g.day + '.' + pad(m) + ' (' + g.shifts.join(', ') + ')').join(' • ') + '.');
+  // Odihna < 11h — poate apărea din ture fixate manual; generatorul o respectă singur.
+  const rests = restGaps(y, m);
+  if (rests.length) lines.push('⚠️ Odihnă sub ' + MIN_REST_H + 'h între ture: '
+    + rests.slice(0, 12).map(r => r.day + '.' + pad(m) + ' ' + r.name
+      + ' (' + SHIFT_NAMES[r.from] + '→' + SHIFT_NAMES[r.to] + ', ' + r.rest + 'h'
+      + (r.pinned ? ', fixat manual' : '') + ')').join(' • ')
+    + (rests.length > 12 ? ' …' : '') + ' — corectează din dropdown.');
   // Weekend liber legat: doar pentru luni generate complet (toate zilele au intrări pentru toți dispecerii)
   const dim = daysInMonth(y, m);
   const complete = state.employees.length && Array.from({ length: dim }, (_, i) => state.schedule[dateKey(y, m, i + 1)])
@@ -972,21 +1020,30 @@ function renderGapList(y, m) {
   // depășesc 4 zile — consecință matematică, nu bug. Se detectează din grafic (nu din numărul de angajați),
   // ca să prindă și cazul „7 dispeceri, dar 3 în concediu" — acolo e cel mai probabil să apară.
   if (complete) {
-    let worst = 0;
+    const pinAt = (eid, dk) => !!(state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(eid)));
+    let worst = 0, worstPinned = false;
     const names = [];
     state.employees.forEach(e => {
-      let run = 0;
+      let run = 0, runPinned = false;
       for (let d = 1; d <= dim; d++) {
         const dk = dateKey(y, m, d);
         const v = (state.schedule[dk] || {})[String(e.id)] || 0;
-        if ((v >= 1 && v <= 4) || prevDayIsT4(e.id, dk)) run++; else run = 0;
-        if (run > worst) { worst = run; names.length = 0; }
-        if (run === worst && run > MAX_CONSEC_DAYS && !names.includes(e.name)) names.push(e.name);
+        if ((v >= 1 && v <= 4) || prevDayIsT4(e.id, dk)) {
+          run++;
+          if (pinAt(e.id, dk)) runPinned = true;
+          if (run > worst) { worst = run; names.length = 0; worstPinned = runPinned; }
+          if (run === worst && run > MAX_CONSEC_DAYS && !names.includes(e.name)) names.push(e.name);
+        } else { run = 0; runPinned = false; }
       }
     });
     if (worst > MAX_CONSEC_DAYS) {
-      lines.push('ℹ️ Serii de peste ' + MAX_CONSEC_DAYS + ' zile lucrate la rând (până la ' + worst + '), cu dimineața de 6h socotită: '
-        + names.join(', ') + '. Așa se întâmplă când nu sunt ' + MIN_DAYOFF_LEN + ' dispeceri disponibili (concedii, efectiv mic) — acoperirea 24h are prioritate; corectează manual dacă nu e acceptabil.');
+      if (worstPinned) {
+        lines.push('⚠️ Serii de peste ' + MAX_CONSEC_DAYS + ' zile lucrate la rând (până la ' + worst + '), cu dimineața de 6h socotită, inclusiv ture fixate manual: '
+          + names.join(', ') + ' — corectează fixările din dropdown dacă nu e acceptabil.');
+      } else {
+        lines.push('ℹ️ Serii de peste ' + MAX_CONSEC_DAYS + ' zile lucrate la rând (până la ' + worst + '), cu dimineața de 6h socotită: '
+          + names.join(', ') + '. Așa se întâmplă când nu sunt ' + MIN_DAYOFF_LEN + ' dispeceri disponibili (concedii, efectiv mic) — acoperirea 24h are prioritate; corectează manual dacă nu e acceptabil.');
+      }
     }
   }
   el.innerHTML = lines.map(esc).join('<br>');
