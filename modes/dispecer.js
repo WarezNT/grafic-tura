@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.3';
+const APP_VERSION = 'V2026.12.4';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -325,7 +325,7 @@ const MODE = {
     controlsAndAddModal: `      <span style="font-size:11px;font-weight:600;color:var(--text-muted);padding:4px 10px;border-radius:6px;background:var(--ctrl-bg)" data-tooltip="Acoperirea celor 4 ture (24h) este asigurată automat prin rotația T3→T2→T1+T4→liber.">🔁 Acoperire 24h automată — T1+T4 (06–10 și 22–06), T2 (10–16), T3 (16–22)</span>
       <span style="flex:1"></span>
       <button class="btn btn-primary btn-sm" onclick="startGeneration()" data-tooltip="Pornește generarea graficului pentru luna și anul selectate">▶ Generare</button>
-      <button class="btn btn-primary btn-sm" onclick="generateSixMonths()" data-tooltip="Generează dintr-odată 6 luni, începând cu luna afișată; lunile deja generate se păstrează">▶▶ 6 luni</button>
+      <button class="btn btn-primary btn-sm" onclick="generateSixMonths()" data-tooltip="Completează semestrul I (ianuarie–iunie), apoi semestrul II (iulie–decembrie); lunile deja complete rămân neatinse, echilibrarea continuă din ianuarie">▶▶ 6 luni</button>
       <button class="btn btn-outline btn-sm" id="btn-prev-day" onclick="prevDay()" style="display:none" data-tooltip="Întoarce cu o zi înapoi, pentru a regenera ultima zi dacă rezultatul nu e satisfăcător">←</button>
       <button class="btn btn-outline btn-sm" id="btn-next-day" onclick="generateNextDay()" style="display:none" data-tooltip="Generează doar ziua curentă și avansează — verificare pas cu pas">Ziua →</button>
       <button class="btn btn-success btn-sm" id="btn-generate-all" onclick="generateAll()" style="display:none" data-tooltip="Generează dintr-odată toate zilele rămase din lună">Generare totală →</button>
@@ -370,6 +370,14 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.4': {
+    title: '6 luni pe semestre calendaristice',
+    items: [
+      { icon: '▶▶', text: 'Butonul „6 luni" completează întâi semestrul I (ianuarie–iunie), apoi semestrul II (iulie–decembrie), indiferent de luna afișată; nu mai pornește de la luna curentă.' },
+      { icon: '🧊', text: 'Lunile deja complete rămân neatinse: în martie, ianuarie și februarie nu se mai schimbă. Modificările într-o lună completă se fac manual sau cu „Curăță" + „Generare" pe luna respectivă.' },
+      { icon: '⚖️', text: 'Echilibrarea continuă din ianuarie (ore + weekenduri/sărbători), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.' }
+    ]
+  },
   'V2026.12.3': {
     title: 'Avertismente pentru odihnă',
     items: [
@@ -1049,19 +1057,60 @@ function renderGapList(y, m) {
   el.innerHTML = lines.map(esc).join('<br>');
 }
 
-// Generează dintr-odată 6 luni, începând cu luna afișată. Lunile deja generate complet se păstrează
-// (pentru regenerare: „Curăță" luna respectivă). Ciclul curge continuu peste granițele lunilor.
+// O lună e „completă" când fiecare angajat are o intrare în fiecare zi. Doar lunile complete
+// sunt înghețate de butonul „6 luni"; cele lipsă/parțiale se completează.
+function monthComplete(y, m) {
+  const n = state.employees.length;
+  if (!n) return false;
+  const dim = daysInMonth(y, m);
+  for (let d = 1; d <= dim; d++) {
+    const day = state.schedule[dateKey(y, m, d)];
+    if (!day || Object.keys(day).length < n) return false;
+  }
+  return true;
+}
+
+// Completează semestrele calendaristice ale anului afișat: I (ian–iun), apoi II (iul–dec).
+// NU regenerează lunile complete și NU șterge nimic — doar umple lunile lipsă/parțiale.
+// Echilibrarea rămâne continuă din 1 ianuarie (dayContext.yearHours + weekendHolidayShifts),
+// deci semestrul II compensează diferențele din primul semestru.
 function generateSixMonths() {
   if (!state.employees.length) { setStatus('Adaugă cel puțin un dispecer.', 'warn'); return; }
-  const y0 = state.currentYear, m0 = state.currentMonth;
-  if (!confirm('Generezi 6 luni, începând cu ' + getMonthName(m0) + ' ' + y0 + '? Lunile deja generate se păstrează; CO, CM, IL, EMP, Z și A introduse se respectă.')) return;
+  const y = state.currentYear;
+  const s1 = [1, 2, 3, 4, 5, 6], s2 = [7, 8, 9, 10, 11, 12];
+  const todo = months => months.filter(m => !monthComplete(y, m));
+  const done = months => months.filter(m => monthComplete(y, m));
+  const names = list => list.map(m => getMonthName(m)).join(', ');
+
+  let months = todo(s1), semester = 1;
+  if (!months.length) { months = todo(s2); semester = 2; }
+  if (!months.length) {
+    setStatus('Semestrele I și II din ' + y + ' sunt deja generate. Modificările în lunile complete se fac manual sau cu „Curăță" + „Generare" pe luna dorită.', 'info');
+    return;
+  }
+  const semMonths = semester === 1 ? s1 : s2;
+  const frozenMonths = done(semMonths);
+
+  let msg = (semester === 1
+    ? 'Completez semestrul I ' + y + ': ' + names(months) + '.'
+    : 'Semestrul I e complet. Generez semestrul II ' + y + ': ' + names(months) + '.')
+    + (frozenMonths.length ? ' Lunile deja complete (' + names(frozenMonths) + ') rămân neatinse.' : '');
+  if (semester === 2) {
+    msg += ' Ianuarie–iunie rămân neatinse; echilibrarea continuă din ianuarie, ca să recuperezi diferențele.';
+    const now = new Date();
+    if (y === now.getFullYear() && now.getMonth() + 1 < 6) {
+      msg += ' Semestrul II se recomandă din iunie (acum e ' + getMonthName(now.getMonth() + 1) + ').';
+    }
+  }
+  msg += ' Continui?';
+  if (!confirm(msg)) return;
+
   const realConfirm = window.confirm;
   window.confirm = () => true;               // fără întrebarea „Continuați generarea?" la fiecare lună
   const gaps = [];
+  const y0 = state.currentYear, m0 = state.currentMonth;
   try {
-    for (let i = 0; i < 6; i++) {
-      let m = m0 + i, y = y0;
-      while (m > 12) { m -= 12; y++; }
+    for (const m of months) {
       document.getElementById('sel-year').value = y;
       document.getElementById('sel-month').value = m;
       state.currentYear = y; state.currentMonth = m;
@@ -1078,9 +1127,13 @@ function generateSixMonths() {
   genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
   document.getElementById('sel-year').value = y0;
   document.getElementById('sel-month').value = m0;
+  state.currentYear = y0; state.currentMonth = m0;
   updateButtons();
   render();
-  setStatus('Generate 6 luni, începând cu ' + getMonthName(m0) + ' ' + y0 + '.' + (gaps.length ? ' ⚠️ Ture neacoperite în: ' + gaps.join(', ') + '.' : ''), gaps.length ? 'warn' : 'success');
+  setStatus('Semestrul ' + (semester === 1 ? 'I' : 'II') + ' ' + y + ': completate ' + names(months) + '.'
+    + (frozenMonths.length ? ' ' + names(frozenMonths) + ' au rămas neatinse.' : '')
+    + ' Echilibrarea continuă din ianuarie.'
+    + (gaps.length ? ' ⚠️ Ture neacoperite în: ' + gaps.join(', ') + '.' : ''), gaps.length ? 'warn' : 'success');
 }
 
 // Fișierele din aplicația Exploatare (electricieni urban/rural, ture T1A/T2A/8/INST) au alt
