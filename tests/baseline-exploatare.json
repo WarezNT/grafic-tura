@@ -55,7 +55,7 @@
     "title": "146b8969"
   },
   "e-chain-rot3": {
-    "sched": "e5f139a3",
+    "sched": "4631a533",
     "head": "612e0708",
     "body": "7d9ebab",
     "sum": "4d168d4d",
@@ -70,7 +70,7 @@
     "org": "f9fba0dd",
     "add": "c688f93",
     "edit": "5400201d",
-    "changelog": "dd9eb99b",
+    "changelog": "aed5c85",
     "help": "9d771e39"
   },
   "e-t12-sep2": {

@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.10.11';
+const APP_VERSION = 'V2026.12.1';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -536,6 +536,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.1': {
+    title: 'Continuitate corectă între luni',
+    items: [
+      { icon: '🔗', text: 'Rotațiile respectă regulile și la trecerea dintr-o lună în alta: nu mai apar serii de 5 zile lucrate la rând sau T1 imediat după T2 din ultima zi a lunii precedente.' },
+      { icon: '🛡️', text: 'Corecția se aplică la toate modurile de generare, inclusiv când graficul e generat pas cu pas sau reluat dintr-o lună deja începută.' }
+    ]
+  },
   'V2026.10.11': {
     title: 'Manual mai clar',
     items: [
@@ -1326,9 +1333,32 @@ function assignRotationShifts(emps, dk, assigned, day, weekend, cfgs, ROTATION) 
 // startGeneration seta `yesterday` doar dacă `v>0`, lăsând-o stale pe zilele L; varianta din
 // prevDay era corectă). Iterează TOȚI angajații curenți (nu doar cheile prezente în ziua
 // respectivă), ca o zi lipsă/incompletă să reseteze corect `consec`, nu doar s-o sară.
+//
+// Pornește de la coada lunii precedente: altfel, la începutul fiecărei luni (uptoDayExclusive = 1)
+// `yesterday` și `consec` reveneau la null/0 și regulile MAX_CONSEC și gap-ul T2→T1 erau ocolite
+// exact pe 1 ale lunii — apăreau serii de 5+ zile și T1 după T2 din ultima zi a lunii anterioare
+// (bug găsit cu harness-ul headless, year.mjs --mode=rotation*).
+const isWorkedShiftValue = v => (v >= 1 && v <= 4) || v === 7 || v === 8;
+
 function rebuildGenStats(year, month, uptoDayExclusive) {
   const gs = {};
   state.employees.forEach(e => { gs[e.id] = { total: 0, t1: 0, t2: 0, t1a: 0, t2a: 0, c8: 0, inst: 0, yesterday: null, consec: 0 }; });
+  // Starea de la finalul lunii precedente (inclusiv seria care traversează granița).
+  const prevY = month === 1 ? year - 1 : year;
+  const prevM = month === 1 ? 12 : month - 1;
+  const prevDim = daysInMonth(prevY, prevM);
+  state.employees.forEach(e => {
+    const s = gs[e.id];
+    const lastV = (state.schedule[dateKey(prevY, prevM, prevDim)] || {})[String(e.id)];
+    s.yesterday = lastV !== undefined ? lastV : null;
+    let run = 0;
+    for (let back = 0; back < 5; back++) {
+      const d = new Date(prevY, prevM - 1, prevDim - back);
+      const v = (state.schedule[dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate())] || {})[String(e.id)];
+      if (isWorkedShiftValue(v)) run++; else break;
+    }
+    s.consec = run;
+  });
   for (let d = 1; d < uptoDayExclusive; d++) {
     const dk = dateKey(year, month, d);
     const dayData = state.schedule[dk] || {};
@@ -1342,7 +1372,7 @@ function rebuildGenStats(year, month, uptoDayExclusive) {
       else if (v === 7) { s.c8++; s.total++; }
       else if (v === 8) { s.inst++; s.total++; }
       s.yesterday = v !== undefined ? v : null;
-      if (v >= 1 && v <= 4 || v === 7 || v === 8) { s.consec++; } else { s.consec = 0; }
+      if (isWorkedShiftValue(v)) { s.consec++; } else { s.consec = 0; }
     });
   }
   return gs;
