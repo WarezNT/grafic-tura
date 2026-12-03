@@ -111,6 +111,7 @@ MANUALS.disp = {
             <li>Completează întâi lunile lipsă sau parțiale din semestrul I; când acesta e complet, trece la semestrul II.</li>
             <li><strong>Lunile complete rămân neatinse.</strong> În martie, ianuarie și februarie (și martie, dacă e completă) nu se schimbă.</li>
             <li>Pentru modificări într-o lună completă: editezi manual celulele sau faci <em>Curăță</em> pe lună + <em>Generare</em>.</li>
+            <li>Dacă adaugi un dispecer după ce semestrul e generat, lunile vechi rămân înghețate; noul dispecer apare doar în lunile generate de acum înainte (sau după <em>Curăță</em> + <em>Generare</em> pe luna dorită).</li>
             <li><strong>Echilibrarea continuă din ianuarie</strong> (ore + weekenduri/sărbători), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
           </ul>
         </div>

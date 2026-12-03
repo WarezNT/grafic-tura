@@ -204,12 +204,15 @@ Pentru ture fixate manual (pin): `state.pinned['2026-11-10'] = {3:3}` + `state.s
 înainte de generare (sau prin `onShiftChange`); se păstrează și la `clearSchedule()`. În testul de
 instantanee, `reset()` golește `state.pinned` — altfel un pin din scenariul de acțiuni se scurge în
 rularea următoare.
+Marcajele `state.generatedMonths` („lună generată complet”) sunt autoritative pentru înghețarea
+butonului „6 luni”: adăugarea unui angajat nu le șterge, deci lunile vechi rămân neatinse. Pentru
+state-urile vechi se deduc automat la `adoptState()` din lunile deja pline.
 
 ## Persistență date
 
 Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
 
-- `graficTura` (`STORAGE_KEY`) — state-ul principal: `employees`, `schedule`, `config`, `pinned`, etc.
+- `graficTura` (`STORAGE_KEY`) — state-ul principal: `employees`, `schedule`, `config`, `pinned`, `generatedMonths`, etc.
 - `graficTura_version` (`VERSION_KEY`) — ultima versiune văzută de user, pt. popup changelog
 - `graficTura_org` (`ORG_KEY`) — date organizație (formație, șef FOL, responsabil tehnic).
   **Deliberat separat de `state.org`** — vezi „Bug fix: org reset" mai jos.
