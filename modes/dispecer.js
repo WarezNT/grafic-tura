@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.10.18';
+const APP_VERSION = 'V2026.12.1';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -156,6 +156,59 @@ const MODE = {
           + '</tr>';
       });
       return html + '</tbody></table>';
+    },
+    // Tabel cumulat pe anul afișat: de la 1 ianuarie până la luna afișată, doar lunile generate.
+    // Aceleași coloane ca tabelul lunar, ca să compari rapid luna cu totalul anului.
+    statsTableYear(y, m) {
+      const emps = state.employees;
+      if (!emps.length) return '';
+      const counts = {};
+      const months = new Set();
+      emps.forEach(e => { counts[e.id] = new Array(SHIFT_NAMES.length).fill(0); });
+      for (const dk in state.schedule) {
+        if (+dk.slice(0, 4) !== y) continue;
+        const mm = +dk.slice(5, 7);
+        if (mm > m) continue;
+        months.add(mm);
+        const day = state.schedule[dk];
+        emps.forEach(e => {
+          const v = day[String(e.id)];
+          if (Number.isInteger(v) && v >= 0 && v < SHIFT_NAMES.length) counts[e.id][v]++;
+        });
+      }
+      if (!months.size) return '';   // nimic generat în anul afișat: secțiunea nu apare
+      const holTitle = 'Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate';
+      let html = '<table class="stat-table"><thead><tr>'
+        + '<th style="text-align:left">Nume Prenume</th>'
+        + '<th title="Tura 1 (06:00–10:00) — total în an">T1+T4</th><th title="Tura 2 (10:00–16:00) — total în an">T2</th>'
+        + '<th title="Tura 3 (16:00–22:00) — total în an">T3</th><th title="Tura 4 (22:00–06:00) — total în an">T4</th>'
+        + '<th title="Concediu Odihnă — total în an">CO</th><th title="Concediu Medical — total în an">CM</th>'
+        + '<th title="Instruire lunară (6h) — total în an">IL</th><th title="Examinare medicală periodică (6h) — total în an">EMP</th>'
+        + '<th title="Program de zi 08–14 (6h) — total în an">Z</th><th title="Autorizare anuală (6h) — total în an">A</th>'
+        + '<th title="' + holTitle + '">🎉 Sărb. an</th>'
+        + '<th title="Ore lucrate efectiv în an, până la sfârșitul lunii afișate">Lucrate an</th>'
+        + '<th title="Norma anului până la luna afișată, minus CO/CM (6h pe zi lucrătoare)">Normă an</th>'
+        + '<th title="Diferență față de normă, pe an">±</th>'
+        + '</tr></thead><tbody>';
+      emps.forEach(emp => {
+        const c = counts[emp.id];
+        const t = ytdTotals(emp.id);
+        const verdict = classifyHours(t.hours, t.norm);
+        const rowCls = verdict === 'over' || verdict === 'under' ? 'stat-row-bad' : verdict === 'warn' ? 'stat-row-warn' : 'stat-row-ok';
+        const hoursCls = verdict === 'over' || verdict === 'under' ? 'stat-hours-bad' : verdict === 'warn' ? 'stat-hours-warn' : 'stat-hours-ok';
+        const diff = t.hours - t.norm;
+        const diffStr = diff === 0 ? '=' : (diff > 0 ? '+' + diff + 'h' : diff + 'h');
+        const hol = holidayShiftsYear(emp.id, y, m);
+        html += '<tr class="' + rowCls + '">'
+          + '<td>' + esc(emp.name) + '</td>'
+          + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => '<td>' + (c[i] || '—') + '</td>').join('')
+          + '<td' + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (hol || '—') + '</td>'
+          + '<td class="' + hoursCls + '">' + t.hours + 'h</td>'
+          + '<td style="color:var(--text-muted)">' + t.norm + 'h</td>'
+          + '<td class="' + hoursCls + '">' + diffStr + '</td>'
+          + '</tr>';
+      });
+      return html + '</tbody></table>';
     }
   },
   // ── export Excel ──
@@ -271,6 +324,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.1': {
+    title: 'Statistici pe an, în tabel',
+    items: [
+      { icon: '📊', text: 'Sub „Statistici ture” apare acum și tabelul „Statistici ture — anul …”: aceleași coloane (T1+T4, T2, T3, T4, CO, CM, IL, EMP, Z, A, sărbători, ore, normă, diferență), dar însumate de la 1 ianuarie până la luna afișată.' },
+      { icon: '🧮', text: 'Totalul pe an folosește doar lunile generate, iar norma anului scade automat CO/CM — ca să vezi dintr-o privire cum stă fiecare dispecer pe anul în curs.' }
+    ]
+  },
   'V2026.10.18': {
     title: 'Manual mai clar',
     items: [

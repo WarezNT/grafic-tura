@@ -80,7 +80,7 @@ Pentru ziua d, pornind de la tura reală de IERI a fiecărui dispecer (`BLOCK_NE
 Blocul garantează prin construcție: T1→T4, odihnă ≥ 11h, max 4 zile la rând, cel puțin o zi liberă după T4, o singură persoană pe tură.
 Schimbarea numărului de dispeceri la mijloc de an nu cere nicio recalculare (starea e în `state.schedule`, nu într-o formulă).
 
-Testat headless (2026-10-30, an întreg 2026 generat lună cu lună, fără concedii, `tools/harness/audit-disp.mjs`):
+Testat headless (2026-10-30, an întreg 2026 generat lună cu lună, fără concedii, `..\Tools\harness\audit-disp.mjs`):
 ture de weekend per dispecer — n=5: 62–63 (spread 1) · n=6: 48–57 (9) · n=7: 42–48 (6) · n=8: 30–45 (15);
 ore pe an — n=5: 1746–1752 (6h diferență) · n=6: 1440–1476 (36h) · n=7: 1224–1272 (48h) · n=8: 1074–1116 (42h).
 0 goluri de acoperire, 0 dubluri, 0 încălcări de odihnă, **cea mai lungă serie de zile lucrate = 4** (socotind și
@@ -112,7 +112,7 @@ dimineața de 6h) la n ≥ 5.
   (6h pe zi lucrătoare), plus câte zile de CO/CM are în an. Se iau doar lunile care au date — altfel, cu o
   singură lună generată, s-ar compara orele unei luni cu norma a 10 luni și ar ieși un procent fals.
   Contează pentru că **fiecare om are ~20 de zile de CO legal pe an = 120h**: norma anului 2026 scade de la
-  1500h la 1380h, iar cu CO eșalonat graficul acoperă **88–92%** (măsurat headless, `tools/harness/norma-co.mjs`),
+  1500h la 1380h, iar cu CO eșalonat graficul acoperă **88–92%** (măsurat headless),
   nu 82–85% cât iese fără concedii. Dacă vrei procentul real, CO-ul viitor trebuie introdus în grafic
   (butonul „CO/CM pe interval" din modalul dispecerului) — altfel norma rămâne cea brută.
 
@@ -123,7 +123,9 @@ dimineața de 6h) la n ≥ 5.
   `▶ Generare` / `✕ Curăță` / `+ Dispecer`.
 - Tabel: un rând pe dispecer, o coloană pe zi, dropdown per celulă (`L, T1+T4, T2, T3, T4, IL, EMP, Z, A`;
   `CO`/`CM` doar în zilele lucrătoare). Coloane finale: Lucrate, CO/CM, Normă.
-- Sub tabel: legendă, sărbători legale, carduri + tabel statistici (T1–T4, CO, CM, ore).
+- Sub tabel: legendă, sărbători legale, carduri + două tabele de statistici: „Statistici ture — <luna>”
+  (T1–T4, CO, CM, ore) și „Statistici ture — anul …”, cu aceleași coloane însumate de la 1 ianuarie
+  până la luna afișată (doar lunile generate).
 - Bara de jos: Fișiere (JSON), Excel, Print/PDF, Manual, versiune.
 
 ## 7. Funcții eliminate din Dispecer (specifice Exploatare)
@@ -204,7 +206,7 @@ dimineața de 6h socotită „zi liberă" — nu mai sunt valabile.
 
 Sensibilitatea la `MAX_CONSEC_DAYS` (azi 4) fusese măsurată tot atunci (max 4 → 5/6 reducea golurile). Acum regula se
 aplică real la n ≥ 5, deci compromisul „max 5/6" nu mai e necesar; dacă se schimbă limita, re-măsoară cu
-`node tools/harness/audit-disp.mjs`.
+`node ..\Tools\harness\audit-disp.mjs`.
 
 Zero încălcări de odihnă (11h); CO/CM păstrate 100%; ~170 ms pentru un an întreg. Golurile rămase apar când
 nu există variantă legală în ziua respectivă (se corectează manual).

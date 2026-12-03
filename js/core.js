@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-const COMMIT_COUNT = 143;
+const COMMIT_COUNT = 144;
 
 const DB_VERSION = 1;
 
@@ -379,6 +379,8 @@ let summaryCardsOpen = true;
 
 let summaryTableOpen = false;
 
+let summaryYearOpen = false;
+
 function toggleSummarySection(id) {
   const el = document.getElementById(id);
   const btn = document.getElementById(id + '-btn');
@@ -387,6 +389,7 @@ function toggleSummarySection(id) {
   btn.textContent = open ? '▶' : '▼';
   if (id === 'sum-cards') summaryCardsOpen = !open;
   if (id === 'sum-table') summaryTableOpen = !open;
+  if (id === 'sum-year') summaryYearOpen = !open;
 }
 
 let statusTimeout = null;
@@ -1255,6 +1258,21 @@ function renderSummary() {
   html += '<div id="sum-table" style="display:' + (tableOpen ? '' : 'none') + '">';
   html += MODE.summary.statsTable(expected);
   html += '</div>'; // închide sum-table
+
+  // Tabel statistici pe anul în curs (opțional: doar modurile care definesc statsTableYear).
+  // Aceleași coloane ca tabelul lunar, dar însumate de la 1 ianuarie până la luna afișată.
+  if (typeof MODE.summary.statsTableYear === 'function') {
+    const yearHtml = MODE.summary.statsTableYear(state.currentYear, state.currentMonth);
+    if (yearHtml) {
+      const yearOpen = summaryYearOpen;
+      const scope = state.currentMonth === 1 ? mn.slice(0, 3) : 'Ian–' + mn.slice(0, 3);
+      html += '<div style="' + sectionStyle + '" onclick="toggleSummarySection(\'sum-year\')">'
+        + '<button id="sum-year-btn" style="' + btnStyle + '">' + (yearOpen ? '▼' : '▶') + '</button>'
+        + '<span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — anul ' + state.currentYear + ' (' + scope + ')</span>'
+        + '</div>';
+      html += '<div id="sum-year" style="display:' + (yearOpen ? '' : 'none') + '">' + yearHtml + '</div>';
+    }
+  }
 
   container.innerHTML = html;
 }
