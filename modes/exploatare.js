@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.12.1';
+const APP_VERSION = 'V2026.12.2';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -28,6 +28,54 @@ const MODE = {
   leaveSkipWeekend: [8],         // tipuri care sar peste weekend la „pe interval”
   leaveHoursPerDay() { return 8; },
   isWorkShift(v) { return (v >= 1 && v <= 4) || v === 7 || v === 8; },   // contează ca tură lucrată (sărbători)
+  // Varianta B: validare la editare pentru turele fixate manual (pin). Întoarce lista de
+  // încălcări; nucleul cere confirmarea explicită a utilizatorului, apoi păstrează tura.
+  validatePin(dk, empId, v) {
+    const issues = [];
+    const [ys, ms, ds] = dk.split('-').map(Number);
+    const shiftDate = off => { const dt = new Date(ys, ms - 1, ds + off); return dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); };
+    const val = (id, k) => {
+      if (k === dk && id === empId) return v;
+      const x = (state.schedule[k] || {})[String(id)];
+      return x === undefined ? null : x;
+    };
+    const worked = x => (x >= 1 && x <= 4) || x === 7 || x === 8;
+    // serie de zile lucrate la rând
+    let before = 0, after = 0;
+    for (let off = 1; off <= 6; off++) { if (!worked(val(empId, shiftDate(-off)))) break; before++; }
+    for (let off = 1; off <= 6; off++) { if (!worked(val(empId, shiftDate(off)))) break; after++; }
+    const run = before + 1 + after;
+    if (run > 4) issues.push('serie de ' + run + ' zile lucrate la rând (maxim 4)');
+    // maxim 5 zile pe săptămâna calendaristică
+    const dow = new Date(ys, ms - 1, ds).getDay();
+    const weekStart = new Date(ys, ms - 1, ds + (dow === 0 ? -6 : 1 - dow));
+    let wc = 0;
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(weekStart); dt.setDate(weekStart.getDate() + i);
+      if (worked(val(empId, dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate())))) wc++;
+    }
+    if (wc > 5) issues.push(wc + ' zile lucrate în săptămâna calendaristică (maxim 5)');
+    // gap T2 -> T1/T1A, în ambele direcții
+    const prev = val(empId, shiftDate(-1)), next = val(empId, shiftDate(1));
+    if (prev === 2 && (v === 1 || v === 3)) issues.push('T2 ieri → ' + SHIFT_NAMES[v] + ' azi (pauză sub 8h)');
+    if (v === 2 && (next === 1 || next === 3)) issues.push('T2 azi → ' + SHIFT_NAMES[next] + ' mâine (pauză sub 8h)');
+    // capacitatea configurată pe grupă
+    const emp = state.employees.find(e => e.id === empId);
+    if (emp) {
+      const weekend = dow === 0 || dow === 6;
+      const cfg = (state.config && state.config[emp.category]) || {};
+      const need = weekend ? ({ 1: cfg.t1 || 0, 2: cfg.t2 || 0 }[v] || 0)
+        : ({ 1: cfg.t1 || 0, 2: cfg.t2 || 0, 3: cfg.t1a || 0, 4: cfg.t2a || 0, 7: cfg.c8 || 0 }[v] || 0);
+      let others = 0;
+      state.employees.forEach(e => {
+        if (e.id !== empId && (e.category || 'urban') === (emp.category || 'urban') && val(e.id, dk) === v) others++;
+      });
+      if (need > 0 && others + 1 > need) issues.push('tura ' + SHIFT_NAMES[v] + ' ar avea ' + (others + 1) + ' oameni în grupă (configurat ' + need + ')');
+      if (emp.forced8 && v !== 7) issues.push('angajatul e „Forțat 8h” — tura ' + SHIFT_NAMES[v] + ' nu respectă setarea');
+      if (weekend && [3, 4, 5, 6, 7, 8].includes(v)) issues.push('tura ' + SHIFT_NAMES[v] + ' nu e permisă în weekend');
+    }
+    return [...new Set(issues)];
+  },
   expectedHours(y, m) { const wd = workingDays(y, m); return wd !== null ? wd * 8 : null; },
   // formularul „Adaugă electrician”
   readAddForm() {
@@ -536,6 +584,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.2': {
+    title: 'Ture fixate manual',
+    items: [
+      { icon: '📌', text: 'O tură aleasă manual rămâne fixată și se păstrează la „Generare” și „Curăță”, exact ca CO/CM. Marcajul 📌 din colțul celulei arată că e fixată; schimbi în L ca să o deblochezi.' },
+      { icon: '🛡️', text: 'La fixare, aplicația verifică regulile — max. 4 zile la rând, max. 5 zile/săptămână, gap T2→T1/T1A, capacitatea pe grupă și „Forțat 8h” — și îți cere confirmarea dacă ceva se încalcă.' }
+    ]
+  },
   'V2026.12.1': {
     title: 'Continuitate corectă între luni',
     items: [
@@ -834,6 +889,7 @@ function defaultState() {
     customCrews: [],
     schedule: {},
     preservedCOCM: {},
+    pinned: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),
@@ -943,6 +999,7 @@ function migrateState(s) {
   GROUPS.forEach(g => { const c = s.config[g] || {}; if (c.t1a === undefined) c.t1a = 0; if (c.t2a === undefined) c.t2a = 0; if (c.c8 === undefined) c.c8 = 0; });
   if (!s.schedule) s.schedule = {};
   if (!s.preservedCOCM) s.preservedCOCM = {};
+  if (!s.pinned) s.pinned = {};
   if (s.genDay === undefined) s.genDay = 0;
   if (s.genStats === undefined) s.genStats = null;
   if (s.genStats) Object.values(s.genStats).forEach(st => { if (st.inst === undefined) st.inst = 0; });
@@ -973,7 +1030,23 @@ function readConfig(g) {
 
 function assignCategoryShifts(catEmps, stats, cfg, dk, assigned, weekend, day, skipTA) {
   const t1c = cfg.t1 || 0, t1ac = cfg.t1a || 0, t2c = cfg.t2 || 0, t2ac = cfg.t2a || 0, c8c = cfg.c8 || 0;
-  if (catEmps.length === 0 || (t1c + t1ac + t2c + t2ac + c8c === 0)) return;
+  if (catEmps.length === 0) return;
+  // Turele fixate manual ocupa deja capacitatea configurata: scadem din locurile libere.
+  const pins = (state.pinned && state.pinned[dk]) || {};
+  const cat = catEmps[0].category || 'urban';
+  const pinCount = v => {
+    let n = 0;
+    for (const eid in pins) {
+      if (pins[eid] !== v) continue;
+      const emp = state.employees.find(e => String(e.id) === eid);
+      if (emp && (emp.category || 'urban') === cat) n++;
+    }
+    return n;
+  };
+  const t1r = Math.max(0, t1c - pinCount(1)), t1ar = Math.max(0, t1ac - pinCount(3));
+  const t2r = Math.max(0, t2c - pinCount(2)), t2ar = Math.max(0, t2ac - pinCount(4));
+  const c8r = Math.max(0, c8c - pinCount(7));
+  if (t1r + t1ar + t2r + t2ar + c8r === 0) return;
 
   // Rule: max 4 consecutive working days — employees with consec >= 4 MUST get a free day (L)
   const MAX_CONSEC = 4;
@@ -1096,24 +1169,24 @@ function assignCategoryShifts(catEmps, stats, cfg, dk, assigned, weekend, day, s
   let remaining = [...crews];
   let r;
   if (day % 2 === 0) {
-    r = assignShift(remaining, t2c, 2, 't2', [2]); remaining = r.remaining;
-    r = assignShift(remaining, t1c, 1, 't1', [1], [2]); remaining = r.remaining;
+    r = assignShift(remaining, t2r, 2, 't2', [2]); remaining = r.remaining;
+    r = assignShift(remaining, t1r, 1, 't1', [1], [2]); remaining = r.remaining;
   } else {
-    r = assignShift(remaining, t1c, 1, 't1', [1], [2]); remaining = r.remaining;
-    r = assignShift(remaining, t2c, 2, 't2', [2]); remaining = r.remaining;
+    r = assignShift(remaining, t1r, 1, 't1', [1], [2]); remaining = r.remaining;
+    r = assignShift(remaining, t2r, 2, 't2', [2]); remaining = r.remaining;
   }
   if (!weekend && !skipTA) {
     // Cap-ul de 5 zile/săptămână e deja aplicat mai sus, la `available` — acoperă acum T1/T2
     // ȘI T1A/T2A/8h uniform, nu mai e nevoie de un filtru separat aici (era dublură/bug audit:
     // înainte se aplica DOAR aici, lăsând T1/T2 complet neprotejate de regula săptămânală).
-    r = assignShift(remaining, t1ac, 3, 't1a', false, [2]); remaining = r.remaining;
-    r = assignShift(remaining, t2ac, 4, 't2a', false); remaining = r.remaining;
+    r = assignShift(remaining, t1ar, 3, 't1a', false, [2]); remaining = r.remaining;
+    r = assignShift(remaining, t2ar, 4, 't2a', false); remaining = r.remaining;
   }
   // c8 (8h) e independent de T1A/T2A — nu ar trebui legat de `skipTA`. Înainte era alocat DOAR în
   // modul „full", deși câmpul de configurare rămâne vizibil (și editabil) și în „t12" (nu are
   // clasa .ta-field) — userul îl configura, aplicația îl ignora silențios (bug găsit la audit).
   if (!weekend) {
-    r = assignShift(remaining, c8c, 7, 'c8', false); remaining = r.remaining;
+    r = assignShift(remaining, c8r, 7, 'c8', false); remaining = r.remaining;
   }
 }
 
@@ -1151,9 +1224,24 @@ function assignRotationShifts(emps, dk, assigned, day, weekend, cfgs, ROTATION) 
   fullCrews.push(...tempPairs);
   fullCrews.sort((a, b) => a[0].id - b[0].id);
   const limits = {}, used = {};
+  const pins = (state.pinned && state.pinned[dk]) || {};
+  const pinCount = (g, v) => {
+    let n = 0;
+    for (const eid in pins) {
+      if (pins[eid] !== v) continue;
+      const emp = state.employees.find(e => String(e.id) === eid);
+      if (emp && (emp.category || 'urban') === g) n++;
+    }
+    return n;
+  };
   GROUPS.forEach(g => {
     const c = cfgs[g];
-    limits[g] = { t1: c.t1||0, t1a: (weekend ? 0 : c.t1a||0), t2: c.t2||0, t2a: (weekend ? 0 : c.t2a||0) };
+    limits[g] = {
+      t1: Math.max(0, (c.t1 || 0) - pinCount(g, 1)),
+      t1a: weekend ? 0 : Math.max(0, (c.t1a || 0) - pinCount(g, 3)),
+      t2: Math.max(0, (c.t2 || 0) - pinCount(g, 2)),
+      t2a: weekend ? 0 : Math.max(0, (c.t2a || 0) - pinCount(g, 4))
+    };
     used[g] = { t1:0, t1a:0, t2:0, t2a:0 };
   });
   const MAX_CONSEC = 4;

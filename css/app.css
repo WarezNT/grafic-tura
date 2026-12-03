@@ -319,3 +319,8 @@ td.emp-name-cell:hover{text-decoration:underline}
   .emp-card.bad{background:#fde8e8!important;border-color:#e74c3c!important}
   .summary-grid .emp-card-header .cat-badge{font-size:8pt}
 }
+
+/* Tura fixata manual (pin): marcaj discret in coltul celulei, ascuns la print. */
+.pinned-cell{position:relative}
+.pin-mark{position:absolute;top:1px;right:2px;font-size:9px;line-height:1;pointer-events:none;opacity:.9}
+

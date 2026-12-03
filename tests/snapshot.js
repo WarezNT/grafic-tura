@@ -30,7 +30,7 @@ async function runSnapshot() {
     };
   };
   const gen = (y, m) => { $('sel-year').value = y; $('sel-month').value = m; startGeneration(); generateAll(); };
-  const reset = emps => { state.employees = emps; state.schedule = {}; state.preservedCOCM = {}; genCOCM = {}; genDay = 0; genStats = null; };
+  const reset = emps => { state.employees = emps; state.schedule = {}; state.preservedCOCM = {}; state.pinned = {}; genCOCM = {}; genDay = 0; genStats = null; };
 
   // Excel: citește fișierul generat și face hash pe celule + stiluri
   async function excelHash(name) {
@@ -90,6 +90,13 @@ async function runSnapshot() {
     // trei luni consecutive (continuitate)
     reset(mk(4, 2)); setCfg('urban', { t1: 2, t2: 2 }); setCfg('rural', { t1: 2, t2: 2 }); state.genMode = 'rotation3';
     gen(2026, 9); gen(2026, 10); gen(2026, 11); snapUI('e-chain-rot3');
+    // ture fixate manual (pin): se pastreaza la generare si la Curata + regenerare
+    reset(mk(3, 2)); setCfg('urban', { t1: 2, t2: 2 }); setCfg('rural', { t1: 2, t2: 2 }); state.genMode = 't12';
+    state.pinned = { '2026-09-10': { 1: 2 }, '2026-09-12': { 3: 1 } };
+    state.schedule['2026-09-10'] = { 1: 2 };
+    state.schedule['2026-09-12'] = { 3: 1 };
+    gen(2026, 9); snapUI('e-pinned');
+    clearSchedule(); gen(2026, 9); snapUI('e-pinned-clear');
     // analiză moduri
     analyzeModes(); out['e-analyze'] = hash($('analyze-body').innerHTML); closeAnalyzeModal();
     snapModals('e-modals');
@@ -105,6 +112,13 @@ async function runSnapshot() {
     run('d-n8-dec', 8, 2026, 12);
     run('d-n4-gaps', 4, 2026, 11);
     reset(mk(7)); co(2026, 10, 2, [5, 6, 7]); gen(2026, 10); gen(2026, 11); gen(2026, 12); snapUI('d-chain-q4');
+    // ture fixate manual (pin): se pastreaza la generare si la Curata + regenerare
+    reset(mk(7));
+    state.pinned = { '2026-11-10': { 1: 4 }, '2026-11-12': { 2: 1 } };
+    state.schedule['2026-11-10'] = { 1: 4 };
+    state.schedule['2026-11-12'] = { 2: 1 };
+    gen(2026, 11); snapUI('d-pinned');
+    clearSchedule(); gen(2026, 11); snapUI('d-pinned-clear');
     // dubluri introduse manual -> avertisment
     reset(mk(7)); gen(2026, 11); state.schedule['2026-11-05'][1] = 2; state.schedule['2026-11-05'][2] = 2; snapUI('d-dups');
     // org personalizat (denumiri + câmpuri dezactivate)

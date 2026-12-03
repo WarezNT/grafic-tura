@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-const COMMIT_COUNT = 144;
+const COMMIT_COUNT = 145;
 
 const DB_VERSION = 1;
 
@@ -137,6 +137,43 @@ function setShift(dateKey, empId, type) {
   if (!state.schedule[dateKey]) state.schedule[dateKey] = {};
   state.schedule[dateKey][String(empId)] = type;
   saveState();
+}
+
+// Turele puse MANUAL (T1/T2/T3/T4/8h), spre deosebire de CO/CM/IL/EMP/Z/A, nu au cum sa fie
+// recunoscute dupa valoare: aceeasi valoare poate veni si din generator. De aceea se tin separat,
+// ca sa poata fi pastrate la regenerare (similar cu keepOnClear).
+function pinShift(dk, empId, v) {
+  if (!state.pinned) state.pinned = {};
+  const pin = MODE.isWorkShift(v) && !MODE.keepOnClear.includes(v);
+  if (pin) {
+    if (!state.pinned[dk]) state.pinned[dk] = {};
+    state.pinned[dk][String(empId)] = v;
+    // o fixare manuala anuleaza un CO/CM restaurat automat pentru aceeasi zi
+    if (genCOCM[dk]) { delete genCOCM[dk][String(empId)]; if (!Object.keys(genCOCM[dk]).length) delete genCOCM[dk]; }
+  } else if (state.pinned[dk]) {
+    delete state.pinned[dk][String(empId)];
+    if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
+  }
+}
+
+function sanitizePinned(p) {
+  const out = {};
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
+  const maxV = (typeof SHIFT_NAMES !== 'undefined' ? SHIFT_NAMES.length : 11) - 1;
+  for (const dk in p) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+    const src = p[dk];
+    if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+    const day = {};
+    for (const eid in src) {
+      const v = src[eid];
+      if (!Number.isInteger(v) || v < 0 || v > maxV) continue;
+      if (!MODE.isWorkShift(v) || MODE.keepOnClear.includes(v)) continue;
+      day[eid] = v;
+    }
+    if (Object.keys(day).length) out[dk] = day;
+  }
+  return out;
 }
 
 function getShift(dateKey, empId) {
@@ -478,10 +515,14 @@ async function exportMonthJSON() {
   for (const dk in genCOCM) {
     if (dk.startsWith(prefix)) monthCOCM[dk] = genCOCM[dk];
   }
+  const monthPinned = {};
+  for (const dk in (state.pinned || {})) {
+    if (dk.startsWith(prefix)) monthPinned[dk] = state.pinned[dk];
+  }
   const data = JSON.stringify({
     type: 'month', version: 1, year, month,
     employees: state.employees, config: state.config, org: getOrg(),
-    schedule: monthSchedule, preservedCOCM: monthCOCM
+    schedule: monthSchedule, preservedCOCM: monthCOCM, pinned: monthPinned
   }, null, 2);
   const suggestedName = 'grafic_ture_' + year + '_' + pad(month) + '.json';
   await saveFileWithPicker(data, suggestedName);
@@ -770,6 +811,12 @@ function deleteModalEmployee() {
   for (const dk in state.schedule) {
     delete state.schedule[dk][modalEmpId];
   }
+  if (state.pinned) {
+    for (const dk in state.pinned) {
+      delete state.pinned[dk][String(modalEmpId)];
+      if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
+    }
+  }
   closeModal();
   saveState();
   render();
@@ -784,10 +831,13 @@ function clearSchedule() {
   });
   if (keysToDelete.length === 0) return;
   const mn = ['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'][m];
-  if (!confirm('Ștergeți turele generate pentru ' + mn + ' ' + y + '? (' + MODE.words.keptLong + ' introduse se păstrează.)')) return;
+  if (!confirm('Ștergeți turele generate pentru ' + mn + ' ' + y + '? (' + MODE.words.keptLong + ' introduse și turele fixate manual se păstrează.)')) return;
   keysToDelete.forEach(k => {
     const day = state.schedule[k];
-    for (const eid in day) { if (!MODE.keepOnClear.includes(day[eid])) delete day[eid]; }
+    const pins = (state.pinned && state.pinned[k]) || {};
+    for (const eid in day) {
+      if (!MODE.keepOnClear.includes(day[eid]) && !(eid in pins)) delete day[eid];
+    }
     if (Object.keys(day).length === 0) delete state.schedule[k];
   });
   // Reset atât pe state.gen* CÂT ȘI pe variabilele de modul — saveState() de mai jos suprascrie
@@ -799,7 +849,7 @@ function clearSchedule() {
   updateButtons();
   saveState();
   render();
-  setStatus('Ture generate ' + mn + ' ' + y + ' șterse (' + MODE.words.keptShort + ' păstrate).', 'info');
+  setStatus('Ture generate ' + mn + ' ' + y + ' șterse (' + MODE.words.keptShort + ' și turele fixate manual păstrate).', 'info');
 }
 
 function applyLeaveInterval() {
@@ -872,19 +922,48 @@ function importEmployeesJSON(event) {
   event.target.value = '';
 }
 
+const PIN_TIP = 'Tură fixată manual — se păstrează la regenerare. Schimbă valoarea ca să o deblochezi.';
+
+function setPinMark(td, pinned) {
+  let mark = td.querySelector('.pin-mark');
+  if (pinned && !mark) {
+    mark = document.createElement('span');
+    mark.className = 'pin-mark no-print';
+    mark.textContent = '📌';
+    mark.setAttribute('data-tooltip', PIN_TIP);
+    td.appendChild(mark);
+  } else if (!pinned && mark) {
+    mark.remove();
+  }
+  td.classList.toggle('pinned-cell', pinned);
+}
+
 function onShiftChange(dk, empId, sel) {
   const v = parseInt(sel.value);
-  const existing = getShift(dk, empId);
-  if (existing !== null && existing !== v && existing !== 0 && v !== 0) {
-    if (!confirm('Angajatul are deja tura ' + SHIFT_NAMES[existing] + ' în această zi. Schimbi în ' + SHIFT_NAMES[v] + '?')) {
-      sel.value = existing;
-      sel.parentElement.className = sel.parentElement.className.replace(/\bshift-\d+\b/, 'shift-' + existing);
-      return;
-    }
+  const existingRaw = getShift(dk, empId);
+  const existing = existingRaw === null || existingRaw === undefined ? 0 : existingRaw;
+  const msgs = [];
+  if (existing !== v && existing !== 0 && v !== 0) {
+    msgs.push('Angajatul are deja tura ' + SHIFT_NAMES[existing] + ' în această zi. Schimbi în ' + SHIFT_NAMES[v] + '?');
   }
+  // Varianta B: o tură fixată manual e validată înainte; dacă încalcă regulile, utilizatorul
+  // confirmă explicit că o păstrează oricum (nu e blocată silențios).
+  const willPin = MODE.isWorkShift(v) && !MODE.keepOnClear.includes(v);
+  if (willPin && typeof MODE.validatePin === 'function') {
+    let issues = [];
+    try { issues = MODE.validatePin(dk, empId, v) || []; } catch (e) { console.warn('validatePin:', e); }
+    if (issues.length) msgs.push('Această fixare încalcă regulile:\n• ' + issues.join('\n• '));
+  }
+  if (msgs.length && !confirm(msgs.join('\n\n') + '\n\nPăstrezi totuși tura?')) {
+    sel.value = existing;
+    sel.parentElement.className = sel.parentElement.className.replace(/\bshift-\d+\b/, 'shift-' + existing);
+    return;
+  }
+  pinShift(dk, empId, v);
   setShift(dk, empId, v);
   const td = sel.parentElement;
   td.className = td.className.replace(/\bshift-\d+\b/, 'shift-' + v);
+  setPinMark(td, willPin);
   const span = sel.parentElement.querySelector('.print-shift');
   if (span) { span.className = 'print-shift shift-' + v; span.textContent = SHIFT_NAMES[v]; }
   const st = getEmployeeStats(empId);
@@ -1044,6 +1123,9 @@ function generateDay(day) {
       if (state.schedule && state.schedule[k]) { for (const eid in state.schedule[k]) { const v2 = state.schedule[k][eid]; if ((v2 === 5 || v2 === 6) && !(eid in preserved)) preserved[eid] = v2; } }
     });
   }
+  // Turele fixate manual pentru ziua asta se restaureaza inainte de alocare, exact ca CO/CM.
+  const pins = (state.pinned && state.pinned[dk]) || {};
+  for (const eid in pins) preserved[eid] = pins[eid];
   state.schedule[dk] = {};
   for (const eid in preserved) state.schedule[dk][eid] = preserved[eid];
   const hasCOCM = Object.keys(preserved);
@@ -1186,7 +1268,8 @@ function renderTable() {
         const weekend = (dow === 0 || dow === 6);
         // Valorile din weekendDisplayL (CO/CM etc.) se afișează ca L în weekend; valoarea reală rămâne în state.
         const displayV = (weekend && T.weekendDisplayL.includes(v)) ? 0 : v;
-        const tdCls = ['shift-' + displayV, weekend ? 'td-weekend' : '', holidayByDay.get(d) ? 'td-holiday' : ''].filter(Boolean).join(' ');
+        const isPinned = !!(state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(emp.id)));
+        const tdCls = ['shift-' + displayV, weekend ? 'td-weekend' : '', holidayByDay.get(d) ? 'td-holiday' : '', isPinned ? 'pinned-cell' : ''].filter(Boolean).join(' ');
         // sfat opțional pe celulă (MODE.table.cellTip), afișat la hover — fără text vizibil în celulă
         const cellTip = T.cellTip ? T.cellTip(emp, dk, v) : '';
         bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' data-tooltip="' + escAttr(cellTip) + '"' : '') + '><select onchange="onShiftChange(\'' + dk + '\',' + (Number(emp.id) || 0) + ',this)">';
@@ -1195,6 +1278,7 @@ function renderTable() {
           bhtml += '<option value="' + si + '"' + (si === displayV ? ' selected' : '') + '>' + labels[si] + '</option>';
         }
         bhtml += '</select><span class="print-shift shift-' + displayV + '">' + labels[displayV] + '</span>'
+          + (isPinned ? '<span class="pin-mark no-print" data-tooltip="' + escAttr(PIN_TIP) + '">📌</span>' : '')
           + (T.cellExtra ? T.cellExtra(emp, dk, v, sec) : '') + '</td>';
       }
       bhtml += '<td class="' + cls + ' hours-cell">' + st.hours + 'h</td>';
@@ -1501,6 +1585,13 @@ function adoptState(s) {
   migrateState(s);
   const clean = sanitizeSchedule(s.schedule || {});
   s.schedule = clean.schedule;
+  s.pinned = sanitizePinned(s.pinned || {});
+  // Angajatii stersi nu trebuie sa lase urme: un id refolosit ar mosteni fixari vechi.
+  const ids = new Set(s.employees.map(e => String(e.id)));
+  for (const dk in s.pinned) {
+    for (const eid in s.pinned[dk]) { if (!ids.has(eid)) delete s.pinned[dk][eid]; }
+    if (!Object.keys(s.pinned[dk]).length) delete s.pinned[dk];
+  }
   return clean.dropped;
 }
 
@@ -1551,6 +1642,13 @@ function applyJSON(text) {
       // Merge COCM for this month
       for (const dk in data.preservedCOCM) {
         if (dk.startsWith(prefix)) genCOCM[dk] = data.preservedCOCM[dk];
+      }
+      // Fixarile manuale ale lunii se inlocuiesc (fisier nou) sau raman goale (fisier vechi).
+      if (!state.pinned) state.pinned = {};
+      for (const dk in state.pinned) { if (dk.startsWith(prefix)) delete state.pinned[dk]; }
+      if (data.pinned) {
+        const p = sanitizePinned(data.pinned);
+        for (const dk in p) { if (dk.startsWith(prefix)) state.pinned[dk] = p[dk]; }
       }
       // MERGE electricienii (adaugă după id pe cei lipsă din state curent), NU înlocui lista —
       // altfel un import de lună mai veche ștergea silențios orice angajat adăugat de atunci

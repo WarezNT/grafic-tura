@@ -200,12 +200,16 @@ startGeneration(); generateAll();
 // verifică: acoperire T1–T4 în fiecare zi, odihnă ≥ 11h (24+start−sfârșit), serii ≤ 4, ore egale fără CO
 ```
 Pentru CO: `state.schedule['2026-11-10'] = {3:5}` ÎNAINTE de `startGeneration()` (se păstrează la generare).
+Pentru ture fixate manual (pin): `state.pinned['2026-11-10'] = {3:3}` + `state.schedule[...] = {3:3}`
+înainte de generare (sau prin `onShiftChange`); se păstrează și la `clearSchedule()`. În testul de
+instantanee, `reset()` golește `state.pinned` — altfel un pin din scenariul de acțiuni se scurge în
+rularea următoare.
 
 ## Persistență date
 
 Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
 
-- `graficTura` (`STORAGE_KEY`) — state-ul principal: `employees`, `schedule`, `config`, etc.
+- `graficTura` (`STORAGE_KEY`) — state-ul principal: `employees`, `schedule`, `config`, `pinned`, etc.
 - `graficTura_version` (`VERSION_KEY`) — ultima versiune văzută de user, pt. popup changelog
 - `graficTura_org` (`ORG_KEY`) — date organizație (formație, șef FOL, responsabil tehnic).
   **Deliberat separat de `state.org`** — vezi „Bug fix: org reset" mai jos.
