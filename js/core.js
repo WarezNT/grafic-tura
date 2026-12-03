@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-const COMMIT_COUNT = 142;
+const COMMIT_COUNT = 143;
 
 const DB_VERSION = 1;
 
