@@ -55,24 +55,24 @@
     "title": "28f15985"
   },
   "d-pinned": {
-    "sched": "30c40ed1",
+    "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "ba81a879",
-    "sum": "f84715c3",
+    "body": "3c87a287",
+    "sum": "b930c535",
     "legend": "d80f2d5e",
     "hol": "2c590ca4",
-    "gap": "1f086357",
+    "gap": "bc9c103c",
     "sig": "431dd1ee",
     "title": "28f15985"
   },
   "d-pinned-clear": {
-    "sched": "30c40ed1",
+    "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "ba81a879",
-    "sum": "f84715c3",
+    "body": "3c87a287",
+    "sum": "b930c535",
     "legend": "d80f2d5e",
     "hol": "2c590ca4",
-    "gap": "1f086357",
+    "gap": "bc9c103c",
     "sig": "431dd1ee",
     "title": "28f15985"
   },
@@ -102,8 +102,8 @@
     "org": "c8ec5a6f",
     "add": "fd093843",
     "edit": "ac2070a9",
-    "changelog": "fecd7e98",
-    "help": "5edd3232"
+    "changelog": "b2734a4e",
+    "help": "3128c9ad"
   },
   "d-n7-nov:xlsx": "eae0529d",
   "d-n7-nov-co:xlsx": "a8db2646",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "cffd7d6f",
-    "len": 63377
+    "hash": "5ffcd82e",
+    "len": 64355
   }
 }
