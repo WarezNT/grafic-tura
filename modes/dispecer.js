@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.5';
+const APP_VERSION = 'V2026.12.6';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -370,6 +370,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.6': {
+    title: 'Lunile parțiale, completate doar în zilele lipsă',
+    items: [
+      { icon: '🧩', text: 'Butonul „6 luni" completează acum doar zilele lipsă dintr-o lună deja începută; restul zilelor rămân neatinse. Ziua incompletă se regenerează integral, cu fixările 📌 și CO/CM păstrate.' }
+    ]
+  },
   'V2026.12.5': {
     title: 'Înghețare robustă la angajați noi',
     items: [
@@ -1111,7 +1117,7 @@ function generateSixMonths() {
     ? 'Completez semestrul I ' + y + ': ' + names(months) + '.'
     : 'Semestrul I e complet. Generez semestrul II ' + y + ': ' + names(months) + '.')
     + (frozenMonths.length ? ' Lunile deja complete (' + names(frozenMonths) + ') rămân neatinse.' : '')
-    + (partialMonths.length ? ' Lunile parțiale (' + names(partialMonths) + ') se completează de la prima zi lipsă, iar restul lunii se regenerează.' : '');
+    + (partialMonths.length ? ' Lunile parțiale (' + names(partialMonths) + ') se completează doar în zilele lipsă (ziua incompletă se regenerează integral); restul zilelor rămân neatinse.' : '');
   if (semester === 2) {
     msg += ' Ianuarie–iunie rămân neatinse; echilibrarea continuă din ianuarie, ca să recuperezi diferențele.';
     const now = new Date();
@@ -1131,8 +1137,17 @@ function generateSixMonths() {
       document.getElementById('sel-year').value = y;
       document.getElementById('sel-month').value = m;
       state.currentYear = y; state.currentMonth = m;
-      startGeneration();
-      generateAll();
+      const prefix = monthKey(y, m) + '-';
+      const hasData = Object.keys(state.schedule).some(k => k.startsWith(prefix));
+      const missing = missingDaysInMonth(y, m);
+      if (!missing.length) {
+        markMonthGenerated(y, m);              // lună completă, fără marcaj (state vechi)
+      } else if (hasData) {
+        generateMissingDays(y, m);             // doar zilele lipsă; restul rămân neatinse
+      } else {
+        startGeneration();
+        generateAll();                         // lună goală: generare completă, rapid
+      }
       const g = coverageGaps(y, m).length;
       if (g) gaps.push(getMonthName(m) + ' (' + g + ' zile)');
     }

@@ -93,7 +93,7 @@
     "add": "c688f93",
     "edit": "5400201d",
     "changelog": "932d1baa",
-    "help": "488b90b2"
+    "help": "6c082df3"
   },
   "e-t12-sep2": {
     "sched": "ed3db309",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "b660fb66",
-    "len": 74457
+    "hash": "aae54a5d",
+    "len": 74558
   }
 }

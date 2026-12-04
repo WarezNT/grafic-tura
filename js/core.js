@@ -28,7 +28,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-const COMMIT_COUNT = 148;
+const COMMIT_COUNT = 149;
 
 const DB_VERSION = 1;
 
@@ -1243,6 +1243,49 @@ function generateAll() {
   updateButtons();
   setStatus('Generare grafic totală completă: zilele ' + from + '–' + genDim + ' generate.', 'success');
   render();
+}
+
+function missingDaysInMonth(year, month) {
+  const n = state.employees.length;
+  const dim = daysInMonth(year, month);
+  const out = [];
+  for (let d = 1; d <= dim; d++) {
+    const day = state.schedule[dateKey(year, month, d)];
+    if (!day || Object.keys(day).length < n) out.push(d);
+  }
+  return out;
+}
+
+// Completează DOAR zilele lipsă dintr-o lună deja începută; zilele complete rămân neatinse.
+// O zi incompletă se regenerează integral (fixările 📌 și CO/CM/IL/EMP/Z/A se păstrează).
+function generateMissingDays(year, month) {
+  const days = missingDaysInMonth(year, month);
+  if (!days.length) { markMonthGenerated(year, month); return 0; }
+  const prefix = monthKey(year, month) + '-';
+  // CO/CM pentru zilele rămase: se reconstruiesc din grafic (nu din genCOCM rămas de altă dată),
+  // ca weekendul să extindă corect concediile de vineri.
+  for (const dk in genCOCM) { if (dk.startsWith(prefix)) delete genCOCM[dk]; }
+  for (const dk in state.schedule) {
+    if (!dk.startsWith(prefix)) continue;
+    for (const eid in state.schedule[dk]) {
+      const v = state.schedule[dk][eid];
+      if (v === 5 || v === 6) { if (!genCOCM[dk]) genCOCM[dk] = {}; genCOCM[dk][eid] = v; }
+    }
+  }
+  const emps = state.employees;
+  genYear = year; genMonth = month; genDim = daysInMonth(year, month); genDay = days[0];
+  try {
+    for (const day of days) {
+      genStats = MODE.resyncGenStats
+        ? MODE.resyncGenStats(year, month, day)
+        : (MODE.initGenStats ? MODE.initGenStats(year, month, day, emps) : {});
+      generateDay(day);
+    }
+  } finally {
+    genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
+  }
+  markMonthGenerated(year, month);
+  return days.length;
 }
 
 function prevDay() {

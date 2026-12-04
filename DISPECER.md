@@ -123,7 +123,8 @@ dimineața de 6h) la n ≥ 5.
   `▶ Generare` / `▶▶ 6 luni` / `✕ Curăță` / `+ Dispecer`.
 - `▶▶ 6 luni`: completează semestrele calendaristice ale anului afișat — întâi I (ian–iun), apoi II
   (iul–dec) când primul e complet. Nu regenerează lunile complete și nu șterge nimic; lunile lipsă
-  sau parțiale se completează. Echilibrarea continuă din ianuarie, ca semestrul II să compenseze
+  sau parțiale se completează doar în zilele lipsă (ziua incompletă se regenerează integral), restul
+  zilelor rămânând neatinse. Echilibrarea continuă din ianuarie, ca semestrul II să compenseze
   diferențele din primul semestru. Marcajul `state.generatedMonths` ține lunile înghețate și după
   adăugarea unui angajat nou (acesta apare doar în lunile generate ulterior).
 - Tabel: un rând pe dispecer, o coloană pe zi, dropdown per celulă (`L, T1+T4, T2, T3, T4, IL, EMP, Z, A`;
