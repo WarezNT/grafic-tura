@@ -102,8 +102,8 @@
     "org": "c8ec5a6f",
     "add": "fd093843",
     "edit": "ac2070a9",
-    "changelog": "ada70dea",
-    "help": "e2ec6a72"
+    "changelog": "18aeb09a",
+    "help": "8d2feab3"
   },
   "d-n7-nov:xlsx": "eae0529d",
   "d-n7-nov-co:xlsx": "a8db2646",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "a9a41f2b",
-    "len": 65487
+    "hash": "5f04eb0c",
+    "len": 65588
   }
 }
