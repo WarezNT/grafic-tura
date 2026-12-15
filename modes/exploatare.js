@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.12.4';
+const APP_VERSION = 'V2026.12.6';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -261,6 +261,12 @@ const MODE = {
     ['pill-cm', 'CM — Concediu Medical'],
     ['', 'L — Liber', 'background:var(--shift0-bg);color:var(--shift0-text)']
   ],
+  // Legendă pe coloane, pliabilă — aceeași structură ca în DEDL.
+  legendGroups: [
+    { title: '🕐 Ture', items: [0, 1, 2, 6] },
+    { title: '🏖️ Absențe', items: [3, 4, 5] },
+    { title: '🎉 Zile libere', holidays: true }
+  ],
   table: {
     extraHeader: '<th style="text-align:left;padding-left:4px;width:62px;min-width:62px;max-width:62px;overflow:hidden">Funcția</th>',
     fixedCols: 5,                          // nume + funcție + 3 coloane finale
@@ -385,7 +391,7 @@ const MODE = {
     subtitle: org => [org.formatia, 'Delgaz Grid S.A'].filter(Boolean).join(' — '),
     normLine(mn, y, expected) {
       const wd = workingDays(y, state.currentMonth);
-      return mn + ' ' + y + ' — ' + (wd || '?') + ' zile lucrătoare = ' + (expected !== null ? expected + 'h' : '? h') + ' normă/electrician';
+      return mn + ' ' + y + ' — ' + (wd || '?') + ' zile lucrătoare = ' + (expected !== null ? expected + 'h' : '? h') + ' normă/electrician' + versionSuffix(y, state.currentMonth);
     },
     weekendToL: [5, 6, 8],
     extraCells(emp, sec) {
@@ -618,6 +624,26 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.6': {
+    title: 'Versionarea graficului',
+    items: [
+      { icon: '🗂️', text: 'Buton „Versiuni”: salvezi estimativ sau final, vezi istoricul pe lună, restaurezi și compari cu starea curentă.' },
+      { icon: '🔒', text: 'Finalul publicat rămâne păstrat; modificările ulterioare apar ca „modificat” și pot fi publicate ca revizie.' },
+      { icon: '💾', text: 'Snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat. Se păstrează ultimele 8 auto în total; finalurile nu se șterg automat.' },
+      { icon: '✏️', text: 'Versiunile pot fi redenumite și li se pot adăuga observații, inclusiv după ce au fost publicate ca final.' },
+      { icon: '📊', text: 'Excel și exportul de lună includ versiunea curentă: Estimativ sau Final vN.' }
+    ]
+  },
+  'V2026.12.5': {
+    title: 'Legendă pe coloane, manual în pagină nouă, Excel aranjat',
+    items: [
+      { icon: '🏷️', text: 'Legenda este acum pe coloane (Ture / Absențe / Zile libere) și se poate plia/desfășura, la fel ca în DEDL.' },
+      { icon: '📖', text: 'Manualul are o fereastră mai lată și un buton „Deschide în pagină nouă” (manual.html), cu toate modulele și filele.' },
+      { icon: '📊', text: 'În Excel legenda este grupată pe coloane, cu titluri colorate și spațiu între grupe; zilele libere au rândul lor separat.' },
+      { icon: '🔽', text: 'În selectorul „Modul”, opțiunea Dispecer apare ca „Dispecer DED” (doar în pagini).' },
+      { icon: '📏', text: 'Coloanele de zi se adaptează după lățimea ecranului (țintă 1600px), ca să nu mai apară scrollbar orizontal.' }
+    ]
+  },
   'V2026.12.4': {
     title: 'Sărbători editabile + Calendar Paște per angajat',
     items: [
@@ -939,6 +965,8 @@ function defaultState() {
     preservedCOCM: {},
     pinned: {},
     generatedMonths: {},
+    versions: [],
+    finalVersions: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),

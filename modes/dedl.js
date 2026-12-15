@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.4';
+const APP_VERSION = 'V2026.12.7';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -20,14 +20,14 @@ const MODE = {
   stateModule: 'dedl',       // etichetă salvată în state.module (garda la import)
   words: {
     employee: 'dispecer', Employee: 'Dispecer', employeeGen: 'dispecerului', employeesPl: 'dispeceri',
-    keptLong: 'I, Z, N, B, C, O, ED, CFP și M', keptShort: 'I/Z/N/B/C/O/ED/CFP/M'
+    keptLong: 'I, Z, N, B, C, O, ED, CFP, M, EMP și SSM', keptShort: 'I/Z/N/B/C/O/ED/CFP/M/EMP/SSM'
   },
-  keepOnClear: [9, 10, 11, 12, 13, 14, 15, 16, 17],
+  keepOnClear: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
   // Angajatul-exemplu pentru o instalare NOUĂ (vezi seedInitialState din nucleu). Recuperarea din
   // date corupte NU îl primește — acolo trebuie să pornești de la zero, nu cu un om inventat.
   seedEmployee() { return { id: 1, name: 'Dispecer DEDL 1', category: 'dedl', easterCalendar: 'orthodox' }; },
-  leaveTypes: { 9: 'I', 10: 'Z', 11: 'N', 12: 'B', 13: 'C', 14: 'O', 15: 'ED', 16: 'CFP', 17: 'M' },
-  leaveSkipWeekend: [9, 10],             // I/Z sunt activități de lucru, aplicabile doar L–V
+  leaveTypes: { 9: 'I', 10: 'Z', 11: 'N', 12: 'B', 13: 'C', 14: 'O', 15: 'ED', 16: 'CFP', 17: 'M', 18: 'EMP', 19: 'SSM' },
+  leaveSkipWeekend: [9, 10, 18, 19],     // I/Z/EMP/SSM sunt activități de lucru, aplicate pe interval doar L–V
   // VBA contorizează concediile în normă în orice zi (inclusiv weekend/sărbătoare), deci nu se sare nimic.
   weekendNoCount: [],
   leaveHoursPerDay() { return NORM_H_PER_DAY; },
@@ -152,7 +152,7 @@ const MODE = {
   },
   importEmployee(e) { return { category: 'dedl', easterCalendar: e && e.easterCalendar === 'catholic' ? 'catholic' : 'orthodox' }; },
   // Import tolerant (punctul 2, E1): acceptă și coduri scrise cu litere, nu doar valorile
-  // numerice 1–17. Literele mici se normalizează, FP este aliasul vechi pentru CFP, iar un cod
+  // numerice 1–19. Literele mici se normalizează, FP este aliasul vechi pentru CFP, iar un cod
   // necunoscut întoarce null și este raportat de sanitizeSchedule ca valoare ignorată.
   parseShiftValue(raw) {
     if (raw === null || raw === undefined) return null;
@@ -161,7 +161,7 @@ const MODE = {
     if (s === 'L' || s === 'LIBER') return 0;
     if (/^\d+$/.test(s)) return parseInt(s, 10);
     if (/^T[1-8]$/.test(s)) return parseInt(s.slice(1), 10);
-    const map = { I: 9, Z: 10, N: 11, B: 12, C: 13, O: 14, ED: 15, CFP: 16, FP: 16, M: 17 };
+    const map = { I: 9, Z: 10, N: 11, B: 12, C: 13, O: 14, ED: 15, CFP: 16, FP: 16, M: 17, EMP: 18, SSM: 19 };
     return Object.prototype.hasOwnProperty.call(map, s) ? map[s] : null;
   },
   looksForeign: looksLikeOtherModule,
@@ -193,19 +193,21 @@ const MODE = {
     ['pill-c', 'C — Concediu odihnă'],
     ['pill-o', 'O — Obligații cetățenești / activitate sindicală (6h)'],
     ['pill-ed', 'ED — Concediu evenimente deosebite (0h, reduce norma)'],
-    ['pill-cfp', 'CFP — Fără salar (6h lucrate)'],
-    ['pill-m', 'M — Concediu maternitate (0h, reduce norma)'],
-    ['pill-c1', 'C1 &nbsp;06:00–14:00 (8h) — consemn'],
+    ['pill-cfp', 'CFP - Fără salar (6h lucrate)'],
+    ['pill-m', 'M - Concediu maternitate (0h, reduce norma)'],
+    ['pill-emp', 'EMP - Examinare medicală periodică (6h lucrate)'],
+    ['pill-ssm', 'SSM - Examinare SSM (6h lucrate)'],
+    ['pill-c1', 'C1 &nbsp;06:00-14:00 (8h) - consemn'],
     ['pill-c2', 'C2 &nbsp;14:00–22:00 (8h) — consemn'],
     ['pill-c3', 'C3 &nbsp;22:00–06:00 (8h) — consemn'],
-    ['pill-c1', 'C1/C3 &nbsp;06:00–14:00 + 22:00–06:00 (16h) — combinație pe aceeași persoană'],
+    ['pill-c5', 'C1/C3 &nbsp;06:00–14:00 + 22:00–06:00 (16h) — combinație pe aceeași persoană'],
     ['', 'L — Liber', 'background:var(--shift0-bg);color:var(--shift0-text)']
   ],
   // Legendă pe coloane, pliabilă: ture / consemn / absențe / zile libere.
   legendGroups: [
-    { title: '🕐 Ture', items: [0, 1, 2, 3, 4, 5, 6, 7, 21] },
-    { title: '📟 Consemn', items: [17, 18, 19, 20] },
-    { title: '🏖️ Absențe', items: [8, 9, 10, 11, 12, 13, 14, 15, 16] },
+    { title: '🕐 Ture', items: [0, 1, 2, 3, 4, 5, 6, 7, 23] },
+    { title: '📟 Consemn', items: [19, 20, 21, 22] },
+    { title: '🏖️ Absențe', items: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] },
     { title: '🎉 Zile libere', holidays: true }
   ],
   afterTableHead(y, m) { renderGapList(y, m); },
@@ -246,8 +248,8 @@ const MODE = {
     leaveHeader: 'Absențe',
     weekendHide: [],                 // concediile se pot trece și în weekend (ca în VBA)
     weekendDisplayL: [],
-    // Catalogul DEDL, în ordinea ID-urilor 1–8, apoi motivele de absență 9–17.
-    shiftOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+    // Catalogul DEDL, în ordinea ID-urilor 1–8, apoi motivele de absență/activități 9–19.
+    shiftOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
     sections(emps) { return [{ emps, cls: '', header: null }]; },
     rowHead(emp) {
       const eid = Number(emp.id) || 0;
@@ -267,6 +269,7 @@ const MODE = {
       return t1NightCredit(emp.id, dk)
         ? '<span class="t4-spill" data-tooltip="' + T4_SPILL_TIP + '">T4</span>' : '';
     },
+    cellTip(emp, dk, v) { return dedlShiftTip(emp, dk, v); },
     // Rând secundar „Consemn” — date separate de state.schedule, în state.consemn.
     subRow: {
       rowClass: 'consemn-row',
@@ -279,16 +282,14 @@ const MODE = {
       },
       options(emp, dk, ctx) {
         const allowed = consemnAllowedMasks(emp.id, dk, ctx).filter(v => v > 0);
-        return [{ v: 0, label: 'L' }].concat(allowed.map(v => ({ v, label: CONS_NAMES[v] })));
+        const spill = (getConsemn(prevDateKeyOf(dk), emp.id) & 4) ? 'C3 ↶' : '';
+        return [{ v: 0, label: spill }].concat(allowed.map(v => ({ v, label: CONS_NAMES[v] })));
       },
       cellClass(emp, dk, v, ctx) {
-        return ['cons-' + v, ctx.weekend ? 'td-weekend' : '', ctx.holiday ? 'td-holiday' : ''].filter(Boolean).join(' ');
+        const spill = v === 0 && (getConsemn(prevDateKeyOf(dk), emp.id) & 4);
+        return ['cons-' + v, spill ? 'cons-spill' : '', ctx.weekend ? 'td-weekend' : '', ctx.holiday ? 'td-holiday' : ''].filter(Boolean).join(' ');
       },
-      cellExtra(emp, dk) {
-        return (getConsemn(prevDateKeyOf(dk), emp.id) & 4)
-          ? '<span class="t4-spill" data-tooltip="Continuarea consemnului C3 început ieri la 22:00 (00:00–06:00): 6h lucrate în această zi">C3</span>'
-          : '';
-      },
+      cellTip(emp, dk, v) { return dedlConsemnTip(emp, dk, v); },
       onChange: 'onConsemnChange',
       tail(emp) {
         const cs = consemnMonthStats(emp.id, state.currentYear, state.currentMonth);
@@ -308,10 +309,10 @@ const MODE = {
     cardHeader(emp) { return '<span class="emp-card-name">' + esc(emp.name) + '</span>'; },
     cardPills(emp, st, holCount) {
       const pillCls = ['', 'pill-t1', 'pill-t2', 'pill-t3', 'pill-t4', 'pill-t5', 'pill-t6', 'pill-t7', 'pill-t8',
-        'pill-i', 'pill-z', 'pill-n', 'pill-b', 'pill-c', 'pill-o', 'pill-ed', 'pill-cfp', 'pill-m'];
+        'pill-i', 'pill-z', 'pill-n', 'pill-b', 'pill-c', 'pill-o', 'pill-ed', 'pill-cfp', 'pill-m', 'pill-emp', 'pill-ssm'];
       const pills = [];
       for (let i = 1; i <= 8; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
-      for (let i = 9; i <= 17; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
+      for (let i = 9; i <= 19; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
       [1, 2, 3].forEach(i => { if (st.consCounts && st.consCounts[i]) pills.push('<span class="shift-pill pill-c' + i + '">' + CONS_NAMES[i] + ' ×' + st.consCounts[i] + '</span>'); });
       if (st.consHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Ore de consemn în luna afișată (8h pe consemn, C3 împărțit 2h+6h)">Consemn ' + st.consHours + 'h</span>');
       if (st.extraHours) pills.push('<span class="shift-pill" style="background:#F4ECF7;color:#6C3483;font-weight:700" data-tooltip="Ore adăugate manual pentru luna afișată. Intră doar în totalul de ore și în diferența față de normă; nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn.">➕ Alte ore ' + st.extraHours + 'h</span>');
@@ -342,7 +343,7 @@ const MODE = {
     },
     statsTable(expected) {
       const shiftCols = [1, 2, 3, 4, 5, 6, 7, 8];
-      const absCols = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+      const absCols = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
       let html = '<table class="stat-table"><thead><tr>'
         + '<th style="text-align:left">Nume Prenume</th>'
         + shiftCols.map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în lună">' + SHIFT_NAMES[i] + '</th>').join('')
@@ -414,7 +415,7 @@ const MODE = {
       let html = '<table class="stat-table"><thead><tr>'
         + '<th style="text-align:left">Nume Prenume</th>'
         + [1, 2, 3, 4, 5, 6, 7, 8].map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în an">' + SHIFT_NAMES[i] + '</th>').join('')
-        + [9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în an">' + SHIFT_NAMES[i] + '</th>').join('')
+        + [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în an">' + SHIFT_NAMES[i] + '</th>').join('')
         + '<th title="Consemn C1 — total în an">C1</th><th title="Consemn C2 — total în an">C2</th><th title="Consemn C3 — total în an">C3</th>'
         + '<th title="' + holTitle + '">🎉 Sărb. an</th>'
         + '<th title="Ore lucrate efectiv în an, până la sfârșitul lunii afișate">Lucrate an</th>'
@@ -440,7 +441,7 @@ const MODE = {
         const hol = holidayShiftsYear(emp.id, y, m);
         html += '<tr class="' + rowCls + '">'
           + '<td>' + esc(emp.name) + '</td>'
-          + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => '<td>' + (c[i] || '—') + '</td>').join('')
+          + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(i => '<td>' + (c[i] || '—') + '</td>').join('')
           + [1, 2, 3].map(i => '<td>' + (cc[i] || '—') + '</td>').join('')
           + '<td' + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (hol || '—') + '</td>'
           + '<td class="' + hoursCls + '">' + t.hours + 'h</td>'
@@ -465,7 +466,7 @@ const MODE = {
     leaveHeader: 'Absențe',
     title: (mn, y) => 'Grafic dispecer DEDL — ' + mn + ' ' + y,
     subtitle: org => orgSubtitle(org),
-    normLine: (mn, y, expected) => mn + ' ' + y + ' — ' + (expected !== null ? expected + 'h' : '? h') + ' normă/dispecer',
+    normLine: (mn, y, expected) => mn + ' ' + y + ' — ' + (expected !== null ? expected + 'h' : '? h') + ' normă/dispecer' + versionSuffix(y, state.currentMonth),
     weekendToL: [],
     extraCells() { return []; },
     dayText: (emp, dk, sv) => SHIFT_NAMES[sv] + (sv === 1 && t1NightCredit(emp.id, dk) ? '\nT4' : ''),
@@ -486,7 +487,7 @@ const MODE = {
     subRow: {
       label() { return '↳ Consemn'; },
       value(emp, dk) { return getConsemn(dk, emp.id); },
-      dayText(v) { return CONS_NAMES[v] || 'L'; },
+      dayText(v) { return v ? CONS_NAMES[v] : ''; },
       cellNote(emp, dk) {
         return (getConsemn(prevDateKeyOf(dk), emp.id) & 4)
           ? 'Continuarea consemnului C3 început ieri la 22:00 (00:00–06:00): 6h lucrate în această zi.'
@@ -496,7 +497,7 @@ const MODE = {
         const map = {
           0: { bg: 'F7FAFC', fg: '4A5568' }, 1: { bg: 'E8DAEF', fg: '6C3483' },
           2: { bg: 'D5F5E3', fg: '1A7A3A' }, 3: { bg: 'ABEBC6', fg: '145A32' },
-          4: { bg: '2C3E50', fg: 'FFFFFF' }, 5: { bg: '5B2C6F', fg: 'FFFFFF' },
+          4: { bg: 'AED6F1', fg: '154360' }, 5: { bg: 'C39BD3', fg: '3B1F4A' },
           6: { bg: '1A5276', fg: 'FFFFFF' }, 7: { bg: '1B2631', fg: 'FFFFFF' }
         };
         return map[v] || map[0];
@@ -513,9 +514,10 @@ const MODE = {
              ['B  Concediu boală', 'E8E8E8', '555555'], ['C  Concediu odihnă', 'E8D5F5', '6C3483'],
              ['O  Obligații cetățenești / activitate sindicală (6h)', 'D6EAF8', '1A5276'], ['ED  Evenimente deosebite (reduce norma)', 'F5CBA7', '7E4D0E'],
              ['CFP  Fără salar (6h lucrate)', 'D5DBDB', '2C3E50'], ['M  Maternitate (reduce norma)', 'F9E79F', '7D6608'],
-             ['➕ Alte ore  corecție manuală (doar la total)', 'F4ECF7', '6C3483'],
+             ['EMP  Examinare medicală periodică (6h lucrate)', 'D5F5E3', '1A7A3A'],
+             ['SSM  Examinare SSM (6h lucrate)', 'D4F1F4', '0B5563'],
              ['C1  06-14 consemn', 'E8DAEF', '6C3483'], ['C2  14-22 consemn', 'D5F5E3', '1A7A3A'],
-             ['C3  22-06 consemn', '2C3E50', 'FFFFFF'], ['C1/C3  06-14 + 22-06 (16h)', '5B2C6F', 'FFFFFF'],
+             ['C3  22-06 consemn', 'AED6F1', '154360'], ['C1/C3  06-14 + 22-06 (16h)', 'C39BD3', '3B1F4A'],
              ['L  Liber', 'F0F0F0', '666666']],
     signatures: () => orgSignatures(getOrg()).map(s => [s.label, s.name || '—'])
   },
@@ -618,7 +620,9 @@ const MODE = {
           <option value="14">O — Obligații cetățenești / activitate sindicală</option>
           <option value="15">ED — Concediu evenimente deosebite (reduce norma)</option>
           <option value="16">CFP — Concediu fără salar (6h lucrate)</option>
-          <option value="17">M — Concediu maternitate (reduce norma)</option>`,
+          <option value="17">M — Concediu maternitate (reduce norma)</option>
+          <option value="18">EMP — Examinare medicală periodică (6h lucrate)</option>
+          <option value="19">SSM — Examinare SSM (6h lucrate)</option>`,
     editModalBody: `    <h3>Editează dispecer</h3>
     <label data-tooltip="Numele complet al dispecerului — apare în tabel, carduri și exporturi.">Nume: <input type="text" id="modal-emp-name"></label>
     <label data-tooltip="Calendarul sărbătorilor mobile de Paște pentru acest angajat.">Calendar Paște
@@ -636,6 +640,35 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.7': {
+    title: 'EMP și SSM în DEDL + legendă Excel corectată',
+    items: [
+      { icon: '🩺', text: 'Coduri noi în Absențe: EMP — Examinare medicală periodică (6h lucrate) și SSM — Examinare SSM (6h lucrate). Sunt disponibile în dropdown, pe interval, în carduri, statistici, legende și Excel; nu reduc norma și se păstrează la regenerare.' },
+      { icon: '📊', text: 'Legenda Excel DEDL este aliniată pe grupe: „Alte ore” nu mai deplasează coloanele, astfel încât Consemnul afișează C1/C2/C3/C1/C3, iar Turele includ L.' }
+    ]
+  },
+  'V2026.12.6': {
+    title: 'Versionarea graficului',
+    items: [
+      { icon: '🗂️', text: 'Buton „Versiuni”: salvezi estimativ sau final, vezi istoricul pe lună, restaurezi și compari cu starea curentă.' },
+      { icon: '🔒', text: 'Finalul publicat rămâne păstrat; modificările ulterioare apar ca „modificat” și pot fi publicate ca revizie.' },
+      { icon: '💾', text: 'Snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat. Se păstrează ultimele 8 auto în total; finalurile nu se șterg automat.' },
+      { icon: '✏️', text: 'Versiunile pot fi redenumite și li se pot adăuga observații, inclusiv după ce au fost publicate ca final.' },
+      { icon: '📊', text: 'Excel și exportul de lună includ versiunea curentă: Estimativ sau Final vN.' }
+    ]
+  },
+  'V2026.12.5': {
+    title: 'Manual în pagină nouă + legendă Excel aranjată',
+    items: [
+      { icon: '📖', text: 'Manualul are o fereastră mai lată și un buton „Deschide în pagină nouă” (manual.html), cu toate modulele și filele.' },
+      { icon: '📊', text: 'În Excel legenda este grupată pe coloane (Ture / Consemn / Absențe), cu titluri colorate și spațiu între grupe; zilele libere au rândul lor separat.' },
+      { icon: '🏷️', text: 'Stilurile legendei pe coloane sunt acum comune tuturor modulelor.' },
+      { icon: '🔽', text: 'În selectorul „Modul”, opțiunea Dispecer apare ca „Dispecer DED” (doar în pagini).' },
+      { icon: '📏', text: 'Coloanele de zi se adaptează după lățimea ecranului (țintă 1600px); am eliminat și scrollbar-ul cauzat de coloana sticky.' },
+      { icon: '🎨', text: 'Contrast corect și mai blând pe weekend/sărbători: C3 are fundal albastru deschis, C1/C3 lavandă, iar culorile nu mai sunt acoperite de fundalul de weekend.' },
+      { icon: '📐', text: 'T1 + T4: marcajul T4 este acum suprapus discret în colțul celulei, ca să nu mai intre în chenarul de sărbătoare sau weekend.' }
+    ]
+  },
   'V2026.12.4': {
     title: 'T4 mai clar: marcaj condiționat și avertismente',
     items: [
@@ -681,19 +714,19 @@ const CHANGELOG = {
 // ID-urile din catalogul DEDL sunt și valorile din state.schedule:
 //   1 T1 06–10 · 2 T2 10–16 · 3 T3 16–22 · 4 T4 22–06
 //   5 T5 06–10 · 6 T6 10–16 · 7 T7 16–22 · 8 T8 08–16
-//   9 I · 10 Z · 11 N · 12 B · 13 C · 14 O · 15 ED · 16 CFP · 17 M
-const SHIFT_NAMES = ['L', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'I', 'Z', 'N', 'B', 'C', 'O', 'ED', 'CFP', 'M'];
+//   9 I · 10 Z · 11 N · 12 B · 13 C · 14 O · 15 ED · 16 CFP · 17 M · 18 EMP · 19 SSM
+const SHIFT_NAMES = ['L', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'I', 'Z', 'N', 'B', 'C', 'O', 'ED', 'CFP', 'M', 'EMP', 'SSM'];
 
-// Orele lucrate: turele reale + I (instrucție) și Z (zi de 6h). Concediile/absențele au 0h,
-// iar normă redusă se calculează separat (MODE.normLeaveValues).
+// Orele lucrate: turele reale + I (instrucție), Z (zi de 6h), O, CFP, EMP și SSM (examene medicale/SSM).
+// Concediile/absențele au 0h, iar normă redusă se calculează separat (MODE.normLeaveValues).
 // T4 are 0h în celula proprie: cele 8h de noapte se contorizează în ziua precedentă (ca în VBA).
-// O (14) și CFP (16) sunt activități de 6h; B/C/ED/M sunt concedii fără ore.
-const SHIFT_HOURS = [0, 4, 6, 6, 0, 4, 6, 6, 8, 6, 6, 0, 0, 0, 6, 0, 6, 0];
+// O (14), CFP (16), EMP (18) și SSM (19) sunt activități de 6h; B/C/ED/M sunt concedii fără ore.
+const SHIFT_HOURS = [0, 4, 6, 6, 0, 4, 6, 6, 8, 6, 6, 0, 0, 0, 6, 0, 6, 0, 6, 6];
 
 // ── Consemn (rând secundar) ──────────────────────────────────────────────
 // C1 06–14, C2 14–22, C3 22–06. Se pot combina pe aceeași zi/persoană; valoarea stocată
 // este o mască pe biți: C1=1, C2=2, C3=4. Ex.: C1/C3 = 5 (16h). C3 trece în ziua următoare.
-const CONS_NAMES = ['L', 'C1', 'C2', 'C1/C2', 'C3', 'C1/C3', 'C2/C3', 'C1/C2/C3'];
+const CONS_NAMES = ['', 'C1', 'C2', 'C1/C2', 'C3', 'C1/C3', 'C2/C3', 'C1/C2/C3'];
 const CONS_HOURS = [0, 8, 8, 16, 8, 16, 16, 24];
 const CONS_SPAN = { 1: [6, 14], 2: [14, 22], 4: [22, 30] };   // cheile sunt biții măștii
 const CONS_SPILL_H = 6;   // partea de 00:00–06:00 a lui C3, care aparține zilei următoare
@@ -715,6 +748,54 @@ const NIGHT_PARTS = { 4: [[22, 30]] };   // doar T4 conține 22:00–06:00
 
 
 const T4_SPILL_TIP = 'Tura T4 (22:00–06:00) începe astăzi la 22:00; cele 8h se contorizează astăzi, iar în ziua următoare codul T4 marchează terminarea ei. La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții.';
+
+// Explicațiile afișate la hover pe celulele din grafic.
+function dedlShiftTip(emp, dk, v) {
+  if (v === 0) return 'Liber.';
+  if (v === 1) {
+    const night = t1NightCredit(emp.id, dk);
+    return night
+      ? 'T1 06:00–10:00 — 12h azi: 4h T1 + 8h noapte T4 (22:00–06:00).'
+      : 'T1 06:00–10:00 — 4h azi. Fără cod 4 mâine, deci noaptea T4 nu se adaugă.';
+  }
+  if (v === 2) return 'T2 10:00–16:00 — 6h.';
+  if (v === 3) return 'T3 16:00–22:00 — 6h.';
+  if (v === 4) {
+    const prev = getShift(prevDateKeyOf(dk), emp.id) || 0;
+    return prev === 1
+      ? 'T4 22:00–06:00 — terminarea nopții începute ieri la T1. 0h azi; cele 8h sunt la T1 de ieri.'
+      : 'T4 22:00–06:00 — marcaj de terminare. 0h azi; nu există T1 ieri, deci nu adaugă noapte.';
+  }
+  if (v === 5) return 'T5 06:00–10:00 — 4h, tură suplimentară.';
+  if (v === 6) return 'T6 10:00–16:00 — 6h, tură suplimentară.';
+  if (v === 7) return 'T7 16:00–22:00 — 6h, tură suplimentară.';
+  if (v === 8) return 'T8 08:00–16:00 — 8h, tură suplimentară.';
+  if (v === 9) return 'I — Instrucția: 6h lucrate.';
+  if (v === 10) return 'Z — Zi de 6h: 6h lucrate.';
+  if (v === 11) return 'N — Nemotivat: 0h, nu reduce norma.';
+  if (v === 12) return 'B — Concediu boală: 0h, reduce norma cu 6h/zi.';
+  if (v === 13) return 'C — Concediu odihnă: 0h, reduce norma cu 6h/zi.';
+  if (v === 14) return 'O — Obligații cetățenești / activitate sindicală: 6h.';
+  if (v === 15) return 'ED — Evenimente deosebite: 0h, reduce norma cu 6h/zi.';
+  if (v === 16) return 'CFP — Fără salar: 6h lucrate.';
+  if (v === 17) return 'M — Maternitate: 0h, reduce norma cu 6h/zi.';
+  if (v === 18) return 'EMP — Examinare medicală periodică: 6h lucrate.';
+  if (v === 19) return 'SSM — Examinare SSM: 6h lucrate.';
+  return SHIFT_NAMES[v] || '';
+}
+
+function dedlConsemnTip(emp, dk, v) {
+  if (!v) {
+    return (getConsemn(prevDateKeyOf(dk), emp.id) & 4)
+      ? 'C3 ↶ — continuarea C3 de ieri, 00:00–06:00 (6h). Azi nu începe un consemn nou.'
+      : 'Fără consemn.';
+  }
+  if (v === 1) return 'C1 06:00–14:00 — 8h.';
+  if (v === 2) return 'C2 14:00–22:00 — 8h.';
+  if (v === 4) return 'C3 22:00–06:00 — 8h (2h azi + 6h mâine).';
+  if (v === 5) return 'C1/C3 06:00–14:00 + 22:00–06:00 — 16h (C3: 2h azi + 6h mâine).';
+  return CONS_NAMES[v] || '';
+}
 
 function nextDateKeyOf(dk) {
   const d = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) + 1);
@@ -869,7 +950,7 @@ function consemnMaskScore(empId, dk, mask) {
 // Nu se folosesc combinațiile C1/C2, C2/C3 sau C1/C2/C3.
 function consemnAllowedMasks(empId, dk, ctx) {
   const v = getShift(dk, empId) || 0;
-  if (MODE.keepOnClear.includes(v)) return [0];   // absențele/activitățile 9–17 nu pot fi și consemn
+  if (MODE.keepOnClear.includes(v)) return [0];   // absențele/activitățile 9–19 nu pot fi și consemn
   // Calendarul este per angajat: o sărbătoare ortodoxă poate fi zi lucrătoare pentru un catolic.
   const holiday = MODE.isHolidayFor(empId, dk);
   const allowed = (ctx.weekend || holiday) ? [0, 1, 2, 4, 5] : [0, 4];
@@ -903,7 +984,7 @@ function workedHoursOnDay(empId, dk) {
   let h = 0;
   const v = getShift(dk, empId) || 0;
   (SHIFT_PARTS[v] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
-  if (v === 9 || v === 10 || v === 14 || v === 16) h += 6;   // I/Z/O/CFP = 6h lucrate, fără interval orar
+  if (v === 9 || v === 10 || v === 14 || v === 16 || v === 18 || v === 19) h += 6;   // I/Z/O/CFP/EMP/SSM = 6h lucrate, fără interval orar
   const c = getConsemn(dk, empId) || 0;
   (CONS_PARTS[c] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
   if (getConsemn(prevDateKeyOf(dk), empId) & 4) h += 6;
@@ -1110,6 +1191,8 @@ function defaultState() {
     schedule: {},
     consemn: {},
     extraHours: {},
+    versions: [],
+    finalVersions: {},
     preservedCOCM: {},
     pinned: {},
     generatedMonths: {},
@@ -1123,7 +1206,7 @@ function defaultState() {
 
 function migrateState(s) {
   s.module = 'dedl';
-  // Catalogul DEDL s-a schimbat fundamental (1–8 ture + 9–17 absențe). Datele din schema veche
+  // Catalogul DEDL s-a schimbat fundamental (1–8 ture + 9–19 absențe/activități). Datele din schema veche
   // (T1+T4 combinat, CO/CM/IL/EMP/Z/A) ar avea alt înțeles, deci graficul vechi se golește o singură dată.
   if (s.dedlSchema !== 4) {
     s.schedule = {};
@@ -1692,6 +1775,8 @@ function generateSixMonths() {
   }
   msg += ' Continui?';
   if (!confirm(msg)) return;
+  if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('6-luni');
+  if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(true);
 
   const realConfirm = window.confirm;
   window.confirm = () => true;               // fără întrebarea „Continuați generarea?" la fiecare lună
@@ -1718,6 +1803,7 @@ function generateSixMonths() {
     }
   } finally {
     window.confirm = realConfirm;
+    if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(false);
   }
   // gata cu generarea: ascunde butoanele pas-cu-pas (ca după „Curăță")
   state.genDay = 0; state.genStats = null; state.genYear = 0; state.genMonth = 0; state.genDim = 0;

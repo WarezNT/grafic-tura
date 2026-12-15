@@ -104,6 +104,8 @@ const SHELL_PRE = `<div id="app">
     <!-- Ajutor + versiune -->
     <div class="tb-group">
       <button class="btn btn-outline btn-sm" onclick="location.href='sarbatori.html'" data-tooltip="Configurează sărbătorile legale comune pentru toate modulele">🎉 Sărbători</button>
+      <button class="btn btn-outline btn-sm" onclick="openVersionsModal()" data-tooltip="Salvează, compară, publică final și restaurează versiuni ale graficului">🗂️ Versiuni</button>
+      <span id="version-status" class="version-status version-status-draft" data-tooltip="Starea lunii afișate față de ultimul final publicat">Estimativ</span>
       <button class="btn btn-outline btn-sm" onclick="openHelp()" data-tooltip="Deschide manualul de utilizare cu instrucțiuni detaliate">📖 Manual</button>
       <span class="version-badge no-print" id="app-version-badge" onclick="showChangelog()" data-tooltip="Ce e nou în această versiune — click pentru detalii"></span>
       <span class="version-badge no-print" id="commit-badge" data-tooltip="Numărul de commituri din istoricul aplicației — util ca reper de versiune"></span>
@@ -193,11 +195,12 @@ function buildHelpModal() {
     '      <button class="help-mode' + (MODE.helpMode === k ? ' active' : '') + '" data-mode="' + k + '" onclick="showHelpMode(\'' + k + '\')">' + MANUALS[k].label + '</button>'
   ).join('\n');
   return '<div id="help-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeHelp()">\n' +
-    '  <div class="modal-content" style="max-width:760px;max-height:88vh;display:flex;flex-direction:column;padding-bottom:12px">\n' +
+    '  <div class="modal-content" style="max-width:1100px;width:94vw;max-height:90vh;display:flex;flex-direction:column;padding-bottom:12px">\n' +
     '    <h3 style="margin-bottom:10px">📖 Manual de utilizare</h3>\n' +
     '    <div class="help-modes">\n' + buttons + '\n    </div>\n' +
     keys.map(k => modeBlock(k, MODE.helpMode === k)).join('') +
     '    <div class="modal-buttons" style="margin-top:12px">\n' +
+    '      <button class="btn btn-outline" onclick="openManualPage()">↗ Deschide în pagină nouă</button>\n' +
     '      <button class="btn btn-primary" onclick="closeHelp()">Închide</button>\n' +
     '    </div>\n' +
     '  </div>\n' +

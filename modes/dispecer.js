@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.7';
+const APP_VERSION = 'V2026.12.9';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -140,9 +140,17 @@ const MODE = {
     ['pill-a', 'A — Autorizare anuală (6h)'],
     ['', 'L — Liber', 'background:var(--shift0-bg);color:var(--shift0-text)']
   ],
+  // Legendă pe coloane, pliabilă — aceeași structură ca în DEDL.
+  legendGroups: [
+    { title: '🕐 Ture', items: [0, 1, 2, 3, 10] },
+    { title: '🏖️ Absențe', items: [4, 5, 6, 7, 8, 9] },
+    { title: '🎉 Zile libere', holidays: true }
+  ],
   afterTableHead(y, m) { renderGapList(y, m); },
   adjustMonthHours(empId, y, m, hours) { return t4SplitAdjust(empId, y, m, hours); },
   table: {
+    // Etichetă compactă doar în celule/dropdown; legenda și statisticile păstrează „T1+T4”.
+    shiftLabels: ['L', 'T1+4', 'T2', 'T3', 'T4', 'CO', 'CM', 'IL', 'EMP', 'Z', 'A'],
     extraHeader: '',
     fixedCols: 4,
     weekendHide: [5, 6],                   // CO/CM nu se oferă în dropdown pe S/D
@@ -291,10 +299,10 @@ const MODE = {
     extraWidths: [],
     title: (mn, y) => 'Grafic dispecer — ' + mn + ' ' + y,
     subtitle: org => orgSubtitle(org),
-    normLine: (mn, y, expected) => mn + ' ' + y + ' — ' + (expected !== null ? expected + 'h' : '? h') + ' normă/dispecer',
+    normLine: (mn, y, expected) => mn + ' ' + y + ' — ' + (expected !== null ? expected + 'h' : '? h') + ' normă/dispecer' + versionSuffix(y, state.currentMonth),
     weekendToL: [5, 6],
     extraCells() { return []; },
-    dayText: (emp, dk, sv) => SHIFT_NAMES[sv] + (prevDayIsT4(emp.id, dk) ? '\nT4' : ''),
+    dayText: (emp, dk, sv) => shiftLabel(sv) + (prevDayIsT4(emp.id, dk) ? '\nT4' : ''),
     cellNote: (emp, dk) => prevDayIsT4(emp.id, dk) ? T4_SPILL_TIP : '',   // comentariu pe celulă, ca sfatul din pagină
     legend: [['T1+T4  06-10 + 22-06 (12h)', 'D6EAF8', '1A5276'], ['T2  10-16 (6h)', 'FDEBD0', '935116'], ['T3  16-22 (6h)', 'AED6F1', '154360'],
              ['T4  22-06 manual (8h)', 'FAD7A0', '7E4D0E'], ['CO  Concediu', 'E8D5F5', '6C3483'], ['CM  Medical', 'E8E8E8', '555555'],
@@ -404,6 +412,27 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.9': {
+    title: 'Versionarea graficului',
+    items: [
+      { icon: '🗂️', text: 'Buton „Versiuni”: salvezi estimativ sau final, vezi istoricul pe lună, restaurezi și compari cu starea curentă.' },
+      { icon: '🔒', text: 'Finalul publicat rămâne păstrat; modificările ulterioare apar ca „modificat” și pot fi publicate ca revizie.' },
+      { icon: '💾', text: 'Snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat. Se păstrează ultimele 8 auto în total; finalurile nu se șterg automat.' },
+      { icon: '✏️', text: 'Versiunile pot fi redenumite și li se pot adăuga observații, inclusiv după ce au fost publicate ca final.' },
+      { icon: '📊', text: 'Excel și exportul de lună includ versiunea curentă: Estimativ sau Final vN.' }
+    ]
+  },
+  'V2026.12.8': {
+    title: 'Legendă pe coloane, manual în pagină nouă, Excel aranjat',
+    items: [
+      { icon: '🏷️', text: 'Legenda este acum pe coloane (Ture / Absențe / Zile libere) și se poate plia/desfășura, la fel ca în DEDL.' },
+      { icon: '📖', text: 'Manualul are o fereastră mai lată și un buton „Deschide în pagină nouă” (manual.html), cu toate modulele și filele.' },
+      { icon: '📊', text: 'În Excel legenda este grupată pe coloane, cu titluri colorate și spațiu între grupe; zilele libere au rândul lor separat.' },
+      { icon: '🔽', text: 'În selectorul „Modul”, opțiunea Dispecer apare ca „Dispecer DED” (doar în pagini).' },
+      { icon: '📏', text: 'Coloanele de zi se adaptează după lățimea ecranului (țintă 1600px), ca să nu mai apară scrollbar orizontal.' },
+      { icon: '📐', text: 'T1+T4 este afișat compact ca „T1+4” în celule și în Excel, iar marcajul T4 de după noapte este suprapus în colț; am eliminat și scrollbar-ul cauzat de coloana sticky.' }
+    ]
+  },
   'V2026.12.7': {
     title: 'Sărbători editabile + Calendar Paște per angajat',
     items: [
@@ -688,6 +717,8 @@ function defaultState() {
     preservedCOCM: {},
     pinned: {},
     generatedMonths: {},
+    versions: [],
+    finalVersions: {},
     genDay: 0, genStats: null, genYear: 0, genMonth: 0, genDim: 0,
     currentMonth: now.getMonth() + 1,
     currentYear: now.getFullYear(),

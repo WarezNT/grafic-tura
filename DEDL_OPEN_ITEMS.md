@@ -32,8 +32,8 @@ apoi se regenerează baseline-urile și se rulează toate probele.
 - [x] T4 este marcajul de terminare a nopții (ziua următoare lui T1); 8h se contorizează
       în ziua de start, codul 4 are 0h; granița de lună respectată.
 - [x] Weekend/sărbătoare pentru T1+T4: 2h în ziua de start + 6h în ziua cu codul 4.
-- [x] Concediile se contorizează în normă în orice zi; I/Z/O/CFP = 6h; B/C/ED/M reduc
-      norma; N = 0h fără reducere de normă.
+- [x] Concediile se contorizează în normă în orice zi; I/Z/O/CFP/EMP/SSM = 6h; B/C/ED/M
+      reduc norma; N = 0h fără reducere de normă.
 - [x] Normă per angajat + `Calendar Paște` (Ortodox/Catolic) în **toate cele 3 module**;
       Paștele catolic înlocuiește zilele mobile ortodoxe pentru angajatul respectiv.
 - [x] Sărbători 2027–2030 verificate; pagină comună `sarbatori.html` cu dezactivare zile
@@ -51,9 +51,10 @@ apoi se regenerează baseline-urile și se rulează toate probele.
       statistici (lună și an), Excel, exportul de lună, backup și import.
 - [x] **Coduri de absență clarificate** — `O` = obligații cetățenești / activitate sindicală
       (6h); `CFP` = 6h, cu `FP` acceptat ca alias la import; `ED` = 0h + reducere de normă;
-      `M` = 0h + reducere de normă; `N` = 0h fără reducere. Catalogul rămâne cele 9 absențe;
-      `OC/EA/EP/EM/IP/Sp/Fm/Fb/Ic` nu se adaugă acum. Importul acceptă litere mici, `T1–T8`
-      și `FP`, iar codurile necunoscute sunt raportate ca valori ignorate.
+      `M` = 0h + reducere de normă; `N` = 0h fără reducere. S-au adăugat `EMP` (examinare
+      medicală periodică, 6h) și `SSM` (examinare SSM, 6h) în grupa Absențe; `OC/EA/EP/EM/IP/
+      Sp/Fm/Fb/Ic` nu se adaugă acum. Importul acceptă litere mici, `T1–T8`, `FP`, `EMP` și
+      `SSM`, iar codurile necunoscute sunt raportate ca valori ignorate.
 - [x] Baseline-urile Exploatare și Dispecer rămân identice; DEDL are baseline nou pentru
       coloana „Alte ore”, modalul extins și textele actualizate.
 - [x] **Norma rămâne 6h/zi pentru toți** — nu se adaugă normă per angajat. `D`/`B`
@@ -66,6 +67,10 @@ apoi se regenerează baseline-urile și se rulează toate probele.
       când T1 are efectiv noaptea. La editare apar avertismente pentru T1 fără 4 mâine,
       4 fără T1 ieri și pentru ruperea unei perechi T1↔4; codul 4 rămâne selectabil manual,
       dar nu se fixează cu 📌.
+- [x] **Versionarea graficului** — buton „🗂️ Versiuni”, snapshot-uri imutabile, status
+      estimativ/final/auto, publicare final, restaurare, comparare, redenumire și observații.
+      Snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat;
+      se păstrează ultimele 8 auto, finalurile rămân. Excel/exportul de lună afișează versiunea.
 
 ### Rămas de făcut / confirmat
 
@@ -75,7 +80,7 @@ Numerotarea păstrează ordinea inițială a detaliilor; punctele 1–5 sunt rez
 7. `S` din foaia `Sarbatori` — doar marcaj legal sau și alt rol în pontaj?
 8. Fixture cu grila ianuarie 2027.
 9. Import/export compatibil cu workbook-ul + setările de sărbători în backup.
-10. Versiuni Estimat/Final, aprobări/revision, plata turelor suplimentare.
+10. Aprobări/revision workflow și plata turelor suplimentare (versionarea este implementată).
 11. Conflictul de acoperire când angajații au calendare diferite (C1/C2 doar la cei
     care consideră ziua sărbătoare).
 
@@ -102,16 +107,17 @@ Numerotarea păstrează ordinea inițială a detaliilor; punctele 1–5 sunt rez
 codurilor din catalog nu sunt folosite în datele reale.
 
 **Decizii implementate:**
-- `I/Z/O/CFP` = 6h lucrate; `O` este etichetat „obligații cetățenești / activitate
+- `I/Z/O/CFP/EMP/SSM` = 6h lucrate; `O` este etichetat „obligații cetățenești / activitate
   sindicală”. `OC` nu se adaugă separat.
 - `B/C/ED/M` reduc norma; `N` = 0h fără reducere.
 - `CFP` = 6h, fără reducere de normă; `FP` este acceptat ca alias la import.
 - `ED` = 0h și reduce norma (varianta principală `FormTiPont`/`FormMonthSel`).
 - `M` = 0h și reduce norma (maternitate; VBA nu o tratează).
-- Catalogul rămâne cele 9 absențe. `OC`, `EA`, `EP`, `EM`, `IP`, `Sp`, `Fm`, `Fb`, `Ic`
-  nu se adaugă acum; `Sp/Fm/Fb/Ic` nu au regulă în `compute_Clc`.
-- Import tolerant: litere mici → majuscule, `FP` → `CFP`, `T1–T8` acceptate, cod necunoscut
-  → valoare ignorată și raportată.
+- Catalogul are 11 poziții de absență/activitate: cele 9 existente + `EMP` și `SSM`.
+  `OC`, `EA`, `EP`, `EM`, `IP`, `Sp`, `Fm`, `Fb`, `Ic` nu se adaugă acum; `Sp/Fm/Fb/Ic` nu
+  au regulă în `compute_Clc`.
+- Import tolerant: litere mici → majuscule, `FP` → `CFP`, `T1–T8`/`EMP`/`SSM` acceptate,
+  cod necunoscut → valoare ignorată și raportată.
 
 ### 3. Norma — REZOLVAT
 
@@ -122,7 +128,7 @@ Norma = `(zile lucrătoare − CO − medical − ED) × norma zilnică`.
 `AE` nu este normă; `D`/`B` („Program”) este coloana corectă doar pentru un eventual import.
 
 **Decizie:** norma rămâne **6h/zi pentru toți**. Nu se adaugă normă per angajat.
-`B/C/ED/M` reduc norma cu 6h/zi; `I/Z/O/CFP` sunt 6h lucrate; `N` = 0h.
+`B/C/ED/M` reduc norma cu 6h/zi; `I/Z/O/CFP/EMP/SSM` sunt 6h lucrate; `N` = 0h.
 Dacă va apărea normă parțială, se poate adăuga ulterior un câmp `dailyNorm`.
 
 ### 4. Pontajul oficial — REZOLVAT

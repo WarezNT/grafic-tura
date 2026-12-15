@@ -214,6 +214,16 @@ MANUALS.exp = {
           <p>Click pe nume: poți schimba numele, mediul, funcția, echipajul implicit, bifa/debifa <em>Forțat 8h</em>, adăuga schimbări de echipaj pe dată și seta concedii pe interval. Butonul <em>🗑 Șterge</em> cere două confirmări.</p>
         </div>
         <div class="help-section">
+          <div class="help-section-title">🗂️ Versiuni</div>
+          <p>Butonul <strong>„🗂️ Versiuni”</strong> deschide istoricul lunii afișate. Poți salva o versiune estimativă sau un final, îi poți schimba numele și adăuga observații, o poți compara cu starea curentă și o poți restaura.</p>
+          <ul class="help-list">
+            <li><strong>Final</strong> marchează varianta aprobată; versiunile anterioare apar ca „Final anterior”.</li>
+            <li><strong>Restaurare</strong> înlocuiește tot graficul (toate lunile) cu versiunea selectată.</li>
+            <li>Înainte de generare, „Curăță”, import, restaurare și ștergere electrician se creează automat un snapshot „Auto”. Se păstrează ultimele 8 auto; versiunile manuale și finalurile rămân.</li>
+            <li>Excel și exportul de lună afișează versiunea curentă: <strong>Estimativ</strong> sau <strong>Final vN</strong>.</li>
+          </ul>
+        </div>
+        <div class="help-section">
           <div class="help-section-title">🎉 Sărbători legale</div>
           <p>Sărbătorile legale din România (Anul Nou, Boboteaza, Paște, Ziua Muncii, Rusalii, Sf. Maria, Crăciun etc.) sunt calculate automat pentru orice an, inclusiv datele mobile (Paște, Rusalii).</p>
           <p><strong>🎉 Sărbători</strong> din bara de jos deschide pagina comună de setări: poți dezactiva o zi de bază, adăuga/edita zile noi apărute în cursul anului și reseta anul la lista de bază. Setările sunt comune pentru toate modulele.</p>

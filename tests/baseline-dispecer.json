@@ -2,9 +2,9 @@
   "d-n5-oct": {
     "sched": "5aa1942d",
     "head": "77ba7c69",
-    "body": "55bc436b",
+    "body": "f4555c13",
     "sum": "26479c76",
-    "legend": "d80f2d5e",
+    "legend": "6d42869f",
     "hol": "811c9dc5",
     "gap": "de275a1",
     "sig": "431dd1ee",
@@ -13,10 +13,10 @@
   "d-n7-nov-co": {
     "sched": "7adda32a",
     "head": "5722c40e",
-    "body": "b7a1608c",
+    "body": "c1a6d99c",
     "sum": "b7657805",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -24,10 +24,10 @@
   "d-n8-dec": {
     "sched": "59e5316a",
     "head": "91ef8177",
-    "body": "7b1aedd7",
+    "body": "9208bd11",
     "sum": "e40b8398",
-    "legend": "d80f2d5e",
-    "hol": "902e2d03",
+    "legend": "b338754b",
+    "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -35,10 +35,10 @@
   "d-n4-gaps": {
     "sched": "9dc1f699",
     "head": "5722c40e",
-    "body": "d13fccd9",
+    "body": "f28dc6b1",
     "sum": "3ef1d698",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "671a786",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -46,10 +46,10 @@
   "d-chain-q4": {
     "sched": "31e171f9",
     "head": "91ef8177",
-    "body": "cca04d8",
+    "body": "de0528b6",
     "sum": "b2eeac14",
-    "legend": "d80f2d5e",
-    "hol": "902e2d03",
+    "legend": "b338754b",
+    "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -57,10 +57,10 @@
   "d-pinned": {
     "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "3c87a287",
+    "body": "f2774fb5",
     "sum": "b930c535",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "bc9c103c",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -68,10 +68,10 @@
   "d-pinned-clear": {
     "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "3c87a287",
+    "body": "f2774fb5",
     "sum": "b930c535",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "bc9c103c",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -79,10 +79,10 @@
   "d-dups": {
     "sched": "69d8734d",
     "head": "5722c40e",
-    "body": "f054bfca",
+    "body": "7c2d8ce6",
     "sum": "6a87149",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "a197c94a",
     "sig": "431dd1ee",
     "title": "28f15985"
@@ -90,10 +90,10 @@
   "d-org-custom": {
     "sched": "220e8673",
     "head": "5722c40e",
-    "body": "7f98f7da",
+    "body": "10288916",
     "sum": "b9c411a9",
-    "legend": "d80f2d5e",
-    "hol": "2c590ca4",
+    "legend": "ee97d26",
+    "hol": "811c9dc5",
     "gap": "de275a1",
     "sig": "d0d46b73",
     "title": "16a29c25"
@@ -102,11 +102,11 @@
     "org": "c8ec5a6f",
     "add": "ed8e2cb8",
     "edit": "ff14172d",
-    "changelog": "d46de92b",
-    "help": "d1b7e8cd"
+    "changelog": "f715233e",
+    "help": "339d6318"
   },
-  "d-n7-nov:xlsx": "eae0529d",
-  "d-n7-nov-co:xlsx": "a8db2646",
+  "d-n7-nov:xlsx": "182f609b",
+  "d-n7-nov-co:xlsx": "9d270d42",
   "actions": {
     "add": {
       "st": "183b0ab8",
@@ -135,7 +135,7 @@
     "del": {
       "st": "87a9e155",
       "msg": "6a5dcfb5",
-      "tbl": "a0a82d1d"
+      "tbl": "3e839f07"
     },
     "clear": {
       "st": "f65f33c1",
@@ -145,8 +145,8 @@
       "st": "69021956",
       "msg": "68aa7625"
     },
-    "exportFull": "8f944581",
-    "exportMonth": "bce16afc",
+    "exportFull": "a04fd2f5",
+    "exportMonth": "7d30d89b",
     "importFull": {
       "st": "2a5b8e85",
       "same": false,
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "856645c4",
-    "len": 67253
+    "hash": "bbcb6561",
+    "len": 69391
   }
 }

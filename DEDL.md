@@ -16,7 +16,7 @@ modulelor existente; folosește nucleul comun (`js/core.js`) doar prin cârligel
 | `dedl.html` | pagina de intrare (scripturi + `css/dedl.css`) |
 | `modes/dedl.js` | constante, `MODE`, generare, Consemn, statistici |
 | `js/manual-dedl.js` | manualul modului (`MANUALS.dedl`) |
-| `css/dedl.css` | doar stilurile noi (ture 1–8, absențe 9–17, consemn, rând secundar) |
+| `css/dedl.css` | doar stilurile noi (ture 1-8, absențe/activități 9-19, consemn, rând secundar) |
 | `tests/baseline-dedl.json` | baseline pentru testul de instantanee |
 
 Chei proprii de persistență:
@@ -28,7 +28,7 @@ Chei proprii de persistență:
 
 Importul refuză fișierele din Exploatare **și** din Dispecerul clasic (`MODE.looksForeign`).
 Statele din schema veche DEDL (fără `dedlSchema: 4`) sunt golite o singură dată la migrare,
-fiindcă valorile 1–17 au acum alt înțeles. „Alte ore” stau separat în `state.extraHours`
+fiindcă valorile 1–19 au acum alt înțeles. „Alte ore” stau separat în `state.extraHours`
 (cheie `YYYY-MM`), deci nu sunt afectate de migrarea graficului.
 
 ## Catalogul turelor (valori în `state.schedule`)
@@ -53,6 +53,8 @@ fiindcă valorile 1–17 au acum alt înțeles. „Alte ore” stau separat în 
 | 15 | ED | 0 | Concediu evenimente deosebite (reduce norma) |
 | 16 | CFP | 6 | Fără salar (lucrat 6h, ca `FP` în FormTiPont) |
 | 17 | M | 0 | Concediu maternitate (reduce norma) |
+| 18 | EMP | 6 | Examinare medicală periodică (lucrat, ca la Dispecer) |
+| 19 | SSM | 6 | Examinare SSM (lucrat) |
 
 \* T4 are 0h în celula proprie. Dacă ziua următoare are cod 4, T1 din ziua precedentă primește
 8h de noapte în ziua de start; weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua
@@ -84,6 +86,7 @@ Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.
 
 - `C1` 06–14, `C2` 14–22, `C3` 22–06 — 8h fiecare.
 - **C1/C3** = C1 + C3 pe aceeași persoană/zi = **16h** (varianta din workbook).
+- **C3 ↶** pe o zi fără consemn nou = continuarea C3 început ieri (00:00–06:00, 6h).
 - **Zile lucrătoare:** doar `C3`.
 - **Weekend / sărbătoare legală:** preferat `C1/C3 + C2`; fallback `C1 + C3 + C2` pe trei persoane.
 - Generat automat, echilibrat după orele de consemn din an (toleranță 8h); pentru C1/C3 se
@@ -91,7 +94,9 @@ Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.
   (`T3 → C3`, `T4` din ziua precedentă → `C1`).
 - Nu se suprapune peste tura normală și nu începe imediat înaintea unei ture (ex. C2 → T4),
   cât timp există altă variantă.
-- Absențele 9–17 elimină consemnul în acea zi.
+- Absențele/activitățile 9–19 elimină consemnul în acea zi.
+- Când nu există consemn, celula rândului secundar este **goală**; `L` apare doar pe rândul
+  principal al dispecerului.
 - Orele de consemn intră în totalul lucrat și în comparația cu norma.
 
 `state.consemn` are forma `{ 'YYYY-MM-DD': { 'idAngajat': mască } }`, unde masca este pe biți:
@@ -118,7 +123,7 @@ Se mai calculează **SLE = 2 × ore weekend + ore sărbători** și **predare/pr
 - Norma lunară = zile lucrătoare × 6h, **aceeași pentru toți angajații**; nu există normă
   zilnică per angajat. `D`/`B` („Program”) rămâne referința doar pentru un eventual import
   viitor din workbook; `AE` este T5/T1, nu normă, și nu se folosește.
-- **I, Z, O, CFP** = 6h lucrate.
+- **I, Z, O, CFP, EMP, SSM** = 6h lucrate.
 - **B, C, ED, M** reduc norma cu 6h pe zi lucrătoare (ca în `compute_Clc`).
 - **N** = 0h și nu reduce norma.
 - Concediile B/C/ED/M se contorizează în normă în orice zi, inclusiv weekend/sărbătoare
@@ -135,13 +140,30 @@ Corecție manuală, pe angajat și lună, stocată în `state.extraHours['YYYY-M
 - apare pe carduri, în tabelele de statistici (lună și an), în Excel („➕ Alte ore”) și în
   exportul de lună / backup-ul complet / import.
 
+## Versiuni
+
+Graficul are versiuni imutabile, păstrate în `state.versions` (implementate comun pentru toate
+modulele în `js/versions.js`):
+
+- fiecare versiune este o copie completă a stării graficului (toate lunile), etichetată cu luna
+  în care a fost salvată — astfel T4/C3 rămân corecte la granița dintre luni;
+- statusuri: `draft` (estimativ), `final`, `auto`, `archived` (final anterior);
+- `state.finalVersions['YYYY-MM']` reține finalul curent al lunii;
+- butonul **🗂️ Versiuni** permite salvare, redenumire, observații, comparare, publicare final
+  și restaurare;
+- snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat;
+  se păstrează ultimele 8 snapshot-uri auto în total, iar versiunile manuale/finalurile rămân;
+- Excel și exportul de lună afișează versiunea curentă: `Estimativ` sau `Final vN`;
+- backup-ul complet JSON include `state.versions`.
+
 ## T4 în interfață
 
 - `T4` este eticheta, iar `4` este codul numeric din date; sunt aceeași tură.
 - Convenția rămâne cea VBA: `T1` în ziua de start (4h + 8h noapte = 12h), codul `4` în
   ziua următoare (0h, marcaj de terminare).
 - Marcajul „T4” de sub `T1` și din Excel apare doar când `T1` are efectiv noaptea
-  (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii).
+  (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii). În tabel este suprapus
+  discret în colțul celulei, ca să rămână lizibil și pe chenarul de sărbătoare/weekend.
 - La editare apar avertismente pentru `T1` fără `4` mâine, `4` fără `T1` ieri și pentru
   ruperea unei perechi `T1 ↔ 4`; modificarea se păstrează doar după confirmare.
 - Codul `4` rămâne selectabil manual, dar nu se fixează cu 📌.
@@ -171,9 +193,12 @@ Decizii confirmate pentru codurile de absență:
 - `ED` = **0h și reduce norma**, varianta principală `FormTiPont`/`FormMonthSel`;
   `FormConcPlan` (6h, fără reducere) este considerată cale secundară.
 - `N` = 0h, fără reducere de normă; `B/C` = 0h și reduc norma.
-- Catalogul rămâne cele 9 absențe existente; `OC`, `EA`, `EP`, `EM`, `IP`, `Sp`, `Fm`,
-  `Fb`, `Ic` nu se adaugă încă. Importul acceptă litere mici, `T1–T8` și `FP`, iar un cod
-  necunoscut este raportat ca valoare ignorată, nu introdus silențios.
+- `EMP` = Examinare medicală periodică (6h lucrate) și `SSM` = Examinare SSM (6h lucrate),
+  adăugate ca activități în grupa Absențe; nu reduc norma.
+- Catalogul are acum 11 poziții de absență/activitate (I, Z, N, B, C, O, ED, CFP, M, EMP,
+  SSM); `OC`, `EA`, `EP`, `EM`, `IP`, `Sp`, `Fm`, `Fb`, `Ic` nu se adaugă încă. Importul
+  acceptă litere mici, `T1–T8`, `FP`, `EMP` și `SSM`, iar un cod necunoscut este raportat
+  ca valoare ignorată, nu introdus silențios.
 - Norma zilnică rămâne cea a modului (6h), nu o coloană `D`/`AE` din workbook.
 
 ## Sărbători legale

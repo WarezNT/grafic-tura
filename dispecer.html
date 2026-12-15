@@ -16,6 +16,7 @@
 <meta name="twitter:description" content="Aplicație pentru generarea graficului dispecerilor — ture T1/T2/T3/T4, acoperire 24h.">
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/dispecer.css">
 
 </head>
 <body>
@@ -26,6 +27,15 @@
 <script src="modes/dispecer.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/sarbatori.js"></script>
+<script src="js/versions.js"></script>
 <script src="js/core.js"></script>
+<script>
+// Eticheta din selectorul „Modul” — redenumită doar în pagină, fără modificarea registrului comun.
+(function () {
+  var sel = document.getElementById('sel-app');
+  var opt = sel && sel.querySelector('option[value="dispecer"]');
+  if (opt) opt.textContent = 'Dispecer DED';
+})();
+</script>
 </body>
 </html>

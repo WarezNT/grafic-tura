@@ -1,0 +1,20 @@
+/* ===========================================================================
+   Dispecer clasic — ajustări proprii paginii (se încarcă doar în dispecer.html).
+   =========================================================================== */
+
+/* Fără sticky pe celulele tabelului: în Chrome, `td:first-child{position:sticky}`
+   adaugă ~120px la scrollWidth și produce scrollbar orizontal. */
+#schedule-table td{position:static!important}
+#schedule-table th:first-child{left:auto!important}
+#schedule-table tbody tr:not(.sub-row) td:not(:first-child){position:relative!important}
+
+/* „T1+T4” nu încape în coloana îngustă; în celulă/dropdown folosim „T1+4”. */
+#schedule-table td.shift-1 select{font-size:11px;letter-spacing:-.3px}
+
+/* Marcajul T4 (continuarea nopții) stă suprapus în colț, fără să împingă textul. */
+.t4-spill{position:absolute;right:1px;bottom:1px;display:block;font-size:8px;line-height:1;font-weight:700;color:var(--text-muted);text-align:center;pointer-events:none}
+#schedule-table td.td-holiday .t4-spill{bottom:2px;right:2px}
+
+@media print{
+  .t4-spill{position:static!important;display:block!important;font-size:7pt!important;line-height:1!important;color:#555!important}
+}

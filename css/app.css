@@ -39,7 +39,7 @@ thead{position:sticky;top:0;z-index:3}
 th{background:var(--header-bg);color:#fff;padding:6px 2px;text-align:center;font-weight:600;font-size:13px;white-space:nowrap;border-right:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:2}
 th:first-child{text-align:left;padding-left:6px;min-width:85px;position:sticky;left:0;top:0;z-index:4;background:var(--header-bg)}
 th:last-child{min-width:55px}
-th.day-col{min-width:43px;width:43px;padding:6px 0}
+th.day-col{min-width:26px;width:clamp(26px,calc((100vw - 540px)/31),43px);padding:6px 0}
 td{padding:0;text-align:center;border:none;border-radius:4px;vertical-align:middle}
 td:first-child{text-align:left;padding:2px 6px;font-weight:500;background:var(--card-bg);position:sticky;left:0;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* `table-layout:fixed` (linia 37) ignoră `min-width` pe celule: coloana cu numele avea doar
@@ -323,4 +323,62 @@ td.emp-name-cell:hover{text-decoration:underline}
 /* Tura fixata manual (pin): marcaj discret in coltul celulei, ascuns la print. */
 .pinned-cell{position:relative}
 .pin-mark{position:absolute;top:1px;right:2px;font-size:9px;line-height:1;pointer-events:none;opacity:.9}
+
+/* Legendă pliabilă pe coloane — comună modulelor (DEDL, Exploatare, Dispecer). */
+#table-legend{padding:10px 12px;background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;margin:10px 0}
+.legend-panel{width:100%}
+.legend-toggle{border:1px solid var(--border);background:var(--card-bg,#fff);color:var(--heading);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer}
+.legend-toggle:hover{filter:brightness(.97)}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px;align-items:start}
+.legend-col{background:var(--card-bg,#fff);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-width:0}
+.legend-col-title{font-size:12px;font-weight:700;color:var(--heading);margin-bottom:7px}
+.legend-items{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.legend-items .shift-pill{max-width:100%;white-space:normal;line-height:1.35}
+.legend-holidays{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.legend-holidays .shift-pill{max-width:100%;white-space:normal}
+.legend-empty{font-size:11px;color:var(--text-muted)}
+@media (max-width:900px){.legend-grid{grid-template-columns:repeat(2,minmax(160px,1fr))}}
+@media (max-width:560px){.legend-grid{grid-template-columns:1fr}}
+
+/* Manualul deschis într-o pagină separată. */
+.manual-page{max-width:1200px;margin:0 auto;padding:24px 20px 48px}
+.manual-page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.manual-page-head h1{font-size:22px;color:var(--heading);margin:0}
+.manual-page-sub{font-size:13px;color:var(--text-muted);margin-top:4px}
+.manual-page-actions{display:flex;gap:8px}
+.manual-page .help-mode-wrap{display:flex;flex-direction:column;min-height:0}
+.manual-page .manual-body{font-size:13px;line-height:1.7;color:var(--text)}
+@media (max-width:700px){.manual-page-head{flex-direction:column;align-items:flex-start}}
+
+/* ── Versiuni — comune tuturor modulelor ────────────────────────────────── */
+.version-status{font-size:11px;font-weight:700;border-radius:20px;padding:4px 10px;white-space:nowrap;border:1px solid transparent}
+.version-status-draft{background:var(--ctrl-bg);color:var(--text-muted);border-color:var(--border)}
+.version-status-final{background:#e8f8f0;color:#1a7a3a;border-color:#b7e4c7}
+.version-status-warn{background:#fff8e1;color:#b7770d;border-color:#f9e154}
+.versions-hint{font-size:12px;color:var(--text-muted);margin-bottom:10px}
+.versions-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.version-empty{font-size:12px;color:var(--text-muted);padding:12px;background:var(--ctrl-bg);border-radius:8px}
+.version-row{background:var(--ctrl-bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.version-row-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.version-row-head strong{font-size:13px;color:var(--heading)}
+.version-badge{font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;background:var(--card-bg);color:var(--text-muted);border:1px solid var(--border)}
+.version-badge.status-final{background:#e8f8f0;color:#1a7a3a;border-color:#b7e4c7}
+.version-badge.status-archived{background:#f4ecf7;color:#6c3483;border-color:#d7bde2}
+.version-badge.status-auto{background:#eef2f8;color:#4a5568;border-color:#cbd5e1}
+.version-date{font-size:10px;color:var(--text-muted);margin-left:auto}
+.version-note{font-size:12px;color:var(--text);margin-top:5px;white-space:pre-wrap}
+.version-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.version-actions .btn{font-size:11px;padding:4px 9px}
+.version-diff{font-size:11px;color:var(--text-muted);margin-top:6px}
+.version-save{border-top:1px solid var(--border);padding-top:12px}
+.version-save-title{font-size:13px;font-weight:700;color:var(--heading);margin-bottom:8px}
+.version-save input{width:100%;margin-bottom:7px;font-size:13px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)}
+.version-save-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.version-edit{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.version-edit input{width:100%;font-size:13px;padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)}
+.version-edit-actions{display:flex;gap:6px;justify-content:flex-end}
+[data-theme="dark"] .version-status-final{background:#0e2e1a;color:#4ccc80;border-color:#1a5c34}
+[data-theme="dark"] .version-status-warn{background:#2e2400;color:#e8c65a;border-color:#5c4610}
+[data-theme="dark"] .version-badge.status-final{background:#0e2e1a;color:#4ccc80;border-color:#1a5c34}
+@media print{.versions-hint,.version-actions,.version-save,.version-edit{display:none!important}}
 

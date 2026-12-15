@@ -24,7 +24,7 @@ async function runSnapshot() {
   const snapUI = name => {
     // Starea de pliere a secțiunilor din sumar nu face parte din comportamentul testat: altfel
     // hash-ul depinde de ce a deschis utilizatorul în profilul lui (fals pozitiv).
-    summaryCardsOpen = true; summaryTableOpen = false; summaryYearOpen = false;
+    summaryCardsOpen = true; summaryTableOpen = false; summaryYearOpen = false; legendOpen = true;
     render();
     const g = id => ($(id) ? $(id).innerHTML : '');
     out[name] = {
@@ -41,6 +41,8 @@ async function runSnapshot() {
     state.employees = emps; state.schedule = {}; state.preservedCOCM = {}; state.pinned = {};
     if (state.consemn) state.consemn = {};
     if (state.extraHours) state.extraHours = {};
+    if (state.versions) state.versions = [];
+    if (state.finalVersions) state.finalVersions = {};
     genCOCM = {}; genDay = 0; genStats = null;
   };
 

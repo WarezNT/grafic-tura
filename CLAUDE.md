@@ -17,12 +17,13 @@ sarbatori.html               pagina de setări sărbători (buton „🎉 Sărb�
 js/manual-<mod>.js           manualul unui mod (7 file HTML) — se vede din ORICE aplicație
 modes/<mod>.js               constante + const MODE (contractul față de nucleu) + funcții specifice
 js/shell.js                  șablonul markup-ului paginii (slot-uri din MODE.shell) + manualul asamblat
+js/versions.js               versiuni imutabile ale graficului (estimativ/final/auto), comune tuturor modulelor
 js/core.js                   TOT ce e comun: persistență, calendar, sărbători, tabel, carduri, statistici,
                              generare (cadru), import/export, Excel, print, bootstrap
 modes/_template.js           ghid pentru un mod nou (nu e încărcat)
 tests/snapshot.js            test de instantanee (vezi „Testare”)
 ```
-Ordinea scripturilor: logo → modes-registry → manual-* → modes/<mod> → shell → core. Scripturi clasice (merg și pe
+Ordinea scripturilor: logo → modes-registry → manual-* → modes/<mod> → shell → versions → core. Scripturi clasice (merg și pe
 `file://`, și pe GitHub Pages). `modes/<mod>.js` NU apelează funcții din core la încărcare.
 
 **Regula de aur**: o corecție comună se face O SINGURĂ DATĂ, în `js/core.js`; ce diferă între moduri stă în
@@ -133,9 +134,14 @@ Nu „repara" codul ca să iasă cifrele vechi — sunt stale, nu bug.
 `dispecer.html` e o aplicație SEPARATĂ (pagină proprie + `modes/dispecer.js`), pentru graficul dispecerilor. Detalii complete
 (algoritmi, teste, rezultate) în `DISPECER.md` — citește-l înainte de orice modificare acolo.
 
+Toate modulele (Exploatare, Dispecer, DEDL) au versiuni imutabile în `state.versions`
+(estimativ/final/auto), cu salvare, redenumire, observații, comparare, publicare final și
+restaurare (vezi `js/versions.js`); `state.finalVersions` reține finalul fiecărei luni, iar
+Excel/exportul de lună afișează `Estimativ` sau `Final vN`.
+
 **Dispecer DEDL** (`dedl.html` + `modes/dedl.js`) e un mod separat, pornit din Dispecer, cu
 chei de storage proprii. Catalog propriu: ture 1–8 (T1–T4 generate automat, 4 coduri/zi;
-T5–T8 manuale) + motive de absență 9–17 (I/Z/O/CFP = 6h lucrate; B/C/ED/M reduc norma; N fără
+T5–T8 manuale) + motive de absență/activități 9–19 (I/Z/O/CFP/EMP/SSM = 6h lucrate; B/C/ED/M reduc norma; N fără
 normă; O = obligații cetățenești / activitate sindicală; CFP acceptă `FP` la import) și un rând
 secundar de **Consemn** (C1/C2/C3 în `state.consemn`), plus **„Alte ore”** manuale pe angajat/lună
 în `state.extraHours` (intră doar în ore și ±) și pontaj de noapte/weekend/sărbătoare și SLE.

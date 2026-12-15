@@ -328,6 +328,7 @@ function render() {
   try {
     renderTable();
     renderSummary();
+    if (typeof renderVersionStatus === 'function') renderVersionStatus();
   } finally {
     _statsCache = null;
   }
@@ -376,6 +377,13 @@ function openHelp(mode) {
 
 function closeHelp() {
   document.getElementById('help-modal').style.display = 'none';
+}
+
+// Deschide manualul într-o pagină separată (aceeași structură, fără modal).
+function openManualPage() {
+  const active = document.querySelector('#help-modal .help-mode.active');
+  const key = (active && active.dataset.mode) || MODE.helpMode || Object.keys(MANUALS)[0];
+  window.open('manual.html?mode=' + encodeURIComponent(key), '_blank', 'noopener');
 }
 
 // Manualul are câte un mod pentru fiecare intrare din MANUALS (exp, disp, dedl...), fiecare cu filele lui.
@@ -569,6 +577,8 @@ async function exportMonthJSON() {
     for (const mk in state.extraHours) { if (mk === prefix) monthExtra[mk] = state.extraHours[mk]; }
     payload.extraHours = monthExtra;
   }
+  // `version` rămâne versiunea formatului (1); informația despre versiunea graficului merge separat.
+  if (typeof versionInfoForMonth === 'function') payload.versionInfo = versionInfoForMonth(year, month);
   const data = JSON.stringify(payload, null, 2);
   const suggestedName = 'grafic_ture_' + year + '_' + pad(month) + '.json';
   await saveFileWithPicker(data, suggestedName);
@@ -853,6 +863,7 @@ function saveModalEmployee() {
 function deleteModalEmployee() {
   const emp = state.employees.find(e => e.id === modalEmpId);
   if (!emp) return;
+  if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('stergere-angajat');
   state.employees = state.employees.filter(e => e.id !== modalEmpId);
   for (const dk in state.schedule) {
     delete state.schedule[dk][modalEmpId];
@@ -890,6 +901,7 @@ function clearSchedule() {
   if (keysToDelete.length === 0 && consemnKeys.length === 0) { unmarkMonthGenerated(y, m); return; }
   const mn = ['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'][m];
   if (!confirm('Ștergeți turele generate pentru ' + mn + ' ' + y + '? (' + MODE.words.keptLong + ' introduse și turele fixate manual se păstrează.)')) return;
+  if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('curatare');
   keysToDelete.forEach(k => {
     const day = state.schedule[k];
     const pins = (state.pinned && state.pinned[k]) || {};
@@ -1039,7 +1051,7 @@ function onShiftChange(dk, empId, sel) {
   td.className = td.className.replace(/\bshift-\d+\b/, 'shift-' + v);
   setPinMark(td, willPin);
   const span = sel.parentElement.querySelector('.print-shift');
-  if (span) { span.className = 'print-shift shift-' + v; span.textContent = SHIFT_NAMES[v]; }
+  if (span) { span.className = 'print-shift shift-' + v; span.textContent = shiftLabel(v); }
   const st = getEmployeeStats(empId);
   const row = sel.closest('tr');
   const cells = row.cells;
@@ -1129,6 +1141,7 @@ function startGeneration() {
   if (Object.keys(state.schedule).length > 0) {
     if (!confirm('Continuați generarea din următoarea zi liberă? (Zilele deja generate se păstrează.)')) return;
   }
+  if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('generare');
   // save CO/CM — merge with existing preserved CO
   for (const dk in state.schedule) {
     for (const eid in state.schedule[dk]) {
@@ -1373,7 +1386,8 @@ function renderTableSubRow(emp, sec, T, holidayByDay, y, m, dim) {
     const sv = Number(SR.value(emp, dk, ctx)) || 0;
     const opts = SR.options(emp, dk, ctx) || [];
     const cls = SR.cellClass ? SR.cellClass(emp, dk, sv, ctx) : '';
-    html += '<td class="' + cls + '"><select onchange="' + SR.onChange + '(\'' + dk + '\',' + eid + ',this)">';
+    const subTip = SR.cellTip ? SR.cellTip(emp, dk, sv, ctx) : '';
+    html += '<td class="' + cls + '"' + (subTip ? ' title="' + escAttr(subTip) + '"' : '') + '><select onchange="' + SR.onChange + '(\'' + dk + '\',' + eid + ',this)">';
     for (const o of opts) {
       html += '<option value="' + o.v + '"' + (o.v === sv ? ' selected' : '') + '>' + esc(o.label) + '</option>';
     }
@@ -1385,6 +1399,11 @@ function renderTableSubRow(emp, sec, T, holidayByDay, y, m, dim) {
   return html;
 }
 
+function shiftLabel(v) {
+  const T = MODE.table || {};
+  return (Array.isArray(T.shiftLabels) && T.shiftLabels[v] != null) ? T.shiftLabels[v] : SHIFT_NAMES[v];
+}
+
 function renderTable() {
   const thead = document.getElementById('table-head');
   const tbody = document.getElementById('table-body');
@@ -1394,7 +1413,7 @@ function renderTable() {
   const y = state.currentYear;
   const dim = daysInMonth(y, m);
   const emps = state.employees;
-  const labels = SHIFT_NAMES;
+  const labels = Array.isArray(T.shiftLabels) ? T.shiftLabels : SHIFT_NAMES;
   const colspan = dim + T.fixedCols;
   // Sărbători legale ale lunii curente — Map<ziua, nume>, calculat o dată per randare, folosit
   // atât pentru marcajul pe coloane cât și pentru lista de sub tabel (renderHolidayList). Doar
@@ -1446,7 +1465,7 @@ function renderTable() {
         const tdCls = ['shift-' + displayV, weekend ? 'td-weekend' : '', holidayByDay.get(d) ? 'td-holiday' : '', isPinned ? 'pinned-cell' : ''].filter(Boolean).join(' ');
         // sfat opțional pe celulă (MODE.table.cellTip), afișat la hover — fără text vizibil în celulă
         const cellTip = T.cellTip ? T.cellTip(emp, dk, v) : '';
-        bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' data-tooltip="' + escAttr(cellTip) + '"' : '') + '><select onchange="onShiftChange(\'' + dk + '\',' + (Number(emp.id) || 0) + ',this)">';
+        bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr(cellTip) + '"' : '') + '><select onchange="onShiftChange(\'' + dk + '\',' + (Number(emp.id) || 0) + ',this)">';
         const shiftOrder = Array.isArray(T.shiftOrder) ? T.shiftOrder : labels.map((_, i) => i);
         for (const si of shiftOrder) {
           if (si < 0 || si >= labels.length) continue;
@@ -1605,7 +1624,8 @@ function exportExcel() {
     9:{bg:'FFF3B0',fg:'7D6608'}, 10:{bg:'FADBD8',fg:'922B21'},
     11:{bg:'D5DBDB',fg:'4A5568'}, 12:{bg:'E8E8E8',fg:'555555'}, 13:{bg:'E8D5F5',fg:'6C3483'},
     14:{bg:'D6EAF8',fg:'1A5276'}, 15:{bg:'F5CBA7',fg:'7E4D0E'}, 16:{bg:'D5DBDB',fg:'2C3E50'},
-    17:{bg:'F9E79F',fg:'7D6608'}
+    17:{bg:'F9E79F',fg:'7D6608'}, 18:{bg:'D5F5E3',fg:'1A7A3A'},
+    19:{bg:'D4F1F4',fg:'0B5563'}
   };
   const argb = c => 'FF' + c;
   const fill = bg => ({ type:'pattern', pattern:'solid', fgColor:{ argb: argb(bg) } });
@@ -1751,9 +1771,37 @@ function exportExcel() {
     var lc=ws.getCell(R,1); lc.value='Legendă:'; lc.font=fnt('2C3E50',true,10);
     ws.mergeCells(R,1,R,2);
     var li = X.legend;
-    // Modulele cu legendă mare (T5–T7 + consemn) o împart pe mai multe rânduri, ca să nu lărgească
-    // foaia peste totalCols. Celelalte module păstrează EXACT vechiul layout (un singur rând).
-    if (X.legendWrap) {
+    // Legendă pe coloane, ca în interfață: fiecare grupă (Ture / Consemn / Absențe) are un titlu
+    // și itemii stivuiți sub el. Modulele fără `legendGroups` păstrează vechiul layout.
+    var legendGroups = Array.isArray(MODE.legendGroups) ? MODE.legendGroups : null;
+    var activeGroups = legendGroups ? legendGroups.map(function(g) {
+      return { title: g.title, items: (g.items || []).map(function(i) { return li[i]; }).filter(Boolean) };
+    }).filter(function(g) { return g.items.length; }) : [];
+    if (activeGroups.length) {
+      var groupCols = Math.max(3, Math.min(6, Math.floor((totalCols - 3) / activeGroups.length)));
+      var groupStep = groupCols + 1;   // o coloană liberă între grupe
+      var maxItems = 0;
+      ws.getRow(R + 1).height = 18;
+      activeGroups.forEach(function(g, gi) {
+        var c0 = 3 + gi * groupStep;
+        var titleBg = g.title.indexOf('Consemn') >= 0 ? '6C3483'
+          : g.title.indexOf('Absen') >= 0 ? '1A7A3A'
+          : g.title.indexOf('Zile') >= 0 ? '8A6510' : '1A5276';
+        ws.mergeCells(R + 1, c0, R + 1, c0 + groupCols - 1);
+        var tc = ws.getCell(R + 1, c0);
+        tc.value = g.title; tc.font = fnt('FFFFFF', true, 9); tc.fill = fill(titleBg); tc.alignment = aln('center','middle');
+        maxItems = Math.max(maxItems, g.items.length);
+        g.items.forEach(function(item, ii) {
+          var rr = R + 2 + ii;
+          ws.getRow(rr).height = 30;
+          ws.mergeCells(rr, c0, rr, c0 + groupCols - 1);
+          var cw = ws.getCell(rr, c0);
+          cw.value = item[0]; cw.font = fnt(item[2], true, 9); cw.fill = fill(item[1]);
+          cw.alignment = aln('center','middle', true);
+        });
+      });
+      R += maxItems + 1;   // titlul grupelor + cei mai mulți itemi
+    } else if (X.legendWrap) {
       var legendPerRow = Math.max(1, Math.floor((totalCols - 2) / 3));
       li.forEach(function(item, idx) {
         var rr = R + Math.floor(idx / legendPerRow);
@@ -1772,7 +1820,7 @@ function exportExcel() {
     if (monthHolidaysXls.length) {
       R++;
       ws.getRow(R).height = 18;
-      const hl = ws.getCell(R, 1); hl.value = '🎉 Sărbători ' + mn + ':'; hl.font = fnt('8A6510', true, 9);
+      const hl = ws.getCell(R, 1); hl.value = '🎉 Zile libere ' + mn + ':'; hl.font = fnt('8A6510', true, 9);
       ws.mergeCells(R, 1, R, 2);
       const hv = ws.getCell(R, 3); hv.value = monthHolidaysXls.map(h => parseInt(h.date.slice(-2),10) + ' — ' + h.name).join('   •   ');
       hv.font = fnt('8A6510', false, 9); hv.fill = fill('FDF3D0'); hv.alignment = aln('left', 'middle', true);
@@ -1861,6 +1909,9 @@ function sanitizeSchedule(schedule) {
 function adoptState(s) {
   s.employees = sanitizeEmployees(s.employees);
   migrateState(s);
+  if (!Array.isArray(s.versions)) s.versions = [];
+  if (!s.finalVersions || typeof s.finalVersions !== 'object' || Array.isArray(s.finalVersions)) s.finalVersions = {};
+  if (typeof sanitizeVersionsState === 'function') sanitizeVersionsState(s);
   const clean = sanitizeSchedule(s.schedule || {});
   s.schedule = clean.schedule;
   s.generatedMonths = sanitizeGeneratedMonths(s.generatedMonths, s);
@@ -1912,6 +1963,7 @@ function applyJSON(text) {
       const existingDays = Object.keys(state.schedule).filter(k => k.startsWith(prefix)).length;
       // Un import de lună înlocuiește tot ce e în luna aia și nu există undo — cere confirmare.
       if (existingDays && !confirm('Luna ' + getMonthName(month) + ' ' + year + ' are deja ' + existingDays + ' zile în grafic. Importul le înlocuiește definitiv. Continui?')) return;
+      if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('import-luna');
       for (const dk in state.schedule) {
         if (dk.startsWith(prefix)) delete state.schedule[dk];
       }
@@ -1989,7 +2041,17 @@ function applyJSON(text) {
       setStatus('Fișier JSON invalid.', 'err');
       return;
     }
+    if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('import-backup');
+    const previousVersions = Array.isArray(state.versions) ? state.versions.slice() : null;
     state = data;
+    // Păstrează snapshot-ul auto făcut înainte de import, ca backup-ul încărcat să nu șteargă
+    // singura cale de revenire la starea anterioară.
+    if (Array.isArray(previousVersions) && Array.isArray(state.versions)) {
+      const auto = previousVersions.filter(v => v && v.status === 'auto').slice(-1)[0];
+      if (auto) state.versions.unshift(auto);
+    } else if (Array.isArray(previousVersions) && !Array.isArray(state.versions)) {
+      state.versions = previousVersions;
+    }
     genCOCM = data.preservedCOCM || {};
     genDay = data.genDay || 0; genStats = data.genStats || null; genYear = data.genYear || 0; genMonth = data.genMonth || 0; genDim = data.genDim || 0;
     // Validează angajații și graficul din backup înainte de migrare (un backup stricat nu mai

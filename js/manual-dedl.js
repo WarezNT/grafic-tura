@@ -103,8 +103,10 @@ MANUALS.dedl = {
             <li><strong>ED</strong> — Concediu evenimente deosebite (0h, reduce norma)</li>
             <li><strong>CFP</strong> — Concediu fără salar (6h lucrate, ca în pontajul VBA)</li>
             <li><strong>M</strong> — Concediu maternitate (0h, reduce norma)</li>
+            <li><strong>EMP</strong> — Examinare medicală periodică (6h lucrate)</li>
+            <li><strong>SSM</strong> — Examinare SSM (6h lucrate)</li>
           </ul>
-          <p><strong>I, Z, O și CFP</strong> contează ca 6h lucrate. <strong>B, C, ED și M</strong> reduc norma cu 6h pe zi lucrătoare. <strong>N</strong> nu reduce norma.</p>
+          <p><strong>I, Z, O, CFP, EMP și SSM</strong> contează ca 6h lucrate. <strong>B, C, ED și M</strong> reduc norma cu 6h pe zi lucrătoare. <strong>N</strong> nu reduce norma.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">📟 Consemn (rând secundar)</div>
@@ -112,6 +114,7 @@ MANUALS.dedl = {
             <li>Fiecare dispecer are un <strong>rând separat de Consemn</strong>, sub rândul de ture.</li>
             <li><strong>C1</strong> 06:00–14:00, <strong>C2</strong> 14:00–22:00, <strong>C3</strong> 22:00–06:00 — <strong>8h</strong> fiecare.</li>
             <li><strong>C1/C3</strong> = C1 + C3 pe aceeași persoană în aceeași zi = <strong>16h</strong>. Este varianta folosită de obicei în weekend/sărbători împreună cu un C2 pe altă persoană.</li>
+            <li><strong>C3 ↶</strong> într-o celulă goală înseamnă continuarea C3 din ziua anterioară (00:00–06:00), nu un consemn nou început azi.</li>
             <li><strong>În zilele lucrătoare există doar C3.</strong> În <strong>weekend și sărbători legale</strong> se preferă <strong>C1/C3 + C2</strong>; dacă nu se poate, fallback la <strong>C1 + C3 + C2</strong> pe trei persoane.</li>
             <li>Consemnul se generează automat și se echilibrează după orele din an. Pentru C1/C3 se preferă o persoană liberă în acea zi; altfel se preferă cine termină o tură la începutul consemnului (T3 → C3, T4 din ziua precedentă → C1).</li>
             <li>Un consemn nu se suprapune peste tura normală; poate începe imediat după ea. Orele de consemn contează la orele lucrate și la normă.</li>
@@ -159,7 +162,7 @@ MANUALS.dedl = {
         </div>
         <div class="help-section">
           <div class="help-section-title">✕ Curăță</div>
-          <p>Șterge <strong>doar turele generate</strong> pentru luna afișată. <strong>Motivele de absență (I/Z/N/B/C/O/ED/CFP/M) și turele fixate manual (📌) se păstrează.</strong> Dispecerii și setările rămân neatinse. Cere confirmare înainte.</p>
+          <p>Șterge <strong>doar turele generate</strong> pentru luna afișată. <strong>Motivele de absență (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM) și turele fixate manual (📌) se păstrează.</strong> Dispecerii și setările rămân neatinse. Cere confirmare înainte.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🏷️ Legendă ture</div>
@@ -185,9 +188,11 @@ MANUALS.dedl = {
             <span class="shift-pill pill-ed" style="padding:3px 10px;font-size:12px">ED — Evenimente deosebite</span>
             <span class="shift-pill pill-cfp" style="padding:3px 10px;font-size:12px">CFP — Fără salar</span>
             <span class="shift-pill pill-m" style="padding:3px 10px;font-size:12px">M — Maternitate</span>
+            <span class="shift-pill pill-emp" style="padding:3px 10px;font-size:12px">EMP — Examinare medicală periodică (6h)</span>
+            <span class="shift-pill pill-ssm" style="padding:3px 10px;font-size:12px">SSM — Examinare SSM (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h (+8h noaptea dacă urmează codul 4), T2 = 6h, T3 = 6h, T4 = 0h în ziua codului 4 (cele 8h sunt deja la T1 din ziua precedentă), T5 = 4h, T6 = 6h, T7 = 6h, T8 = 8h; consemnul C1/C2/C3 = 8h fiecare. <strong>T4 și C3 (22:00–06:00) se împart pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare. Dacă încep în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>I, Z, O și CFP</strong> contează 6h lucrate; <strong>N</strong> are 0h și nu reduce norma; <strong>B/C/ED/M</strong> sunt concedii care reduc norma cu 6h pe zi lucrătoare.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h (+8h noaptea dacă urmează codul 4), T2 = 6h, T3 = 6h, T4 = 0h în ziua codului 4 (cele 8h sunt deja la T1 din ziua precedentă), T5 = 4h, T6 = 6h, T7 = 6h, T8 = 8h; consemnul C1/C2/C3 = 8h fiecare. <strong>T4 și C3 (22:00–06:00) se împart pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare. Dacă încep în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>I, Z, O, CFP, EMP și SSM</strong> contează 6h lucrate; <strong>N</strong> are 0h și nu reduce norma; <strong>B/C/ED/M</strong> sunt concedii care reduc norma cu 6h pe zi lucrătoare.</p>
           <p><strong>Pontaj special:</strong> statisticile și Excel arată separat <strong>orele de noapte (22:00–06:00)</strong>, <strong>orele de weekend</strong> și <strong>orele de sărbătoare legală</strong>. O oră de noapte lucrată în weekend sau sărbătoare intră în <strong>ambele</strong> categorii — atât la noapte, cât și la weekend/sărbătoare.</p>
         </div>
       </div>
@@ -205,7 +210,7 @@ MANUALS.dedl = {
             <li><strong>Consemn automat</strong> — în zilele lucrătoare se alocă un C3; în weekend și sărbători legale se alocă C1, C2 și C3. Se evită suprapunerea cu tura normală și se echilibrează orele în an.</li>
             <li><strong>Echitate</strong> — turele se aleg după orele din an, apoi după weekenduri și sărbători lucrate; nopțile (T4) se rotesc separat, după numărul de nopți, ca să nu apară dispeceri „blocați” pe aceleași zile sau doar pe noapte.</li>
             <li><strong>Continuitate</strong> — regulile și echilibrarea curg peste granița dintre luni (fără resetare).</li>
-            <li><strong>Motivele de absență existente</strong> (I/Z/N/B/C/O/ED/CFP/M) se păstrează la generare și regenerare.</li>
+            <li><strong>Motivele de absență existente</strong> (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM) se păstrează la generare și regenerare.</li>
             <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber.</li>
             <li><strong>Redistribuire automată</strong> — dacă absențele lasă o tură T1–T4 fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. Absențele și turele T5–T8 nu se ating.</li>
           </ul>
@@ -214,7 +219,7 @@ MANUALS.dedl = {
           <div class="help-section-title">🧮 Norma și absențele în calcule</div>
           <ul class="help-list">
             <li><strong>Norma lunară</strong> = zilele lucrătoare (luni–vineri, fără sărbătorile legale) × <strong>6h</strong> — tura standard. Octombrie 2026 (22 zile) = 132h, ianuarie 2026 (18 zile, 5 sărbători) = 108h, anul 2026 = 1500h.</li>
-            <li><strong>I, Z, O și CFP</strong> contează 6h lucrate; <strong>B, C, ED și M</strong> reduc norma cu 6h pe zi lucrătoare; <strong>N</strong> are 0h și nu reduce norma.</li>
+            <li><strong>I, Z, O, CFP, EMP și SSM</strong> contează 6h lucrate; <strong>B, C, ED și M</strong> reduc norma cu 6h pe zi lucrătoare; <strong>N</strong> are 0h și nu reduce norma.</li>
             <li><strong>Consemnul contează la orele lucrate</strong> (8h pe consemn, C3 împărțit 2h + 6h la granița de zi), deci intră și în comparația cu norma.</li>
             <li><strong>Concediile se contorizează în normă în orice zi</strong>, inclusiv în weekend/sărbătoare, ca în compute_Clc.</li>
           </ul>
@@ -236,9 +241,9 @@ MANUALS.dedl = {
       <div id="help-dedl-edit" class="help-tab-panel" style="display:none">
         <div class="help-section">
           <div class="help-section-title">✏️ Editare pe celulă</div>
-          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1, T2, T3, T4, T5, T6, T7, T8, I, Z, N, B, C, O, ED, CFP, M</strong>. Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
-          <p><strong>Rândul „↳ Consemn”</strong> are propriul dropdown: L, C1, C2, C3 și C1/C3. În zilele lucrătoare e disponibil doar C3; în weekend și sărbători legale apar și C1, C2 și C1/C3 (16h). C1/C2, C2/C3 și C1/C2/C3 nu sunt oferite. Un consemn care s-ar suprapune peste tura normală nu este oferit; dacă schimbi tura astfel încât consemnul existent devine incompatibil, acesta este scos automat.</p>
-          <p>Concediile B/C/ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. I/Z/O/CFP rămân activități de 6h.</p>
+          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1, T2, T3, T4, T5, T6, T7, T8, I, Z, N, B, C, O, ED, CFP, M, EMP, SSM</strong>. Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
+          <p><strong>Rândul „↳ Consemn”</strong> are propriul dropdown: gol (fără consemn), C1, C2, C3 și C1/C3. Litera L rămâne doar pe rândul principal al dispecerului. În zilele lucrătoare e disponibil doar C3; în weekend și sărbători legale apar și C1, C2 și C1/C3 (16h). C1/C2, C2/C3 și C1/C2/C3 nu sunt oferite. Un consemn care s-ar suprapune peste tura normală nu este oferit; dacă schimbi tura astfel încât consemnul existent devine incompatibil, acesta este scos automat.</p>
+          <p>Concediile B/C/ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. I/Z/O/CFP/EMP/SSM rămân activități de 6h lucrate.</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca absențele. La fixare aplicația verifică regulile — un singur dispecer pe tură principală, odihnă minimă 11h și max. 4 zile lucrate la rând — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
           <p><strong>Legătura T1 ↔ T4:</strong> T1 fără cod 4 în ziua următoare sau codul 4 fără T1 în ziua anterioară produc avertismente la editare. Codul 4 rămâne selectabil manual pentru corecții, dar nu se fixează cu 📌.</p>
@@ -255,10 +260,10 @@ MANUALS.dedl = {
         </div>
         <div class="help-section">
           <div class="help-section-title">🏖️ CO / CM pe interval</div>
-          <p>Click pe numele dispecerului → secțiunea <em>„Absență / instruire pe interval”</em>: alegi data de început, data de sfârșit și motivul (I, Z, N, B, C, O, ED, CFP sau M), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
+          <p>Click pe numele dispecerului → secțiunea <em>„Absență / instruire pe interval”</em>: alegi data de început, data de sfârșit și motivul (I, Z, N, B, C, O, ED, CFP, M, EMP sau SSM), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
           <ul class="help-list">
             <li>Suprascrie ce era setat înainte în acele zile.</li>
-            <li>B/C/ED/M pot acoperi și weekendul și reduc norma. I/Z se aplică doar în zilele lucrătoare; O/CFP sunt 6h lucrate.</li>
+            <li>B/C/ED/M pot acoperi și weekendul și reduc norma. I/Z/EMP/SSM se aplică doar în zilele lucrătoare; O/CFP/EMP/SSM sunt 6h lucrate.</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
           </ul>
@@ -267,6 +272,16 @@ MANUALS.dedl = {
           <div class="help-section-title">👤 Modalul de editare dispecer</div>
           <p>Click pe nume: poți schimba numele, seta concedii pe interval și completa <strong>„Alte ore”</strong> pentru luna afișată. Butonul <em>🗑 Șterge</em> cere două confirmări; turele lui dispar din grafic, iar în zilele rămase goale poți regenera luna.</p>
           <p><strong>„Alte ore”</strong> este o corecție manuală pe angajat și lună: se adaugă la orele lucrate și la diferența ±, dar nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn. Se păstrează la „Curăță” și regenerare și apare în statistici și Excel.</p>
+        </div>
+        <div class="help-section">
+          <div class="help-section-title">🗂️ Versiuni</div>
+          <p>Butonul <strong>„🗂️ Versiuni”</strong> deschide istoricul lunii afișate. Poți salva o versiune estimativă sau un final, îi poți schimba numele și adăuga observații, o poți compara cu starea curentă și o poți restaura.</p>
+          <ul class="help-list">
+            <li><strong>Final</strong> marchează varianta aprobată; versiunile anterioare apar ca „Final anterior”.</li>
+            <li><strong>Restaurare</strong> înlocuiește tot graficul (toate lunile) cu versiunea selectată.</li>
+            <li>Înainte de generare, „Curăță”, import, restaurare și ștergere angajat se creează automat un snapshot „Auto”. Se păstrează ultimele 8 auto; versiunile manuale și finalurile rămân.</li>
+            <li>Excel și exportul de lună afișează versiunea curentă: <strong>Estimativ</strong> sau <strong>Final vN</strong>.</li>
+          </ul>
         </div>
         <div class="help-section">
           <div class="help-section-title">🎉 Sărbători legale</div>
@@ -285,7 +300,7 @@ MANUALS.dedl = {
             <li><strong>➕ Alte ore</strong> — corecția manuală pe angajat și lună. Intră doar în „Lucrate” și în diferența ±; nu intră în normă, noapte, weekend, sărbători, SLE sau predare.</li>
             <li><strong>🌙 Noapte / 📅 Weekend / 🎉 Sărb. h</strong> — pontajul special: orele din intervalul 22:00–06:00, cele lucrate sâmbătă/duminică și cele din sărbători legale. O oră de noapte din weekend/sărbătoare apare în ambele coloane.</li>
             <li><strong>Absențe</strong> — orele de concediu care reduc norma (doar zile lucrătoare).</li>
-            <li><strong>Normă</strong> — zilele lucrătoare (luni–vineri, fără sărbătorile legale) × 6h, minus 6h pentru fiecare zi de B/C/ED/M. N nu reduce norma; I/Z/O/CFP sunt 6h lucrate.</li>
+            <li><strong>Normă</strong> — zilele lucrătoare (luni–vineri, fără sărbătorile legale) × 6h, minus 6h pentru fiecare zi de B/C/ED/M. N nu reduce norma; I/Z/O/CFP/EMP/SSM sunt 6h lucrate.</li>
             <li><strong>An</strong> — pe fiecare card apare și situația pe an: ore de la prima lună generată din an (dacă ai generat tot anul, de la 1 ianuarie) până la luna afișată, față de norma aceleiași perioade minus concediile luate, plus câte zile de concediu are în an.</li>
           </ul>
           <p><strong>Culorile orelor:</strong> verde = exact norma, galben = sub normă cu cel mult 16h, roșu = peste normă sau cu mai mult de 16h sub normă. Pentru turele care încep/se termină în altă lună (T4, C3), diferențele se echilibrează de-a lungul anului.</p>
@@ -293,7 +308,7 @@ MANUALS.dedl = {
         <div class="help-section">
           <div class="help-section-title">🗂️ Carduri și statistici (sub tabel)</div>
           <ul class="help-list">
-            <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu concediile scăzute), câte ture de fiecare tip (T1–T8), câte absențe (I/Z/N/B/C/O/ED/CFP/M), câte consemnuri C1/C2/C3, <strong>➕ Alte ore</strong>, orele de noapte/weekend/sărbătoare și „🎉 Ture sărb.” (în lună · în an).</li>
+            <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu concediile scăzute), câte ture de fiecare tip (T1–T8), câte absențe/activități (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM), câte consemnuri C1/C2/C3, <strong>➕ Alte ore</strong>, orele de noapte/weekend/sărbătoare și „🎉 Ture sărb.” (în lună · în an).</li>
             <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, consemn C1/C2/C3, sărbători (lună și an), ore, <strong>➕ Alte ore</strong>, normă, diferența (±) și coloanele de pontaj 🌙 Noapte / 📅 Weekend / 🎉 Sărb. h.</li>
             <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, absențe, consemn, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbătoare. Norma anului scade automat concediile.</li>
           </ul>

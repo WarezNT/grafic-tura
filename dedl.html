@@ -28,6 +28,15 @@
 <script src="modes/dedl.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/sarbatori.js"></script>
+<script src="js/versions.js"></script>
 <script src="js/core.js"></script>
+<script>
+// Eticheta din selectorul „Modul” — redenumită doar în pagină, fără modificarea registrului comun.
+(function () {
+  var sel = document.getElementById('sel-app');
+  var opt = sel && sel.querySelector('option[value="dispecer"]');
+  if (opt) opt.textContent = 'Dispecer DED';
+})();
+</script>
 </body>
 </html>
