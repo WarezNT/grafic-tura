@@ -5,7 +5,8 @@
 // ===========================================================================
 const APP_MODES = [
   { id: 'exploatare', label: 'Exploatare', page: 'index.html' },
-  { id: 'dispecer', label: 'Dispecer', page: 'dispecer.html' }
+  { id: 'dispecer', label: 'Dispecer', page: 'dispecer.html' },
+  { id: 'dedl', label: 'Dispecer DEDL', page: 'dedl.html' }
 ];
 
 // Manualele modurilor (cheie → {label, panels}); fiecare js/manual-<mod>.js își adaugă intrarea.

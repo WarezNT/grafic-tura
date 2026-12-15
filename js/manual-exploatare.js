@@ -216,6 +216,8 @@ MANUALS.exp = {
         <div class="help-section">
           <div class="help-section-title">🎉 Sărbători legale</div>
           <p>Sărbătorile legale din România (Anul Nou, Boboteaza, Paște, Ziua Muncii, Rusalii, Sf. Maria, Crăciun etc.) sunt calculate automat pentru orice an, inclusiv datele mobile (Paște, Rusalii).</p>
+          <p><strong>🎉 Sărbători</strong> din bara de jos deschide pagina comună de setări: poți dezactiva o zi de bază, adăuga/edita zile noi apărute în cursul anului și reseta anul la lista de bază. Setările sunt comune pentru toate modulele.</p>
+          <p>Fiecare angajat are în modalul de adăugare/editare câmpul <strong>Calendar Paște</strong> (Ortodox sau Catolic). Pentru cel catolic se înlocuiesc doar zilele mobile de Paște, iar norma și statisticile de sărbători folosesc calendarul lui.</p>
           <p>Coloana zilei e evidențiată pe grafic (antet colorat + chenar), cu numele sărbătorii la hover; sub tabel apare lista sărbătorilor lunii. Sărbătorile <strong>scad din norma lunară</strong>, dar <strong>nu influențează</strong> alocarea automată. Ture lucrate în sărbători: coloana „🎉 Sărb.” din Statistici.</p>
         </div>
       </div>

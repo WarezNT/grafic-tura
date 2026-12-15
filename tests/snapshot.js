@@ -9,7 +9,9 @@ async function runSnapshot() {
   const out = {};
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
   const canon = o => Array.isArray(o) ? o.map(canon) : (o && typeof o === 'object') ? Object.keys(o).sort().reduce((a, k) => (a[k] = canon(o[k]), a), {}) : o;
-  const isDisp = typeof assignDispecerShifts === 'function';
+  const modeId = (typeof MODE !== 'undefined' && MODE.id) ? MODE.id
+    : (typeof assignDispecerShifts === 'function' ? 'dispecer' : 'exploatare');
+  const isDisp = modeId !== 'exploatare';
   const P = n => String(n).padStart(2, '0');
   window.confirm = () => true;
   const $ = id => document.getElementById(id);
@@ -31,9 +33,16 @@ async function runSnapshot() {
       legend: hash(g('table-legend')), hol: hash(g('holiday-list')), gap: hash(g('gap-list')),
       sig: hash(g('signatures')), title: hash(document.title + '|' + g('org-subtitle'))
     };
+    // Doar modulele cu al doilea grafic (DEDL/Consemn) intră în hash — celelalte rămân identice.
+    if (state.consemn) out[name].consemn = hash(JSON.stringify(canon(state.consemn)));
   };
   const gen = (y, m) => { $('sel-year').value = y; $('sel-month').value = m; startGeneration(); generateAll(); };
-  const reset = emps => { state.employees = emps; state.schedule = {}; state.preservedCOCM = {}; state.pinned = {}; genCOCM = {}; genDay = 0; genStats = null; };
+  const reset = emps => {
+    state.employees = emps; state.schedule = {}; state.preservedCOCM = {}; state.pinned = {};
+    if (state.consemn) state.consemn = {};
+    if (state.extraHours) state.extraHours = {};
+    genCOCM = {}; genDay = 0; genStats = null;
+  };
 
   // Excel: citește fișierul generat și face hash pe celule + stiluri
   async function excelHash(name) {
@@ -203,6 +212,8 @@ async function runSnapshot() {
     saveOrgSettings(); A.orgSaved = { sub: hash($('org-subtitle').textContent), sig: hash($('signatures').innerHTML), msg: hash(status()) };
     out['actions'] = A;
   }
+  // DEDL: lista de sărbători 2027 trebuie să rămână identică cu cea validată din workbook.
+  if (modeId === 'dedl') out['d-holidays-2027'] = hash(JSON.stringify(getLegalHolidays(2027)));
   return out;
 }
 
@@ -248,8 +259,10 @@ async function compareSnapshot() {
   await runSnapshot();
   const s = await runSnapshot();
   s.shell = shell;
-  const isD = typeof assignDispecerShifts === 'function';
-  const file = 'tests/baseline-' + (isD ? 'dispecer' : 'exploatare') + '.json';
+  const modeId = (typeof MODE !== 'undefined' && MODE.id) ? MODE.id
+    : (typeof assignDispecerShifts === 'function' ? 'dispecer' : 'exploatare');
+  const isD = modeId !== 'exploatare';
+  const file = 'tests/baseline-' + modeId + '.json';
   let base;
   try {
     // cale RELATIVĂ (fără `/` la început): pe GitHub Pages aplicația stă în /grafic-tura/, deci
@@ -258,7 +271,7 @@ async function compareSnapshot() {
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     base = await resp.json();
   } catch (e) {
-    return { page: isD ? 'dispecer' : 'exploatare', keys: Object.keys(s).length,
+    return { page: modeId, keys: Object.keys(s).length,
              diffs: ['baseline indisponibil (' + e.message + ') — rulează tools/harness/make-baseline.mjs'] };
   }
   const diffs = [];
@@ -267,5 +280,5 @@ async function compareSnapshot() {
     else if (x !== y) diffs.push(p + ': base=' + x + ' now=' + y);
   };
   walk(base, s, '');
-  return { page: isD ? 'dispecer' : 'exploatare', keys: Object.keys(s).length, diffs };
+  return { page: modeId, keys: Object.keys(s).length, diffs };
 }

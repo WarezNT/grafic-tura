@@ -1,0 +1,220 @@
+# Modul Dispecer DEDL
+
+Mod separat, inspirat din **Dispecer**, cu date complet separate. Nu modifică logica
+modulelor existente; folosește nucleul comun (`js/core.js`) doar prin cârligele `MODE`.
+
+> Punctele rămase neacoperite sau de confirmat (versiuni Estimat/Final, import direct din
+> workbook, reguli de generator etc.) sunt centralizate în
+> [`DEDL_OPEN_ITEMS.md`](./DEDL_OPEN_ITEMS.md). „Alte ore”, `O`/`OC`, `CFP`/`FP`, `M` și
+> `ED` au fost clarificate și implementate în `V2026.12.3`. Norma rămâne 6h/zi pentru toți,
+> iar foaia oficială `Pontaj` nu se generează — pontajul se face în altă aplicație.
+
+## Fișiere
+
+| Fișier | Rol |
+|---|---|
+| `dedl.html` | pagina de intrare (scripturi + `css/dedl.css`) |
+| `modes/dedl.js` | constante, `MODE`, generare, Consemn, statistici |
+| `js/manual-dedl.js` | manualul modului (`MANUALS.dedl`) |
+| `css/dedl.css` | doar stilurile noi (ture 1–8, absențe 9–17, consemn, rând secundar) |
+| `tests/baseline-dedl.json` | baseline pentru testul de instantanee |
+
+Chei proprii de persistență:
+
+- `graficTura_dedl`
+- `graficTura_dedl_version`
+- `graficTura_dedl_org`
+- IndexedDB `GraficTuraDedlDB`, cheia `main_dedl`
+
+Importul refuză fișierele din Exploatare **și** din Dispecerul clasic (`MODE.looksForeign`).
+Statele din schema veche DEDL (fără `dedlSchema: 4`) sunt golite o singură dată la migrare,
+fiindcă valorile 1–17 au acum alt înțeles. „Alte ore” stau separat în `state.extraHours`
+(cheie `YYYY-MM`), deci nu sunt afectate de migrarea graficului.
+
+## Catalogul turelor (valori în `state.schedule`)
+
+| Val | Cod | Ore | Interval |
+|---|---|---|---|
+| 0 | L | 0 | liber |
+| 1 | T1 | 4 | 06–10 |
+| 2 | T2 | 6 | 10–16 |
+| 3 | T3 | 6 | 16–22 |
+| 4 | T4 | 0* | 22–06; codul 4 se pune în ziua în care se termină noaptea |
+| 5 | T5 | 4 | 06–10 (suplimentară, manuală, fără noapte) |
+| 6 | T6 | 6 | 10–16 (suplimentară, manuală) |
+| 7 | T7 | 6 | 16–22 (suplimentară, manuală) |
+| 8 | T8 | 8 | 08–16 (suplimentară, manuală) |
+| 9 | I | 6 | Instrucția (lucrat) |
+| 10 | Z | 6 | Zi de 6h (lucrat) |
+| 11 | N | 0 | Nemotivat (nu reduce norma) |
+| 12 | B | 0 | Concediu boală (reduce norma) |
+| 13 | C | 0 | Concediu odihnă (reduce norma) |
+| 14 | O | 6 | Obligații cetățenești / activitate sindicală (lucrat, ca în VBA) |
+| 15 | ED | 0 | Concediu evenimente deosebite (reduce norma) |
+| 16 | CFP | 6 | Fără salar (lucrat 6h, ca `FP` în FormTiPont) |
+| 17 | M | 0 | Concediu maternitate (reduce norma) |
+
+\* T4 are 0h în celula proprie. Dacă ziua următoare are cod 4, T1 din ziua precedentă primește
+8h de noapte în ziua de start; weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua
+cu codul 4. La granița de lună, T1 din ultima zi își păstrează noaptea în luna respectivă.
+
+T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T3, T4).
+T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
+
+## Generare
+
+`assignDedlShifts` alocă zilnic T4, T3, T2, T1 (în această ordine, pentru ca noaptea să fie
+aleasă prima):
+
+- odihnă minimă 11h față de tura reală de ieri;
+- după T4 urmează o zi liberă, când există suficienți oameni;
+- maximum 4 zile lucrate la rând;
+- T4 se rotește după numărul de nopți din an, apoi după ore;
+- T1–T3 se aleg după orele din an (toleranță 12h), apoi după numărul turei respective,
+  weekenduri/sărbători și varietate.
+
+Cu **5 sau 6 dispeceri** și fără absențe/fixări, se folosește un ciclu determinist
+T1→T2→T3→T4→liber, ca acoperirea 24h și orele să fie egale. La 7+ dispeceri se folosește
+alocarea echilibrată (un ciclu fix de 7 zile s-ar alinia cu săptămâna și ar da weekenduri inegale).
+`rebalanceCoverage` completează apoi eventualele goluri T1–T4, fără să atingă T5–T8 sau absențele.
+
+## Consemn
+
+Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.schedule`:
+
+- `C1` 06–14, `C2` 14–22, `C3` 22–06 — 8h fiecare.
+- **C1/C3** = C1 + C3 pe aceeași persoană/zi = **16h** (varianta din workbook).
+- **Zile lucrătoare:** doar `C3`.
+- **Weekend / sărbătoare legală:** preferat `C1/C3 + C2`; fallback `C1 + C3 + C2` pe trei persoane.
+- Generat automat, echilibrat după orele de consemn din an (toleranță 8h); pentru C1/C3 se
+  preferă o persoană liberă în acea zi, apoi cea care termină o tură la începutul consemnului
+  (`T3 → C3`, `T4` din ziua precedentă → `C1`).
+- Nu se suprapune peste tura normală și nu începe imediat înaintea unei ture (ex. C2 → T4),
+  cât timp există altă variantă.
+- Absențele 9–17 elimină consemnul în acea zi.
+- Orele de consemn intră în totalul lucrat și în comparația cu norma.
+
+`state.consemn` are forma `{ 'YYYY-MM-DD': { 'idAngajat': mască } }`, unde masca este pe biți:
+`1=C1`, `2=C2`, `4=C3`, `5=C1/C3`. Sunt permise doar `0`, `1`, `2`, `4`, `5`:
+- zi lucrătoare: `0` sau `4` (C3);
+- weekend/sărbătoare: `0`, `1`, `2`, `4` sau `5` (C1, C2, C3, C1/C3).
+Combinațiile `C1/C2`, `C2/C3`, `C1/C2/C3` nu sunt oferite.
+
+## Pontaj special
+
+Statisticile și Excel au coloane separate:
+
+- **🌙 Noapte** — ore în intervalul 22:00–06:00 (T4, C3).
+- **📅 Weekend** — toate orele lucrate sâmbătă/duminică.
+- **🎉 Sărb. h** — toate orele lucrate în sărbători legale.
+
+O oră de noapte din weekend/sărbătoare intră în **ambele** categorii. Pentru T1+T4,
+orele de weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua cu codul 4; totalul
+de 8h de noapte rămâne în ziua de start. C3 se împarte 2h + 6h pe zile calendaristice.
+Se mai calculează **SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.
+
+## Normă
+
+- Norma lunară = zile lucrătoare × 6h, **aceeași pentru toți angajații**; nu există normă
+  zilnică per angajat. `D`/`B` („Program”) rămâne referința doar pentru un eventual import
+  viitor din workbook; `AE` este T5/T1, nu normă, și nu se folosește.
+- **I, Z, O, CFP** = 6h lucrate.
+- **B, C, ED, M** reduc norma cu 6h pe zi lucrătoare (ca în `compute_Clc`).
+- **N** = 0h și nu reduce norma.
+- Concediile B/C/ED/M se contorizează în normă în orice zi, inclusiv weekend/sărbătoare
+  (ca `vCoEf`/`vCoMEf`/`vED` în VBA).
+
+## „Alte ore” (`AH`)
+
+Corecție manuală, pe angajat și lună, stocată în `state.extraHours['YYYY-MM'][empId]`:
+
+- se completează în modalul de editare al angajatului, pentru luna afișată;
+- se adaugă la **orele lucrate** și la diferența `±`;
+- **nu** intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn;
+- se păstrează la „Curăță” și la regenerare;
+- apare pe carduri, în tabelele de statistici (lună și an), în Excel („➕ Alte ore”) și în
+  exportul de lună / backup-ul complet / import.
+
+## T4 în interfață
+
+- `T4` este eticheta, iar `4` este codul numeric din date; sunt aceeași tură.
+- Convenția rămâne cea VBA: `T1` în ziua de start (4h + 8h noapte = 12h), codul `4` în
+  ziua următoare (0h, marcaj de terminare).
+- Marcajul „T4” de sub `T1` și din Excel apare doar când `T1` are efectiv noaptea
+  (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii).
+- La editare apar avertismente pentru `T1` fără `4` mâine, `4` fără `T1` ieri și pentru
+  ruperea unei perechi `T1 ↔ 4`; modificarea se păstrează doar după confirmare.
+- Codul `4` rămâne selectabil manual, dar nu se fixează cu 📌.
+- La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
+  prima zi generată păstrează codul `4` „virtual” (0h, fără noapte în luna curentă).
+
+## Reguli preluate din VBA (decizii confirmate)
+
+Implementarea urmează `compute_Clc` din `FormTiPont`/`FormMonthSel`/`FormSalvModif`:
+
+- codul 4 este **marcajul de terminare** a nopții; 8h se creditează zilei precedente;
+- weekend/sărbătoare: 2h în ziua de start + 6h în ziua cu codul 4;
+- normă: zile lucrătoare − CO (C) − medical (B) − ED, × norma zilnică;
+- `O` și `FP/CFP` sunt tratate ca 6h lucrate (ca în `FormTiPont`);
+- pontaj: T1/T5 → `T1`, T2/T3/T6/T7 → `T2`, T4 → `T3` (marcaj `/T3` pe ziua precedentă),
+  T8 → `8`; SLE = 2×SD + SL; predare/preluare = 0,25h × ture. **Foaia oficială `Pontaj`
+  nu se generează** — pontajul se face în altă aplicație; Excel-ul rămâne doar cu `Grafic`.
+
+Decizii confirmate pentru codurile de absență:
+
+- `O` = **obligații cetățenești / activitate sindicală**, 6h lucrate. Nu se adaugă `OC`
+  separat; dacă apare nevoia reală, se poate face ulterior.
+- `CFP` = **6h lucrate** (ca `FP` în `FormTiPont`), fără reducere de normă. La import,
+  `FP` este acceptat ca alias pentru `CFP`.
+- `M` (maternitate) nu apare în `compute_Clc`; aici este tratat ca **0h și reduce norma**,
+  ca un concediu protejat.
+- `ED` = **0h și reduce norma**, varianta principală `FormTiPont`/`FormMonthSel`;
+  `FormConcPlan` (6h, fără reducere) este considerată cale secundară.
+- `N` = 0h, fără reducere de normă; `B/C` = 0h și reduc norma.
+- Catalogul rămâne cele 9 absențe existente; `OC`, `EA`, `EP`, `EM`, `IP`, `Sp`, `Fm`,
+  `Fb`, `Ic` nu se adaugă încă. Importul acceptă litere mici, `T1–T8` și `FP`, iar un cod
+  necunoscut este raportat ca valoare ignorată, nu introdus silențios.
+- Norma zilnică rămâne cea a modului (6h), nu o coloană `D`/`AE` din workbook.
+
+## Sărbători legale
+
+Sursa comună este `js/sarbatori.js`, încărcat înaintea nucleului:
+
+- baza verificată **2027–2030** (17 zile/an) + calcul dinamic pentru ceilalți ani;
+- `getLegalHolidays(y)` — lista globală (ortodoxă + setări), folosită de toate modulele;
+- `getLegalHolidaysFor(emp, y)` — lista per angajat; pentru `easterCalendar: 'catholic'`
+  se înlocuiesc doar zilele mobile (Vinerea Mare, Paștele, a doua zi, Rusaliile, a doua zi);
+- `workingDaysFor(emp, y, m)` — norma per angajat.
+
+Setările sunt partajate în `localStorage['graficTura_sarbatori']`:
+- `disabled[an]` — zile de bază dezactivate;
+- `custom[an]` — zile adăugate/editate manual.
+
+Pagina **`sarbatori.html`** (buton „🎉 Sărbători” în toolbar-ul fiecărei aplicații) permite
+dezactivarea zilelor de bază, adăugarea/editarea/ștergerea zilelor custom și resetul pe an.
+Pentru 2027 lista de bază coincide exact cu foaia `Sarbatori`: 1–2 și 6–7 ianuarie,
+24 ianuarie, 30 aprilie, 1 mai, 2–3 mai, 1 iunie, 20–21 iunie, 15 august, 30 noiembrie,
+1 decembrie, 25–26 decembrie. Calendarul catolic 2027: Vinerea Mare 26 martie, Paștele
+28–29 martie, Rusaliile 16–17 mai.
+
+`easterCalendar` este câmp per angajat (Ortodox/Catolic) în modalul de adăugare/editare din
+**toate modulele**. Calendarul afectează norma, orele de sărbătoare și statisticile; în DEDL
+afectează și Consemnul. Coloanele din tabel afișează uniunea calendarelor; o zi doar catolică
+apare cu „(catolic)”. Testul de instantanee include hash-ul listei 2027.
+
+Legenda DEDL este organizată pe coloane — **Ture / Consemn / Absențe / Zile libere** — și se
+poate plia/desfășura. Lista de sărbători a lunii este integrată în coloana „Zile libere”.
+
+## Testare
+
+Harness-ul este în `..\Tools\harness` (nu se comite). A fost extins cu modul `dedl`
+(`loadApp('dedl')` → `dedl.html`, baseline `tests/baseline-dedl.json`).
+
+```powershell
+cd ..\Tools\harness
+node probe.mjs
+node make-baseline.mjs --mode=dedl
+node make-baseline.mjs --verify
+```
+
+Testul de instantanee include, pentru DEDL, și hash-ul `state.consemn`.

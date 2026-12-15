@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.6';
+const APP_VERSION = 'V2026.12.7';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -25,7 +25,7 @@ const MODE = {
   keepOnClear: [5, 6, 7, 8, 9, 10],
   // Angajatul-exemplu pentru o instalare NOUĂ (vezi seedInitialState din nucleu). Recuperarea din
   // date corupte NU îl primește — acolo trebuie să pornești de la zero, nu cu un om inventat.
-  seedEmployee() { return { id: 1, name: 'Dispecer 1', category: 'dispecer' }; },
+  seedEmployee() { return { id: 1, name: 'Dispecer 1', category: 'dispecer', easterCalendar: 'orthodox' }; },
   leaveTypes: { 5: 'CO', 6: 'CM', 7: 'IL', 8: 'EMP', 9: 'Z', 10: 'A' },
   leaveSkipWeekend: [7, 8, 9, 10],       // la „pe interval", IL/EMP/Z/A sar peste sâmbete/duminici
   weekendNoCount: [5, 6],                // doar CO/CM nu se contorizează în weekend; IL/EMP/Z/A da (6h)
@@ -81,14 +81,42 @@ const MODE = {
   // (T2/T3); T1+T4 = 12h = două ture. NU se calculează pe zile calendaristice: acoperirea 24h/zi e asigurată
   // de echipă, nu de fiecare om (vezi nota de la avgHoursPerDay și din DISPECER.md §5).
   expectedHours(y, m) { const wd = workingDays(y, m); return wd !== null ? wd * NORM_H_PER_DAY : null; },
-  readAddForm() { return { category: 'dispecer' }; },
-  resetAddForm() {},
+  expectedHoursFor(emp, y, m) {
+    const wd = workingDaysFor(emp, y, m);
+    return wd !== null ? wd * NORM_H_PER_DAY : null;
+  },
+  holidaysForEmployee(emp, y) { return getLegalHolidaysFor(emp, y); },
+  isHolidayFor(empId, dk) {
+    const emp = state.employees.find(e => e.id === empId);
+    return getLegalHolidaysFor(emp, +dk.slice(0, 4)).some(h => h.date === dk);
+  },
+  displayHolidays(y) {
+    const map = new Map();
+    getLegalHolidays(y).forEach(h => map.set(h.date, h.name));
+    state.employees.forEach(emp => {
+      getLegalHolidaysFor(emp, y).forEach(h => { if (!map.has(h.date)) map.set(h.date, h.name + ' (catolic)'); });
+    });
+    return [...map.entries()].map(([date, name]) => ({ date, name })).sort((a, b) => a.date.localeCompare(b.date));
+  },
+  readAddForm() {
+    const el = document.getElementById('new-emp-easter');
+    return { category: 'dispecer', easterCalendar: el && el.value === 'catholic' ? 'catholic' : 'orthodox' };
+  },
+  resetAddForm() { const el = document.getElementById('new-emp-easter'); if (el) el.value = 'orthodox'; },
   afterAdd() {},
   addedMessage(name) { return 'Dispecer adăugat: ' + name; },
-  fillEditForm(emp) {},
-  readEditForm() { return null; },
-  applyEditForm(emp, f) {},
-  importEmployee(e) { return { category: 'dispecer' }; },
+  fillEditForm(emp) {
+    const el = document.getElementById('modal-emp-easter');
+    if (el) el.value = emp.easterCalendar === 'catholic' ? 'catholic' : 'orthodox';
+  },
+  readEditForm() {
+    const el = document.getElementById('modal-emp-easter');
+    return { easterCalendar: el && el.value === 'catholic' ? 'catholic' : 'orthodox' };
+  },
+  applyEditForm(emp, f) {
+    if (f && (f.easterCalendar === 'catholic' || f.easterCalendar === 'orthodox')) emp.easterCalendar = f.easterCalendar;
+  },
+  importEmployee(e) { return { category: 'dispecer', easterCalendar: e && e.easterCalendar === 'catholic' ? 'catholic' : 'orthodox' }; },
   looksForeign: looksLikeExploatare,
   foreignMessage: 'Fișierul conține electricieni din aplicația Exploatare — nu poate fi importat în Dispecer.',
   foreignFileMessage: 'Fișierul provine din aplicația Exploatare — nu poate fi încărcat în Dispecer.',
@@ -162,7 +190,7 @@ const MODE = {
       const deLa = t.from === 1 ? '1 ianuarie' : 'prima lună generată (' + getMonthName(t.from) + ')';
       return '<div style="font-size:11px;color:var(--text-muted);margin:-3px 0 6px;cursor:help" data-tooltip="'
         + 'Ore lucrate de la ' + deLa + ' până la sfârșitul lunii afișate, față de norma aceleiași perioade minus CO/CM (6h pe zi lucrătoare). '
-        + 'Anul întreg are ' + ytdNormYear() + 'h de normă; fiecare zi de CO sau CM scade 6h.">'
+        + 'Anul întreg are ' + ytdNormYear(emp) + 'h de normă; fiecare zi de CO sau CM scade 6h.">'
         + scope + ': <strong>' + t.hours + 'h</strong> / ' + t.norm + 'h (' + pct + '%)'
         + (t.coDays ? ' · CO/CM ' + t.coDays + ' z' : '') + '</div>';
     },
@@ -338,7 +366,10 @@ const MODE = {
   <div id="add-emp-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeAddEmployeeModal()">
     <div class="modal-content">
       <h3>Adaugă dispecer</h3>
-      <label data-tooltip="Numele complet al dispecerului — apare în tabel, carduri și exporturi.">Nume<input type="text" id="new-emp" placeholder="Nume dispecer" onkeydown="if(event.key==='Enter')addEmployee()"></label>`,
+      <label data-tooltip="Numele complet al dispecerului — apare în tabel, carduri și exporturi.">Nume<input type="text" id="new-emp" placeholder="Nume dispecer" onkeydown="if(event.key==='Enter')addEmployee()"></label>
+      <label data-tooltip="Calendarul sărbătorilor mobile de Paște pentru acest angajat.">Calendar Paște
+        <select id="new-emp-easter"><option value="orthodox">Ortodox</option><option value="catholic">Catolic</option></select>
+      </label>`,
     orgAndExtraModals: `  <!-- Modal setări organizație: denumirile câmpurilor sunt editabile, iar fiecare câmp se poate dezactiva -->
   <div id="org-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeOrgModal()">
     <div class="modal-content" style="max-width:460px;max-height:90vh;overflow-y:auto">
@@ -364,12 +395,23 @@ const MODE = {
           <option value="10">A — Autorizare anuală</option>`,
     editModalBody: `    <h3>Editează dispecer</h3>
     <label data-tooltip="Numele complet al dispecerului — apare în tabel, carduri și exporturi.">Nume: <input type="text" id="modal-emp-name"></label>
+    <label data-tooltip="Calendarul sărbătorilor mobile de Paște pentru acest angajat.">Calendar Paște:
+      <select id="modal-emp-easter"><option value="orthodox">Ortodox</option><option value="catholic">Catolic</option></select>
+    </label>
     <div id="leave-interval-section" style="margin-bottom:12px">
       <div data-tooltip="Setează CO sau CM pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">🏖️ CO / CM pe interval: ℹ️</div>`
   }
 };
 
 const CHANGELOG = {
+  'V2026.12.7': {
+    title: 'Sărbători editabile + Calendar Paște per angajat',
+    items: [
+      { icon: '🎉', text: 'Butonul „Sărbători” deschide pagina comună de setări: dezactivezi zile de bază, adaugi/editezi zile libere noi și resetezi anul; setările se aplică tuturor modulelor.' },
+      { icon: '⛪', text: 'Fiecare dispecer are „Calendar Paște” (Ortodox/Catolic); zilele mobile de Paște, norma și statisticile de sărbători se calculează după calendarul lui.' },
+      { icon: '🗓️', text: 'Coloanele marchează uniunea calendarelor, iar zilele doar catolice apar cu „(catolic)”.' }
+    ]
+  },
   'V2026.12.6': {
     title: 'Lunile parțiale, completate doar în zilele lipsă',
     items: [
@@ -578,12 +620,9 @@ function t4SplitAdjust(empId, y, m, hours) {
 
 // Norma întregului an afișat (12 luni × zile lucrătoare × 6h) — 1500h pentru 2026.
 // Memorată pe an: se cere pentru fiecare card la fiecare desenare, iar workingDays() nu e gratis.
-let _ytdYear = { y: 0, norm: 0 };
-function ytdNormYear() {
-  if (_ytdYear.y === state.currentYear) return _ytdYear.norm;
+function ytdNormYear(emp) {
   let t = 0;
-  for (let m = 1; m <= 12; m++) t += MODE.expectedHours(state.currentYear, m) || 0;
-  _ytdYear = { y: state.currentYear, norm: t };
+  for (let m = 1; m <= 12; m++) t += MODE.expectedHoursFor(emp, state.currentYear, m) || 0;
   return t;
 }
 
@@ -611,7 +650,8 @@ function ytdTotals(empId) {
     }
   }
   if (hasT4((state.schedule[dateKey(y, m, daysInMonth(y, m))] || {})[String(empId)] || 0)) hours -= T4_SPILL_H;
-  months.forEach(mm => { norm += MODE.expectedHours(y, mm) || 0; });
+  const emp = state.employees.find(e => e.id === empId);
+  months.forEach(mm => { norm += MODE.expectedHoursFor(emp, y, mm) || 0; });
   norm -= coDays * NORM_H_PER_DAY;
   return { hours, norm, coDays, from: months.size ? Math.min(...months) : m, to: m, months: months.size };
 }
@@ -662,6 +702,7 @@ function migrateState(s) {
   ['config', 'genMode', 'customCrews', 'holidayBalance'].forEach(k => { delete s[k]; });
   s.employees.forEach(e => {
     e.category = 'dispecer';
+    e.easterCalendar = e.easterCalendar === 'catholic' ? 'catholic' : 'orthodox';
     ['functia', 'crew', 'forced8', 'crewOverrides'].forEach(k => { delete e[k]; });
   });
   if (!s.schedule) s.schedule = {};
@@ -824,7 +865,8 @@ function restBetween(prev, cur) {
 // La fel, dar de la 1 ianuarie până la sfârșitul lunii `uptoMonth` (pt. coloana din statistici).
 function holidayShiftsYear(empId, y, uptoMonth) {
   let n = 0;
-  getLegalHolidays(y).forEach(h => {
+  const emp = state.employees.find(e => e.id === empId);
+  getLegalHolidaysFor(emp, y).forEach(h => {
     if (parseInt(h.date.slice(5, 7), 10) > uptoMonth) return;
     const v = (state.schedule[h.date] || {})[String(empId)];
     if (v >= 1 && v <= 4) n++;

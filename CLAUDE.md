@@ -12,6 +12,8 @@ index.html / dispecer.html   pagini de intrare (~30 linii: head + <script src>)
 css/app.css                  CSS comun
 js/logo.js                   LOGO_B64
 js/modes-registry.js         APP_MODES (id, etichetă, pagină) + MANUALS (registrul manualelor)
+js/sarbatori.js              sărbători legale comune: baza 2027–2030, setări editabile, Paște ortodox/catolic
+sarbatori.html               pagina de setări sărbători (buton „🎉 Sărbători” în toate aplicațiile)
 js/manual-<mod>.js           manualul unui mod (7 file HTML) — se vede din ORICE aplicație
 modes/<mod>.js               constante + const MODE (contractul față de nucleu) + funcții specifice
 js/shell.js                  șablonul markup-ului paginii (slot-uri din MODE.shell) + manualul asamblat
@@ -131,6 +133,21 @@ Nu „repara" codul ca să iasă cifrele vechi — sunt stale, nu bug.
 `dispecer.html` e o aplicație SEPARATĂ (pagină proprie + `modes/dispecer.js`), pentru graficul dispecerilor. Detalii complete
 (algoritmi, teste, rezultate) în `DISPECER.md` — citește-l înainte de orice modificare acolo.
 
+**Dispecer DEDL** (`dedl.html` + `modes/dedl.js`) e un mod separat, pornit din Dispecer, cu
+chei de storage proprii. Catalog propriu: ture 1–8 (T1–T4 generate automat, 4 coduri/zi;
+T5–T8 manuale) + motive de absență 9–17 (I/Z/O/CFP = 6h lucrate; B/C/ED/M reduc norma; N fără
+normă; O = obligații cetățenești / activitate sindicală; CFP acceptă `FP` la import) și un rând
+secundar de **Consemn** (C1/C2/C3 în `state.consemn`), plus **„Alte ore”** manuale pe angajat/lună
+în `state.extraHours` (intră doar în ore și ±) și pontaj de noapte/weekend/sărbătoare și SLE.
+**T4 este marcajul de terminare a nopții** (cod 4 în ziua
+următoare): cele 8h se contorizează în ziua de start, la T1. Marcajul T4 sub T1 apare doar
+când T1 are efectiv noaptea; editarea avertizează la T1 fără 4 și la 4 fără T1. Detalii în `DEDL.md`; manualul
+propriu e `js/manual-dedl.js` (încărcat doar în `dedl.html`, ca să nu schimbe manualul
+celorlalte aplicații). Legenda DEDL este pe coloane (Ture / Consemn / Absențe / Zile libere)
+și pliabilă. Sărbătorile editabile + `easterCalendar` per angajat sunt comune tuturor
+modulelor. Norma rămâne 6h/zi pentru toți; foaia oficială `Pontaj` nu se generează
+(pontajul se face în altă aplicație). Punctele deschise sunt în `DEDL_OPEN_ITEMS.md`.
+
 **Ture (valori numerice în `state.schedule`)**: 0 L · 1 T1 (06–10, 4h) · 2 T2 (10–16, 6h) · 3 T3
 (16–22, 6h) · 4 T4 (22–06, 8h; o singură celulă, trece miezul nopții) · 5 CO · 6 CM. Atenție:
 valorile 3/4 înseamnă T3/T4 aici, dar T1A/T2A în Exploatare — de aici garda la import.
@@ -216,6 +233,9 @@ Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
 - `graficTura_version` (`VERSION_KEY`) — ultima versiune văzută de user, pt. popup changelog
 - `graficTura_org` (`ORG_KEY`) — date organizație (formație, șef FOL, responsabil tehnic).
   **Deliberat separat de `state.org`** — vezi „Bug fix: org reset" mai jos.
+- `graficTura_sarbatori` — setări COMUNE tuturor modulelor pentru sărbătorile legale
+  (zile de bază dezactivate + zile custom per an). Se editează din `sarbatori.html`.
+  Baza 2027–2030 și calculul Paștelui ortodox/catolic stau în `js/sarbatori.js`.
 
 Plus IndexedDB (`GraficTuraDB`) ca back-up secundar la `saveState()`.
 

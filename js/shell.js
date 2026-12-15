@@ -103,6 +103,7 @@ const SHELL_PRE = `<div id="app">
     <div class="tb-sep"></div>
     <!-- Ajutor + versiune -->
     <div class="tb-group">
+      <button class="btn btn-outline btn-sm" onclick="location.href='sarbatori.html'" data-tooltip="Configurează sărbătorile legale comune pentru toate modulele">🎉 Sărbători</button>
       <button class="btn btn-outline btn-sm" onclick="openHelp()" data-tooltip="Deschide manualul de utilizare cu instrucțiuni detaliate">📖 Manual</button>
       <span class="version-badge no-print" id="app-version-badge" onclick="showChangelog()" data-tooltip="Ce e nou în această versiune — click pentru detalii"></span>
       <span class="version-badge no-print" id="commit-badge" data-tooltip="Numărul de commituri din istoricul aplicației — util ca reper de versiune"></span>
@@ -140,8 +141,7 @@ const SHELL_POST = `<div id="emp-modal" class="modal-overlay" style="display:non
         <span style="font-size:12px;color:var(--text-muted)">→</span>
         <input type="date" id="leave-to" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none">
         <select id="leave-type" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none">
-          <option value="5">CO — Concediu Odihnă</option>
-          <option value="6">CM — Concediu Medical</option>
+{{leaveBaseOptions}}
 {{leaveInstOption}}
         </select>
         <button class="btn btn-outline" onclick="applyLeaveInterval()" style="font-size:12px;padding:5px 10px">Aplică</button>
@@ -209,5 +209,9 @@ function buildShell() {
   const appOptions = APP_MODES.map(m =>
     '        <option value="' + m.id + '"' + (m.id === MODE.id ? ' selected' : '') + '>' + m.label + '</option>'
   ).join('\n');
-  return shellFill(SHELL_PRE, Object.assign({}, s, { appOptions })) + buildHelpModal() + shellFill(SHELL_POST, s);
+  // Modulele vechi păstrează opțiunile CO/CM implicite; DEDL își dă propria listă de absențe.
+  const postValues = Object.assign({
+    leaveBaseOptions: '          <option value="5">CO — Concediu Odihnă</option>\n          <option value="6">CM — Concediu Medical</option>'
+  }, s);
+  return shellFill(SHELL_PRE, Object.assign({}, s, { appOptions })) + buildHelpModal() + shellFill(SHELL_POST, postValues);
 }

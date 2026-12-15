@@ -21,3 +21,9 @@ AUDIT.md
 
 # referințe locale vechi pentru tests/snapshot.js
 tests/_ref/
+
+# Referințe locale de analiză DEDL (surse interne; nu se publică)
+DEDL_SV_2027_VBA_extracted.zip
+DEDL_SV_*.xlsb
+DEDL_SV_*.xlsx
+findings-dedl-grafic-tura.md

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E">
+<title>Sărbători legale - Delgaz Grid S.A</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sarbatori.css">
+</head>
+<body>
+<div id="sarbatori-app">
+  <h1 style="align-items:center">
+    <img id="header-logo" alt="Delgaz Grid" width="160" height="68" style="height:68px;width:auto;flex-shrink:0;margin-right:14px">
+    <span style="display:flex;flex-direction:column;gap:2px;flex:1">
+      <span>🎉 Sărbători legale</span>
+      <span style="font-size:13px;font-weight:500;color:var(--text-muted)">Setări comune pentru toate modulele</span>
+    </span>
+    <button class="btn btn-outline btn-sm" onclick="backToApp()" title="Înapoi la aplicație" style="margin-right:6px">← Înapoi</button>
+  </h1>
+
+  <div class="controls" style="padding:10px 14px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%">
+      <label class="ctrl-label" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600">An
+        <select id="sel-holiday-year" onchange="holidayYearChanged()" style="font-size:13px;padding:5px 8px">
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+        </select>
+      </label>
+      <span style="flex:1"></span>
+      <button class="btn btn-success btn-sm" onclick="saveHolidayPage()" title="Salvează setările">💾 Salvează</button>
+      <button class="btn btn-warning btn-sm" onclick="resetHolidayYear()" title="Revine la lista de bază pentru anul selectat">↺ Reset an</button>
+    </div>
+  </div>
+
+  <div id="holiday-status" class="status-msg info" style="display:none"></div>
+
+  <div class="settings-card" id="easter-info"></div>
+
+  <div class="settings-card">
+    <div class="settings-card-title">Zile libere — <span id="holiday-year-label"></span></div>
+    <div class="settings-hint">
+      Bifa din stânga activează/dezactivează o zi de bază. Zilele adăugate manual au dată și denumire editabile.
+      Setările sunt comune pentru Exploatare, Dispecer și Dispecer DEDL.
+    </div>
+    <div id="holiday-editor"></div>
+  </div>
+
+  <div class="settings-card">
+    <div class="settings-card-title">Adaugă o zi liberă nouă</div>
+    <div class="add-holiday-row">
+      <input type="date" id="new-holiday-date">
+      <input type="text" id="new-holiday-name" maxlength="120" placeholder="Denumire (ex: Zi liberă nouă)">
+      <button class="btn btn-primary btn-sm" onclick="addHoliday()">+ Adaugă</button>
+    </div>
+    <div class="settings-hint">Ziua adăugată se aplică tuturor modulelor și apare imediat după salvare, la următoarea deschidere a aplicației.</div>
+  </div>
+</div>
+
+<script src="js/logo.js"></script>
+<script src="js/sarbatori.js"></script>
+<script src="js/sarbatori-page.js"></script>
+</body>
+</html>

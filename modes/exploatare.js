@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.12.3';
+const APP_VERSION = 'V2026.12.4';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -23,7 +23,7 @@ const MODE = {
   },
   keepOnClear: [5, 6, 8],        // valori de tură păstrate la „Curăță” (CO, CM, INST)
   // Angajatul-exemplu pentru o instalare NOUĂ (vezi seedInitialState din nucleu).
-  seedEmployee() { return { id: 1, name: 'Electrician 1', category: 'urban', functia: 'emitent', crew: '', forced8: false, crewOverrides: {} }; },
+  seedEmployee() { return { id: 1, name: 'Electrician 1', category: 'urban', functia: 'emitent', crew: '', forced8: false, crewOverrides: {}, easterCalendar: 'orthodox' }; },
   leaveTypes: { 5: 'CO', 6: 'CM', 8: 'INST' },   // tipuri aplicabile pe interval
   leaveSkipWeekend: [8],         // tipuri care sar peste weekend la „pe interval”
   leaveHoursPerDay() { return 8; },
@@ -80,18 +80,39 @@ const MODE = {
     return [...new Set(issues)];
   },
   expectedHours(y, m) { const wd = workingDays(y, m); return wd !== null ? wd * 8 : null; },
+  expectedHoursFor(emp, y, m) {
+    const wd = workingDaysFor(emp, y, m);
+    return wd !== null ? wd * 8 : null;
+  },
+  holidaysForEmployee(emp, y) { return getLegalHolidaysFor(emp, y); },
+  isHolidayFor(empId, dk) {
+    const emp = state.employees.find(e => e.id === empId);
+    return getLegalHolidaysFor(emp, +dk.slice(0, 4)).some(h => h.date === dk);
+  },
+  displayHolidays(y) {
+    const map = new Map();
+    getLegalHolidays(y).forEach(h => map.set(h.date, h.name));
+    state.employees.forEach(emp => {
+      getLegalHolidaysFor(emp, y).forEach(h => { if (!map.has(h.date)) map.set(h.date, h.name + ' (catolic)'); });
+    });
+    return [...map.entries()].map(([date, name]) => ({ date, name })).sort((a, b) => a.date.localeCompare(b.date));
+  },
   // formularul „Adaugă electrician”
   readAddForm() {
     const cat = document.getElementById('new-emp-cat').value;
     const fn = document.getElementById('new-emp-fn').value;
     const crew = document.getElementById('new-emp-crew').value.trim();
     const forced8 = document.getElementById('new-emp-forced').checked;
+    const easterEl = document.getElementById('new-emp-easter');
     addCrewToCustom(crew);
-    return { category: cat, functia: fn, crew: crew || '', forced8, crewOverrides: {} };
+    return { category: cat, functia: fn, crew: crew || '', forced8, crewOverrides: {},
+      easterCalendar: easterEl && easterEl.value === 'catholic' ? 'catholic' : 'orthodox' };
   },
   resetAddForm() {
     document.getElementById('new-emp-crew-custom').value = '';
     document.getElementById('new-emp-forced').checked = false;
+    const easterEl = document.getElementById('new-emp-easter');
+    if (easterEl) easterEl.value = 'orthodox';
     populateCrewSelect('new-emp-crew', '');
   },
   afterAdd() { document.getElementById('new-emp-forced').checked = false; },
@@ -101,6 +122,8 @@ const MODE = {
     document.getElementById('modal-emp-cat').value = emp.category || 'urban';
     document.getElementById('modal-emp-fn').value = emp.functia || 'emitent';
     document.getElementById('modal-emp-forced').checked = emp.forced8 || false;
+    const easterEl = document.getElementById('modal-emp-easter');
+    if (easterEl) easterEl.value = emp.easterCalendar === 'catholic' ? 'catholic' : 'orthodox';
     pendingOverrides = Object.assign({}, emp.crewOverrides || {});
     populateCrewSelect('modal-emp-crew', emp.crew || '');
     populateCrewDatalist('crew-datalist-override');
@@ -111,15 +134,17 @@ const MODE = {
       cat: document.getElementById('modal-emp-cat').value,
       fn: document.getElementById('modal-emp-fn').value,
       crew: document.getElementById('modal-emp-crew').value.trim(),
-      forced8: document.getElementById('modal-emp-forced').checked
+      forced8: document.getElementById('modal-emp-forced').checked,
+      easterCalendar: (document.getElementById('modal-emp-easter') || {}).value === 'catholic' ? 'catholic' : 'orthodox'
     };
   },
   applyEditForm(emp, f) {
     emp.category = f.cat; emp.functia = f.fn; emp.crew = f.crew || ''; emp.forced8 = f.forced8;
+    emp.easterCalendar = f.easterCalendar === 'catholic' ? 'catholic' : 'orthodox';
     emp.crewOverrides = Object.assign({}, pendingOverrides); addCrewToCustom(f.crew);
   },
   importEmployee(e) {
-    return { category: e.category || 'urban', functia: e.functia || 'emitent', crew: e.crew || '', forced8: e.forced8 || false, crewOverrides: e.crewOverrides || {} };
+    return { category: e.category || 'urban', functia: e.functia || 'emitent', crew: e.crew || '', forced8: e.forced8 || false, crewOverrides: e.crewOverrides || {}, easterCalendar: e.easterCalendar === 'catholic' ? 'catholic' : 'orthodox' };
   },
   // fișiere din alt mod (Dispecer) nu se importă aici
   looksForeign(data) {
@@ -499,6 +524,9 @@ const MODE = {
           <button class="btn btn-outline" onclick="addCustomCrewFromAdd()" style="font-size:12px;padding:5px 10px;white-space:nowrap">+ Adaugă</button>
         </div>
       </label>
+      <label data-tooltip="Calendarul sărbătorilor mobile de Paște pentru acest angajat.">Calendar Paște
+        <select id="new-emp-easter"><option value="orthodox">Ortodox</option><option value="catholic">Catolic</option></select>
+      </label>
       <label data-tooltip="Angajatul primește mereu tura 8h (08:00–16:00) în zilele lucrătoare, indiferent de configurația turelor. În weekend primește liber (L)." style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="new-emp-forced"> Forțat 8h</label>`,
     orgAndExtraModals: `  <!-- Modal setări organizație -->
   <div id="org-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeOrgModal()">
@@ -548,6 +576,9 @@ const MODE = {
 `,
     editModalBody: `    <h3>Editează electrician</h3>
     <label data-tooltip="Numele complet al electricianului — apare în tabel, carduri și exporturi.">Nume: <input type="text" id="modal-emp-name"></label>
+    <label data-tooltip="Calendarul sărbătorilor mobile de Paște pentru acest angajat.">Calendar Paște:
+      <select id="modal-emp-easter"><option value="orthodox">Ortodox</option><option value="catholic">Catolic</option></select>
+    </label>
     <label data-tooltip="Grupul de ture: Urban sau Rural. Electricienii din fiecare grup sunt alocați separat conform configurației.">Mediu:
       <select id="modal-emp-cat">
         <option value="urban">Urban</option>
@@ -587,6 +618,14 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.4': {
+    title: 'Sărbători editabile + Calendar Paște per angajat',
+    items: [
+      { icon: '🎉', text: 'Butonul „Sărbători” deschide pagina comună de setări: poți dezactiva o zi de bază, adăuga/edita zile libere noi și reseta anul. Setările se aplică tuturor modulelor.' },
+      { icon: '⛪', text: 'Fiecare electrician are acum „Calendar Paște” (Ortodox sau Catolic); zilele mobile de Paște, norma și statisticile de sărbători se calculează după calendarul lui.' },
+      { icon: '🗓️', text: 'Coloanele marchează uniunea calendarelor; o zi doar catolică apare cu „(catolic)”.' }
+    ]
+  },
   'V2026.12.3': {
     title: 'Validare corectă la fixări',
     items: [
@@ -1000,7 +1039,7 @@ function removeCrewOverride(date) {
 }
 
 function migrateState(s) {
-  s.employees.forEach(e => { if (!e.category || e.category === '8ore') e.category = 'urban'; if (!e.functia) e.functia = 'emitent'; if (!e.crew) e.crew = ''; if (!('forced8' in e)) e.forced8 = false; if (!e.crewOverrides) e.crewOverrides = {}; });
+  s.employees.forEach(e => { if (!e.category || e.category === '8ore') e.category = 'urban'; if (!e.functia) e.functia = 'emitent'; if (!e.crew) e.crew = ''; if (!('forced8' in e)) e.forced8 = false; if (!e.crewOverrides) e.crewOverrides = {}; e.easterCalendar = e.easterCalendar === 'catholic' ? 'catholic' : 'orthodox'; });
   if (!s.customCrews) s.customCrews = [];
   if (!s.config) s.config = { urban: { t1: 2, t1a: 0, t2: 2, t2a: 0, c8: 0 }, rural: { t1: 2, t1a: 0, t2: 2, t2a: 0, c8: 0 } };
   if (s.config.tura1Count !== undefined) {
