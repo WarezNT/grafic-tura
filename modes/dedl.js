@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.7';
+const APP_VERSION = 'V2026.12.8';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -186,7 +186,7 @@ const MODE = {
     ['pill-t6', 'T6 &nbsp;10:00–16:00 (6h) — suplimentară'],
     ['pill-t7', 'T7 &nbsp;16:00–22:00 (6h) — suplimentară'],
     ['pill-t8', 'T8 &nbsp;08:00–16:00 (8h) — suplimentară'],
-    ['pill-i', 'I — Instrucția (6h)'],
+    ['pill-i', 'I - Instruire (6h)'],
     ['pill-z', 'Z — Zi de 6h'],
     ['pill-n', 'N — Nemotivat'],
     ['pill-b', 'B — Concediu boală'],
@@ -510,7 +510,7 @@ const MODE = {
     legend: [['T1  06-10 (4h + noaptea T4)', 'D6EAF8', '1A5276'], ['T2  10-16 (6h)', 'FDEBD0', '935116'], ['T3  16-22 (6h)', 'AED6F1', '154360'],
              ['T4  22-06 (8h, în ziua precedentă)', 'FAD7A0', '7E4D0E'], ['T5  06-10 (4h)', 'D4EFDF', '145A32'], ['T6  10-16 (6h)', 'FCF3CF', '7D6608'],
              ['T7  16-22 (6h)', 'E8DAEF', '6C3483'], ['T8  08-16 (8h)', 'D1F2EB', '117A65'],
-             ['I  Instrucția (6h)', 'F0F4F8', '2C3E50'], ['Z  Zi de 6h', 'FFF3B0', '7D6608'], ['N  Nemotivat', 'D5DBDB', '4A5568'],
+             ['I  Instruire (6h)', 'F0F4F8', '2C3E50'], ['Z  Zi de 6h', 'FFF3B0', '7D6608'], ['N  Nemotivat', 'D5DBDB', '4A5568'],
              ['B  Concediu boală', 'E8E8E8', '555555'], ['C  Concediu odihnă', 'E8D5F5', '6C3483'],
              ['O  Obligații cetățenești / activitate sindicală (6h)', 'D6EAF8', '1A5276'], ['ED  Evenimente deosebite (reduce norma)', 'F5CBA7', '7E4D0E'],
              ['CFP  Fără salar (6h lucrate)', 'D5DBDB', '2C3E50'], ['M  Maternitate (reduce norma)', 'F9E79F', '7D6608'],
@@ -612,7 +612,7 @@ const MODE = {
         <button onclick="closeTbDropdowns();importEmployees()" data-tooltip="Adaugă electricieni dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
     devNote: ``,
     leaveBaseOptions: ``,
-    leaveInstOption: `          <option value="9">I — Instrucția (6h)</option>
+    leaveInstOption: `          <option value="9">I — Instruire (6h)</option>
           <option value="10">Z — Zi de 6h</option>
           <option value="11">N — Nemotivat</option>
           <option value="12">B — Concediu boală</option>
@@ -640,6 +640,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.8': {
+    title: 'Instruire în loc de Instrucția',
+    items: [
+      { icon: '🏷️', text: 'Codul I apare acum ca „Instruire” (în loc de „Instrucția”) în legendă, dropdown, manual și Excel.' }
+    ]
+  },
   'V2026.12.7': {
     title: 'EMP și SSM în DEDL + legendă Excel corectată',
     items: [
@@ -717,7 +723,7 @@ const CHANGELOG = {
 //   9 I · 10 Z · 11 N · 12 B · 13 C · 14 O · 15 ED · 16 CFP · 17 M · 18 EMP · 19 SSM
 const SHIFT_NAMES = ['L', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'I', 'Z', 'N', 'B', 'C', 'O', 'ED', 'CFP', 'M', 'EMP', 'SSM'];
 
-// Orele lucrate: turele reale + I (instrucție), Z (zi de 6h), O, CFP, EMP și SSM (examene medicale/SSM).
+// Orele lucrate: turele reale + I (instruire), Z (zi de 6h), O, CFP, EMP și SSM (examene medicale/SSM).
 // Concediile/absențele au 0h, iar normă redusă se calculează separat (MODE.normLeaveValues).
 // T4 are 0h în celula proprie: cele 8h de noapte se contorizează în ziua precedentă (ca în VBA).
 // O (14), CFP (16), EMP (18) și SSM (19) sunt activități de 6h; B/C/ED/M sunt concedii fără ore.
@@ -770,7 +776,7 @@ function dedlShiftTip(emp, dk, v) {
   if (v === 6) return 'T6 10:00–16:00 — 6h, tură suplimentară.';
   if (v === 7) return 'T7 16:00–22:00 — 6h, tură suplimentară.';
   if (v === 8) return 'T8 08:00–16:00 — 8h, tură suplimentară.';
-  if (v === 9) return 'I — Instrucția: 6h lucrate.';
+  if (v === 9) return 'I — Instruire: 6h lucrate.';
   if (v === 10) return 'Z — Zi de 6h: 6h lucrate.';
   if (v === 11) return 'N — Nemotivat: 0h, nu reduce norma.';
   if (v === 12) return 'B — Concediu boală: 0h, reduce norma cu 6h/zi.';

@@ -94,7 +94,7 @@ MANUALS.dedl = {
         <div class="help-section">
           <div class="help-section-title">🏖️ Motive de absență</div>
           <ul class="help-list">
-            <li><strong>I</strong> — Instrucția (6h lucrate)</li>
+            <li><strong>I</strong> — Instruire (6h lucrate)</li>
             <li><strong>Z</strong> — Zi de 6h (6h lucrate)</li>
             <li><strong>N</strong> — Nemotivat (0h, nu reduce norma)</li>
             <li><strong>B</strong> — Concediu boală</li>
@@ -179,7 +179,7 @@ MANUALS.dedl = {
             <span class="shift-pill pill-c1" style="padding:3px 10px;font-size:12px">C1 — 06:00–14:00 (consemn, 8h)</span>
             <span class="shift-pill pill-c2" style="padding:3px 10px;font-size:12px">C2 — 14:00–22:00 (consemn, 8h)</span>
             <span class="shift-pill pill-c3" style="padding:3px 10px;font-size:12px">C3 — 22:00–06:00 (consemn, 8h)</span>
-            <span class="shift-pill pill-i" style="padding:3px 10px;font-size:12px">I — Instrucția (6h)</span>
+            <span class="shift-pill pill-i" style="padding:3px 10px;font-size:12px">I — Instruire (6h)</span>
             <span class="shift-pill pill-z" style="padding:3px 10px;font-size:12px">Z — Zi de 6h</span>
             <span class="shift-pill pill-n" style="padding:3px 10px;font-size:12px">N — Nemotivat</span>
             <span class="shift-pill pill-b" style="padding:3px 10px;font-size:12px">B — Concediu boală</span>

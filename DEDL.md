@@ -44,7 +44,7 @@ fiindcă valorile 1–19 au acum alt înțeles. „Alte ore” stau separat în 
 | 6 | T6 | 6 | 10–16 (suplimentară, manuală) |
 | 7 | T7 | 6 | 16–22 (suplimentară, manuală) |
 | 8 | T8 | 8 | 08–16 (suplimentară, manuală) |
-| 9 | I | 6 | Instrucția (lucrat) |
+| 9 | I | 6 | Instruire (lucrat) |
 | 10 | Z | 6 | Zi de 6h (lucrat) |
 | 11 | N | 0 | Nemotivat (nu reduce norma) |
 | 12 | B | 0 | Concediu boală (reduce norma) |
