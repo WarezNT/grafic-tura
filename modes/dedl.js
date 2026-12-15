@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.12';
+const APP_VERSION = 'V2026.12.13';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -693,6 +693,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.13': {
+    title: 'Echitate doar pe orele lucrate',
+    items: [
+      { icon: '⚖️', text: 'La echitatea generării turelor se compară doar orele lucrate (ture + activități de 6h + noaptea T1/T4), fără orele de consemn. Consemnul rămâne echilibrat separat, după orele lui.' }
+    ]
+  },
   'V2026.12.12': {
     title: 'Calcule verificate: T1/T4, predare și ture în sărbători',
     items: [
@@ -1114,7 +1120,9 @@ function specialHoursYear(empId, y, uptoMonth) {
   return total;
 }
 
-// Orele din an până în ziua respectivă (ture + consemn), pentru echilibrarea consemnului.
+// Orele lucrate din an până în ziua respectivă (ture + activități de 6h + noaptea T1/T4),
+// folosite pentru echitate la alocarea turelor. Consemnul se socotește separat și nu intră aici;
+// echilibrarea consemnului folosește `consemnHoursToDate` (bucket-ul propriu).
 function hoursToDate(empId, dk) {
   const y = +dk.slice(0, 4);
   let h = 0;
@@ -1122,10 +1130,6 @@ function hoursToDate(empId, dk) {
     if (k > dk || +k.slice(0, 4) !== y) continue;
     h += SHIFT_HOURS[state.schedule[k][String(empId)]] || 0;
     if (t1NightCredit(empId, k)) h += 8;
-  }
-  for (const k in (state.consemn || {})) {
-    if (k > dk || +k.slice(0, 4) !== y) continue;
-    h += CONS_HOURS[state.consemn[k][String(empId)]] || 0;
   }
   return h;
 }
