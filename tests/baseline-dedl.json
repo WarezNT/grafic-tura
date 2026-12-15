@@ -2,8 +2,8 @@
   "d-n5-oct": {
     "sched": "4e8f0001",
     "head": "2756d7cc",
-    "body": "d340877e",
-    "sum": "c3b70683",
+    "body": "68d361ef",
+    "sum": "f8fd37d0",
     "legend": "4ed3d3e2",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -14,8 +14,8 @@
   "d-n7-nov-co": {
     "sched": "da269261",
     "head": "fffcb771",
-    "body": "2c54def4",
-    "sum": "7d9ce54",
+    "body": "3f3a3b46",
+    "sum": "8faa009c",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -26,8 +26,8 @@
   "d-n8-dec": {
     "sched": "ed44294a",
     "head": "44d8e8ce",
-    "body": "dec16e47",
-    "sum": "a06a709d",
+    "body": "e4a443f3",
+    "sum": "5166b7d7",
     "legend": "eb3a5d6a",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -38,8 +38,8 @@
   "d-n4-gaps": {
     "sched": "7acccdd8",
     "head": "fffcb771",
-    "body": "7a90fe27",
-    "sum": "7760dd9d",
+    "body": "c88dd4e3",
+    "sum": "49d84208",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "8447d108",
@@ -50,8 +50,8 @@
   "d-chain-q4": {
     "sched": "6379c109",
     "head": "44d8e8ce",
-    "body": "79506d2",
-    "sum": "f76952ed",
+    "body": "ba499f59",
+    "sum": "ac7787a0",
     "legend": "eb3a5d6a",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -62,8 +62,8 @@
   "d-pinned": {
     "sched": "63cff65",
     "head": "fffcb771",
-    "body": "1e142072",
-    "sum": "8f560252",
+    "body": "b8831593",
+    "sum": "d242c082",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "c7b58067",
@@ -74,8 +74,8 @@
   "d-pinned-clear": {
     "sched": "63cff65",
     "head": "fffcb771",
-    "body": "1e142072",
-    "sum": "8f560252",
+    "body": "b8831593",
+    "sum": "d242c082",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "c7b58067",
@@ -86,8 +86,8 @@
   "d-dups": {
     "sched": "9a3b5f11",
     "head": "fffcb771",
-    "body": "e668b232",
-    "sum": "1d131d62",
+    "body": "bf52fe3c",
+    "sum": "e8f26ae8",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "abf99e11",
@@ -98,8 +98,8 @@
   "d-org-custom": {
     "sched": "bdfe12bb",
     "head": "fffcb771",
-    "body": "6da52014",
-    "sum": "7ed20583",
+    "body": "afcf20ef",
+    "sum": "2ff6fb02",
     "legend": "c5ecae21",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -111,11 +111,11 @@
     "org": "c8ec5a6f",
     "add": "4a38c8c6",
     "edit": "3130061a",
-    "changelog": "afe74f",
-    "help": "abb85cb5"
+    "changelog": "de0b8504",
+    "help": "d834bf8d"
   },
-  "d-n7-nov:xlsx": "67dd1111",
-  "d-n7-nov-co:xlsx": "67dd1111",
+  "d-n7-nov:xlsx": "2ed67316",
+  "d-n7-nov-co:xlsx": "2ed67316",
   "actions": {
     "add": {
       "st": "887417b4",
@@ -139,12 +139,12 @@
     "cell": {
       "st": "7f8a7694",
       "td": "c3cdcc21",
-      "sum": "5154e9fd"
+      "sum": "e978f430"
     },
     "del": {
       "st": "46104374",
       "msg": "6a5dcfb5",
-      "tbl": "4230db0e"
+      "tbl": "1bac38b0"
     },
     "clear": {
       "st": "c17a4f4f",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "e9e45042",
-    "len": 105562
+    "hash": "3d079730",
+    "len": 105968
   }
 }

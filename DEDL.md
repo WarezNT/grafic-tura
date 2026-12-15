@@ -97,7 +97,9 @@ Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.
 - Absențele/activitățile 9–19 elimină consemnul în acea zi.
 - Când nu există consemn, celula rândului secundar este **goală**; `L` apare doar pe rândul
   principal al dispecerului.
-- Orele de consemn intră în totalul lucrat și în comparația cu norma.
+- Consemnul se socotește separat, nu reprezintă ore lucrate: orele de consemn nu intră în
+  „Lucrate”, normă, diferența ±, noapte, weekend, sărbători sau SLE; apare separat pe carduri,
+  în coloana „📟 Consemn” din statistici și în Excel.
 
 `state.consemn` are forma `{ 'YYYY-MM-DD': { 'idAngajat': mască } }`, unde masca este pe biți:
 `1=C1`, `2=C2`, `4=C3`, `5=C1/C3`. Sunt permise doar `0`, `1`, `2`, `4`, `5`:
@@ -109,11 +111,12 @@ Combinațiile `C1/C2`, `C2/C3`, `C1/C2/C3` nu sunt oferite.
 
 Statisticile și Excel au coloane separate:
 
-- **🌙 Noapte** — ore în intervalul 22:00–06:00 (T4, C3).
-- **📅 Weekend** — toate orele lucrate sâmbătă/duminică.
-- **🎉 Sărb. h** — toate orele lucrate în sărbători legale.
+- **🌙 Noapte** — ore în intervalul 22:00–06:00 din ture (T1+T4).
+- **📅 Weekend** — orele lucrate în ture sâmbătă/duminică.
+- **🎉 Sărb. h** — orele lucrate în ture în sărbători legale.
 
-O oră de noapte din weekend/sărbătoare intră în **ambele** categorii. Pentru T1+T4,
+Consemnul (C1/C2/C3) se socotește **separat** și nu intră în aceste coloane, în Lucrate/normă/±
+sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii. Pentru T1+T4,
 orele de weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua cu codul 4; totalul
 de 8h de noapte rămâne în ziua de start. C3 se împarte 2h + 6h pe zile calendaristice.
 Se mai calculează **SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.

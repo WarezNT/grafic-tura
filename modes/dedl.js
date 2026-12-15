@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.10';
+const APP_VERSION = 'V2026.12.11';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -266,8 +266,7 @@ const MODE = {
   decorateStats(st, empId) {
     const cs = consemnMonthStats(empId, state.currentYear, state.currentMonth);
     st.consCounts = cs.counts;
-    st.consHours = cs.hours;
-    st.hours += cs.hours;                      // Consemnul contează la ore/normă
+    st.consHours = cs.hours;                   // Consemnul se socotește separat, nu reprezintă ore lucrate
     st.extraHours = extraHoursFor(empId, state.currentYear, state.currentMonth);
     st.hours += st.extraHours;                 // „Alte ore” intră doar în total, nu în normă/pontaj special
     const sp = specialHours(empId, state.currentYear, state.currentMonth);
@@ -353,7 +352,7 @@ const MODE = {
       for (let i = 9; i <= 19; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
       const consLabels = ['', 'C1', 'C2', 'C3'];
       [1, 2, 3].forEach(i => { if (st.consCounts && st.consCounts[i]) pills.push('<span class="shift-pill pill-c' + i + '">' + consLabels[i] + ' ×' + st.consCounts[i] + '</span>'); });
-      if (st.consHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Ore de consemn în luna afișată (8h pe consemn, C3 împărțit 2h+6h)">Consemn ' + st.consHours + 'h</span>');
+      if (st.consHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Ore de consemn în luna afișată (C1/C2/C3 = 8h, C3 împărțit 2h+6h). Se socotesc separat și nu intră în orele lucrate, normă, ±, noapte, weekend, sărbători sau SLE.">Consemn ' + st.consHours + 'h</span>');
       if (st.extraHours) pills.push('<span class="shift-pill" style="background:#F4ECF7;color:#6C3483;font-weight:700" data-tooltip="Ore adăugate manual pentru luna afișată. Intră doar în totalul de ore și în diferența față de normă; nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn.">➕ Alte ore ' + st.extraHours + 'h</span>');
       if (st.nightHours) pills.push('<span class="shift-pill" style="background:#2c3e50;color:#fff" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, inclusiv cele din weekend/sărbători">🌙 Noapte ' + st.nightHours + 'h</span>');
       if (st.weekendHours) pills.push('<span class="shift-pill" style="background:#4a2c2c;color:#fff" data-tooltip="Ore lucrate sâmbătă/duminică, inclusiv orele de noapte din weekend">📅 Weekend ' + st.weekendHours + 'h</span>');
@@ -388,16 +387,17 @@ const MODE = {
         + shiftCols.map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în lună">' + SHIFT_NAMES[i] + '</th>').join('')
         + absCols.map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în lună">' + SHIFT_NAMES[i] + '</th>').join('')
         + '<th title="Consemn C1 (06:00–14:00)">C1</th><th title="Consemn C2 (14:00–22:00)">C2</th><th title="Consemn C3 (22:00–06:00)">C3</th>'
+        + '<th title="Ore de consemn în luna afișată (se socotesc separat, nu reprezintă ore lucrate)">📟 Consemn</th>'
         + '<th title="Ture lucrate în zile de sărbătoare legală, în luna curentă">🎉 Sărb. ture</th>'
         + '<th title="Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate">🎉 Sărb. an</th>'
-        + '<th title="Ore lucrate efectiv (ture + I/Z + consemn + alte ore)">Lucrate</th>'
+        + '<th title="Ore lucrate efectiv (ture + I/Z/O/CFP/EMP/SSM + alte ore; fără consemn)">Lucrate</th>'
         + '<th title="Ore adăugate manual pentru luna afișată; intră doar în total și în ±, nu în normă/noapte/weekend/sărbători/SLE">➕ Alte ore</th>'
         + '<th title="Normă lunară (minus concediile care reduc norma)">Normă</th>'
-        + '<th title="Diferență față de normă">±</th>'
-        + '<th title="Ore lucrate în intervalul de noapte 22:00–06:00">🌙 Noapte</th>'
-        + '<th title="Ore lucrate sâmbătă/duminică (inclusiv noaptea din weekend)">📅 Weekend</th>'
-        + '<th title="Ore lucrate în sărbători legale (inclusiv noaptea din sărbători)">🎉 Sărb. h</th>'
-        + '<th title="SLE = 2 × ore weekend + ore sărbători legale">SLE</th>'
+        + '<th title="Diferență față de normă (ore lucrate fără consemn)">±</th>'
+        + '<th title="Ore de noapte din ture (fără consemn)">🌙 Noapte</th>'
+        + '<th title="Ore lucrate în ture sâmbătă/duminică (fără consemn)">📅 Weekend</th>'
+        + '<th title="Ore lucrate în ture în sărbători legale (fără consemn)">🎉 Sărb. h</th>'
+        + '<th title="SLE = 2 × ore weekend + ore sărbători legale (fără consemn)">SLE</th>'
         + '<th title="Predare/preluare tură = 0,25h × numărul de ture">Predare</th>'
         + '</tr></thead><tbody>';
       state.employees.forEach(emp => {
@@ -406,6 +406,7 @@ const MODE = {
           + '<td>' + esc(emp.name) + '</td>'
           + shiftCols.concat(absCols).map(i => '<td>' + (st.counts[i] || '—') + '</td>').join('')
           + [1, 2, 3].map(i => '<td>' + ((st.consCounts && st.consCounts[i]) || '—') + '</td>').join('')
+          + '<td style="color:#6C3483;font-weight:700">' + (st.consHours || '—') + 'h</td>'
           + '<td' + (holCount ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (holCount || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + (holidayShiftsYear(emp.id, state.currentYear, state.currentMonth) || '—') + '</td>'
           + '<td class="' + hoursCls + '">' + st.hours + 'h</td>'
@@ -428,8 +429,9 @@ const MODE = {
       if (!emps.length) return '';
       const counts = {};
       const consCounts = {};
+      const consHours = {};
       const months = new Set();
-      emps.forEach(e => { counts[e.id] = new Array(SHIFT_NAMES.length).fill(0); consCounts[e.id] = [0, 0, 0, 0]; });
+      emps.forEach(e => { counts[e.id] = new Array(SHIFT_NAMES.length).fill(0); consCounts[e.id] = [0, 0, 0, 0]; consHours[e.id] = 0; });
       for (const dk in state.schedule) {
         if (+dk.slice(0, 4) !== y) continue;
         const mm = +dk.slice(5, 7);
@@ -446,8 +448,14 @@ const MODE = {
         const day = state.consemn[dk];
         emps.forEach(e => {
           const v = day[String(e.id)];
-          if (Number.isInteger(v) && v >= 0 && v < CONS_NAMES.length) consCounts[e.id][v]++;
+          if (!Number.isInteger(v) || v <= 0 || v >= CONS_NAMES.length) return;
+          if (v & 1) consCounts[e.id][1]++;
+          if (v & 2) consCounts[e.id][2]++;
+          if (v & 4) consCounts[e.id][3]++;
         });
+      }
+      for (let mm = 1; mm <= m; mm++) {
+        emps.forEach(e => { consHours[e.id] += consemnMonthStats(e.id, y, mm).hours; });
       }
       if (!months.size) return '';   // nimic generat în anul afișat: secțiunea nu apare
       const holTitle = 'Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate';
@@ -456,15 +464,16 @@ const MODE = {
         + [1, 2, 3, 4, 5, 6, 7, 8].map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în an">' + SHIFT_NAMES[i] + '</th>').join('')
         + [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(i => '<th title="' + SHIFT_NAMES[i] + ' — total în an">' + SHIFT_NAMES[i] + '</th>').join('')
         + '<th title="Consemn C1 — total în an">C1</th><th title="Consemn C2 — total în an">C2</th><th title="Consemn C3 — total în an">C3</th>'
+        + '<th title="Ore de consemn în an (se socotesc separat, nu reprezintă ore lucrate)">📟 Consemn</th>'
         + '<th title="' + holTitle + '">🎉 Sărb. an</th>'
-        + '<th title="Ore lucrate efectiv în an, până la sfârșitul lunii afișate">Lucrate an</th>'
+        + '<th title="Ore lucrate efectiv în an (fără consemn), până la sfârșitul lunii afișate">Lucrate an</th>'
         + '<th title="Ore adăugate manual în an, până la luna afișată; intră doar în total și în ±">➕ Alte ore an</th>'
         + '<th title="Norma anului până la luna afișată, minus concediile care reduc norma (6h pe zi lucrătoare)">Normă an</th>'
-        + '<th title="Diferență față de normă, pe an">±</th>'
-        + '<th title="Ore de noapte în an">🌙 Noapte an</th>'
-        + '<th title="Ore de weekend în an">📅 Weekend an</th>'
-        + '<th title="Ore de sărbătoare în an">🎉 Sărb. h an</th>'
-        + '<th title="SLE în an = 2 × ore weekend + ore sărbători">SLE an</th>'
+        + '<th title="Diferență față de normă, pe an (ore lucrate fără consemn)">±</th>'
+        + '<th title="Ore de noapte în an din ture (fără consemn)">🌙 Noapte an</th>'
+        + '<th title="Ore de weekend în an din ture (fără consemn)">📅 Weekend an</th>'
+        + '<th title="Ore de sărbătoare în an din ture (fără consemn)">🎉 Sărb. h an</th>'
+        + '<th title="SLE în an = 2 × ore weekend + ore sărbători (fără consemn)">SLE an</th>'
         + '<th title="Predare/preluare în an = 0,25h × numărul de ture">Predare an</th>'
         + '</tr></thead><tbody>';
       emps.forEach(emp => {
@@ -482,6 +491,7 @@ const MODE = {
           + '<td>' + esc(emp.name) + '</td>'
           + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(i => '<td>' + (c[i] || '—') + '</td>').join('')
           + [1, 2, 3].map(i => '<td>' + (cc[i] || '—') + '</td>').join('')
+          + '<td style="color:#6C3483;font-weight:700">' + (consHours[emp.id] || '—') + 'h</td>'
           + '<td' + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (hol || '—') + '</td>'
           + '<td class="' + hoursCls + '">' + t.hours + 'h</td>'
           + '<td style="color:#6C3483;font-weight:700">' + (t.extra || '—') + '</td>'
@@ -510,10 +520,11 @@ const MODE = {
     extraCells() { return []; },
     dayText: (emp, dk, sv) => SHIFT_NAMES[sv] + (sv === 1 && t1NightCredit(emp.id, dk) ? '\nT4' : ''),
     cellNote: (emp, dk) => t1NightCredit(emp.id, dk) ? T4_SPILL_TIP : '',
-    // Totaluri suplimentare în pontaj: orele de noapte / weekend / sărbătoare (cumulative).
-    extraTotalHeaders: ['➕ Alte ore', '🌙 Noapte', '📅 Weekend', '🎉 Sărb. h', 'SLE', 'Predare'],
+    // Totaluri suplimentare în pontaj: consemn separat + orele de noapte / weekend / sărbătoare.
+    extraTotalHeaders: ['📟 Consemn', '➕ Alte ore', '🌙 Noapte', '📅 Weekend', '🎉 Sărb. h', 'SLE', 'Predare'],
     extraTotalCells(emp, st) {
       return [
+        { value: st.consHours || 0, fg: '6C3483', bg: 'F4ECF7' },
         { value: st.extraHours || 0, fg: '6C3483', bg: 'F4ECF7' },
         { value: st.nightHours || 0, fg: '2C3E50', bg: 'EAF0F6' },
         { value: st.weekendHours || 0, fg: '4A2C2C', bg: 'F7EDED' },
@@ -529,7 +540,7 @@ const MODE = {
       dayText(v) { return v ? CONS_NAMES[v] : ''; },
       cellNote(emp, dk) {
         return (getConsemn(prevDateKeyOf(dk), emp.id) & 4)
-          ? 'Continuarea consemnului C3 început ieri la 22:00 (00:00–06:00): 6h lucrate în această zi.'
+          ? 'Continuarea consemnului C3 început ieri la 22:00 (00:00–06:00): 6h consemn în această zi.'
           : '';
       },
       dayStyle(v) {
@@ -541,9 +552,8 @@ const MODE = {
         };
         return map[v] || map[0];
       },
-      summary(emp) {
-        const cs = consemnMonthStats(emp.id, state.currentYear, state.currentMonth);
-        return [cs.hours + 'h', '', '', ''];
+      summary() {
+        return ['', '', '', ''];
       }
     },
     legend: [['T1  06-10 (4h + noaptea T4)', 'D6EAF8', '1A5276'], ['T2  10-16 (6h)', 'FDEBD0', '935116'], ['T3  16-22 (6h)', 'AED6F1', '154360'],
@@ -679,6 +689,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.11': {
+    title: 'Consemnul se socotește separat',
+    items: [
+      { icon: '📟', text: 'Consemnul (C1/C2/C3) nu mai reprezintă ore lucrate: nu intră în Lucrate, normă, ±, Noapte, Weekend, Sărb. h sau SLE.' },
+      { icon: '📊', text: 'Orele de consemn apar separat: pe carduri, în coloana „📟 Consemn” din statisticile lunii/anului și în Excel.' }
+    ]
+  },
   'V2026.12.10': {
     title: 'T4 rămâne cuplat cu T1',
     items: [
@@ -1038,25 +1055,18 @@ function consemnMonthStats(empId, y, m) {
   return { counts, hours };
 }
 
-// Orele efectiv lucrate într-o zi calendaristică (tura normală + consemn, inclusiv cele 6h
-// de după miezul nopții ale zilei precedente) — baza pentru pontajul de weekend/sărbătoare.
+// Orele lucrate într-o zi calendaristică din ture/activități — fără consemn (care se socotește separat).
+// Baza pentru pontajul de weekend/sărbătoare al orelor lucrate.
 function workedHoursOnDay(empId, dk) {
   let h = 0;
   const v = getShift(dk, empId) || 0;
   (SHIFT_PARTS[v] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
   if (v === 9 || v === 10 || v === 14 || v === 16 || v === 18 || v === 19) h += 6;   // I/Z/O/CFP/EMP/SSM = 6h lucrate, fără interval orar
-  const c = getConsemn(dk, empId) || 0;
-  (CONS_PARTS[c] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
-  if (getConsemn(prevDateKeyOf(dk), empId) & 4) h += 6;
   return h;
 }
 
 function nightHoursOnDay(empId, dk) {
-  let h = 0;
-  if (t1NightCredit(empId, dk)) h += 8;          // T1 + T4: toată noaptea în ziua de start
-  if (getConsemn(dk, empId) & 4) h += 2;         // C3 22:00–24:00
-  if (getConsemn(prevDateKeyOf(dk), empId) & 4) h += 6;   // C3 00:00–06:00
-  return h;
+  return t1NightCredit(empId, dk) ? 8 : 0;       // T1 + T4: toată noaptea în ziua de start; consemnul se socotește separat
 }
 
 function specialHours(empId, y, m) {
@@ -1211,11 +1221,8 @@ function ytdTotals(empId) {
     if (t1NightCredit(empId, dk)) hours += 8;
     if (MODE.normLeaveValues.includes(v)) coDays++;
   }
-  months.forEach(mm => {
-    hours += consemnMonthStats(empId, y, mm).hours;
-    extra += extraHoursFor(empId, y, mm);
-  });
-  hours += extra;
+  months.forEach(mm => { extra += extraHoursFor(empId, y, mm); });
+  hours += extra;   // consemnul se socotește separat, nu se adaugă la orele lucrate
   months.forEach(mm => { norm += MODE.expectedHoursFor(emp, y, mm) || 0; });
   norm -= coDays * NORM_H_PER_DAY;
   return { hours, norm, coDays, extra, from: months.size ? Math.min(...months) : m, to: m, months: months.size };
