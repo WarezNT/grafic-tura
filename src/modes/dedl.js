@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.16';
+const APP_VERSION = 'V2026.12.17';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -753,6 +753,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.17': {
+    title: 'Consemn cu calendare diferite',
+    items: [
+      { icon: '📟', text: 'Când o zi este sărbătoare doar pentru o parte dintre angajați, C1/C2 se dau preferențial celor care o consideră sărbătoare. Dacă nu există destui eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, cu avertisment sub tabel.' },
+      { icon: '⚠️', text: 'Sub tabel apar avertismente și pentru consemnul rămas incomplet (C1/C2/C3), ca să poată fi completat manual.' }
+    ]
+  },
   'V2026.12.16': {
     title: 'Statistici, Excel și print',
     items: [
@@ -1103,6 +1110,16 @@ function consemnMaskScore(empId, dk, mask) {
   return best;
 }
 
+// Regulile „de suprapunere” ale unui consemn, independent de calendarul de sărbători:
+// nu se pune peste tura normală, nu se pune pe absențe și C3 nu poate fi urmat imediat de T1/T5.
+function consemnMaskLegal(empId, dk, mask) {
+  const v = getShift(dk, empId) || 0;
+  if (MODE.keepOnClear.includes(v)) return false;
+  if (consemnMaskScore(empId, dk, mask) === Infinity) return false;
+  const nextShift = (state.schedule[nextDateKeyOf(dk)] || {})[String(empId)] || 0;
+  return !((mask & 4) && (nextShift === 1 || nextShift === 5));
+}
+
 // Măștile permise: în zi lucrătoare doar C3; în weekend/sărbătoare C1, C2, C3 și C1/C3.
 // Nu se folosesc combinațiile C1/C2, C2/C3 sau C1/C2/C3.
 function consemnAllowedMasks(empId, dk, ctx) {
@@ -1111,13 +1128,9 @@ function consemnAllowedMasks(empId, dk, ctx) {
   // Calendarul este per angajat: o sărbătoare ortodoxă poate fi zi lucrătoare pentru un catolic.
   const holiday = MODE.isHolidayFor(empId, dk);
   const allowed = (ctx.weekend || holiday) ? [0, 1, 2, 4, 5] : [0, 4];
-  const nextShift = (state.schedule[nextDateKeyOf(dk)] || {})[String(empId)] || 0;
   return allowed.filter(mask => {
     if (mask === 0) return true;
-    if (consemnMaskScore(empId, dk, mask) === Infinity) return false;
-    // C3 se termină la 06:00; nu poate fi urmat imediat de T1/T5 (ambele încep la 06:00).
-    if ((mask & 4) && (nextShift === 1 || nextShift === 5)) return false;
-    return true;
+    return consemnMaskLegal(empId, dk, mask);
   });
 }
 
@@ -1241,15 +1254,24 @@ function assignConsemnDay(dk, year, month, day) {
   const used = new Set();
   const result = {};
 
-  const pick = mask => {
-    const cands = state.employees.map(emp => {
+  const pick = (mask, allowFallback = false) => {
+    const build = (emp, strict) => {
       const eid = String(emp.id);
       if (used.has(eid)) return null;
-      if (consemnAllowedMasks(emp.id, dk, { weekend, holiday }).indexOf(mask) < 0) return null;
+      if (strict) {
+        if (consemnAllowedMasks(emp.id, dk, { weekend, holiday }).indexOf(mask) < 0) return null;
+      } else if (!consemnMaskLegal(emp.id, dk, mask)) return null;
       const score = consemnMaskScore(emp.id, dk, mask);
       if (score === Infinity) return null;
       return { id: emp.id, eid, shift: getShift(dk, emp.id) || 0, score, bucket: Math.floor(consemnHoursToDate(emp.id, dk) / 8), fair: hoursToDate(emp.id, dk) };
-    }).filter(Boolean);
+    };
+    let cands = state.employees.map(emp => build(emp, true)).filter(Boolean);
+    // Regula de calendar rămâne prioritară. Doar când nu există niciun candidat eligibil
+    // (de ex. zi de Paște doar pentru un angajat, iar acesta e ocupat) permitem C1/C2
+    // unui angajat disponibil; Warning-ul din renderGapList semnalează aceste zile.
+    if (!cands.length && allowFallback) {
+      cands = state.employees.map(emp => build(emp, false)).filter(Boolean);
+    }
     // Prima alegere: candidați care nu încep imediat o tură după consemn (score < 30);
     // pentru C1/C3 (16h) preferăm o persoană liberă în acea zi.
     const preferred = cands.filter(c => c.score < 30 && (mask !== 5 || c.shift === 0));
@@ -1263,11 +1285,11 @@ function assignConsemnDay(dk, year, month, day) {
 
   if (weekend || holiday) {
     // C1/C3 combinat este varianta din workbook; dacă nu se poate, C1 și C3 separat.
-    if (!pick(5)) {
-      pick(1);
+    if (!pick(5, true)) {
+      pick(1, true);
       pick(4);
     }
-    pick(2);
+    pick(2, true);
   } else {
     pick(4);   // doar C3 în zi lucrătoare
   }
@@ -1287,6 +1309,47 @@ function onConsemnChange(dk, empId, sel) {
   setConsemn(dk, empId, v);
   saveState();
   render();
+}
+
+// Zilele în care consemnul a fost completat prin fallback: s-a dat C1/C2 unui angajat
+// care, după calendarul lui, nu are ziua ca sărbătoare. Doar zilele lucrătoare cu sărbătoare
+// parțială pot ajunge aici; weekendul nu are restricția de calendar.
+function consemnFallbackDays(y, m) {
+  const out = [];
+  const dim = daysInMonth(y, m);
+  for (let d = 1; d <= dim; d++) {
+    const dk = dateKey(y, m, d);
+    if (isWeekendKey(dk)) continue;
+    if (!state.employees.some(e => MODE.isHolidayFor(e.id, dk))) continue;
+    const row = (state.consemn || {})[dk];
+    if (!row) continue;
+    const fallback = state.employees.some(e => {
+      const mask = row[String(e.id)] || 0;
+      return (mask & 3) && !MODE.isHolidayFor(e.id, dk);
+    });
+    if (fallback) out.push(d);
+  }
+  return out;
+}
+
+// Acoperirea minimă a consemnului: C1+C2+C3 în weekend/sărbătoare, doar C3 în zi lucrătoare.
+function consemnCoverageGaps(y, m) {
+  const out = [];
+  const dim = daysInMonth(y, m);
+  for (let d = 1; d <= dim; d++) {
+    const dk = dateKey(y, m, d);
+    const sched = state.schedule[dk];
+    if (!sched || !Object.keys(sched).length) continue;
+    const weekend = isWeekendKey(dk);
+    const anyHoliday = state.employees.some(e => MODE.isHolidayFor(e.id, dk));
+    const need = (weekend || anyHoliday) ? [1, 2, 4] : [4];
+    const row = (state.consemn || {})[dk] || {};
+    let bits = 0;
+    state.employees.forEach(e => { bits |= row[String(e.id)] || 0; });
+    const missing = need.filter(bit => !(bits & bit)).map(bit => bit === 1 ? 'C1' : bit === 2 ? 'C2' : 'C3');
+    if (missing.length) out.push({ day: d, missing });
+  }
+  return out;
 }
 
 // Norma întregului an afișat (12 luni × zile lucrătoare × 6h) — 1500h pentru 2026.
@@ -1909,6 +1972,13 @@ function renderGapList(y, m) {
     + gaps.map(g => g.day + '.' + pad(m) + ' (' + g.shifts.join(', ') + ')').join(' • ') + ' — corectează manual din dropdown.');
   if (dups.length) lines.push('⚠️ Ture cu mai mulți dispeceri (regula: cel mult unul pe tură): '
     + dups.map(g => g.day + '.' + pad(m) + ' (' + g.shifts.join(', ') + ')').join(' • ') + '.');
+  const consFallback = consemnFallbackDays(y, m);
+  if (consFallback.length) lines.push('⚠️ Consemn completat prin fallback (C1/C2 dat unui angajat care nu are ziua ca sărbătoare în calendarul propriu): '
+    + consFallback.map(d => d + '.' + pad(m)).join(' • ') + ' — verifică dacă este acceptabil.');
+  const consGaps = consemnCoverageGaps(y, m);
+  if (consGaps.length) lines.push('⚠️ Consemn incomplet: '
+    + consGaps.map(g => g.day + '.' + pad(m) + ' (' + g.missing.join('/') + ')').join(' • ')
+    + ' — completează manual din dropdown.');
   // Odihna < 11h — poate apărea din ture fixate manual; generatorul o respectă singur.
   const rests = restGaps(y, m);
   if (rests.length) lines.push('⚠️ Odihnă sub ' + MIN_REST_H + 'h între ture: '

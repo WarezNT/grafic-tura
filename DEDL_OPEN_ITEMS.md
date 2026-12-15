@@ -78,17 +78,23 @@ apoi se regenerează baseline-urile și se rulează toate probele.
       Snapshot automat înainte de generare, „Curăță”, import, restaurare și ștergere angajat;
       se păstrează ultimele 8 auto, finalurile rămân. Excel/exportul de lună afișează versiunea.
 
-### Rămas de făcut / confirmat
+### Starea punctelor
 
-Numerotarea păstrează ordinea inițială a detaliilor; punctele 1–5 sunt rezolvate.
+Toate punctele de decizie sunt închise: 1–5 rezolvate, 6–10 neaplicabile/ignorate,
+iar 11 rezolvat prin fallback cu avertisment.
 
-6. Reguli de generator: rămâne de confirmat doar relaxarea la 4 oameni (T4 rămâne cuplat cu T1; weekendul liber legat a fost eliminat).
-7. `S` din foaia `Sarbatori` — doar marcaj legal sau și alt rol în pontaj?
-8. Fixture cu grila ianuarie 2027.
-9. Import/export compatibil cu workbook-ul + setările de sărbători în backup.
-10. Aprobări/revision workflow și plata turelor suplimentare (versionarea este implementată).
-11. Conflictul de acoperire când angajații au calendare diferite (C1/C2 doar la cei
-    care consideră ziua sărbătoare).
+6. Reguli de generator: **nu se aplică** relaxarea pentru 4 oameni — în practică nu se
+   lucrează niciodată cu 4 dispeceri; minimul este 5. T4 rămâne cuplat cu T1, iar
+   weekendul liber legat a fost eliminat.
+7. `S` din foaia `Sarbatori` — **nu se aplică** (rămâne doar marcaj de sărbătoare legală în
+   vechiul workbook; aplicația folosește calendarul propriu și nu generează `Pontaj`).
+8. Fixture cu grila ianuarie 2027 — **nu se aplică** (nu folosim workbook-ul ca referință).
+9. Import/export compatibil cu workbook-ul + setările de sărbători în backup — **nu se aplică**
+   (exportul/importul aplicației rămâne JSON; sărbătorile rămân separat).
+10. Aprobări/revision workflow și plata turelor suplimentare — **nu se implementează**
+    (aplicația este strict un instrument de planificare; versionarea existentă rămâne).
+11. Consemn cu calendare diferite — **rezolvat**: fallback C1/C2 pentru un angajat
+    disponibil când nu există destui eligibili, cu avertisment sub tabel.
 
 ---
 
@@ -167,7 +173,7 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 - la ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
 - prima zi generată păstrează codul 4 „virtual” (0h, fără noapte în luna curentă).
 
-### 6. Generatorul — reguli de confirmat
+### 6. Generatorul — relaxarea pentru 4 oameni NU se aplică (decizie)
 
 **Acum:**
 - 4 coduri/zi: T4 (din T1 de ieri), T1, T2, T3; T5–T8 manuale;
@@ -179,52 +185,60 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 **De decis:**
 - [x] „Weekend liber legat” — **eliminat**: nu mai există constrângere de alocare și nici avertisment sub tabel.
 - [x] T4 rămâne cuplat cu T1: T4 se poate pune doar aceleiași persoane care are T1 în ziua anterioară; la fixarea unui T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar T4 orfan se curăță.
-- [ ] Relaxăm ceva dacă apar goluri la 4 oameni (sub minimul matematic)?
+- [x] Relaxarea pentru 4 oameni — **nu se aplică**: nu se lucrează niciodată cu 4 dispeceri; minimul practic este 5.
 
-### 7. `S` din foaia `Sarbatori`
+### 7. `S` din foaia `Sarbatori` — NU se aplică (decizie)
 
-- [ ] `S` este doar marcaj de sărbătoare legală (ore 100%) sau are și alt rol în pontaj?
+**Decizie (2026-12-15):** `S` rămâne doar marcaj de sărbătoare legală în vechiul workbook;
+nu se preia ca regulă separată în aplicație. Aplicația folosește calendarul propriu de
+sărbători și nu generează foaia `Pontaj`.
 
-### 8. Test de referință ianuarie 2027
+Efectul relevant este deja implementat: ziua de sărbătoare nu este zi lucrătoare la normă,
+orele lucrate în acea zi merg în SL/SLE, iar weekendul și sărbătoarea nu se dublează.
 
-**Sursa:** totaluri estimate ianuarie 2027 (ore efectuate, noapte, SD, SL, CO, SLE).
+**Context VBA:** în grila de calcul, `S` este folosit ca marcaj de sărbătoare (rândurile
+29/31 din formula `compute_Clc`), iar `S` din rândul 14 este sâmbătă, nu același lucru.
 
-**Acum:** nu avem grila ianuarie 2027 în proiect; avem validare pe `Grafic Ianuarie 2026`
-(mai multe rânduri coincid exact pe ore, noapte, SD, SL, CO și SLE).
+### 8. Test de referință ianuarie 2027 — NU se aplică (decizie)
 
-**De decis:**
-- [ ] Adăugăm fixture cu grila ianuarie 2027?
-- [ ] Valorile de referință devin test obligatoriu?
+**Decizie (2026-12-15):** nu se adaugă fixture din vechiul workbook și nu se folosesc
+valorile lui ca test obligatoriu. Aplicația rămâne cu testele proprii (generate/harness)
+și nu depinde de Excel.
 
-### 9. Import/export și backup
+**Context istoric:** totalurile estimate ianuarie 2027 din workbook (ore efectuate,
+noapte, SD, SL, CO, SLE) rămân doar notă de referință; nu se introduc în suita de testare.
 
-**Acum:** DEDL folosește valori numerice 1–19; workbook-ul folosește litere pentru absențe.
-Consemnul și „Alte ore” intră deja în exportul de lună/backup, iar versiunile în backupul complet.
-Setările de sărbători stau separat în `graficTura_sarbatori`, **nu** în backup-ul JSON al aplicației.
+### 9. Import/export workbook și backup — NU se aplică (decizie)
 
-**De decis:**
-- [ ] Import direct din grila Excel/workbook?
-- [ ] Export coduri ca litere (C/B/...) sau ca numere?
-- [x] `C1/C3` și „Alte ore” intră în export? — da, deja incluse în exportul de lună și backup.
-- [ ] Setările de sărbători intră în backup/export complet?
+**Decizie (2026-12-15):** nu se implementează importul direct din grila Excel/workbook
+și nici compatibilitatea cu acesta. Importul/exportul aplicației rămâne pe JSON.
 
-### 10. Versiuni Estimat / Final, aprobări, plată ture
+Consemnul și „Alte ore” rămân incluse în exportul de lună și în backupul JSON; versiunile
+rămân în backupul complet. Setările de sărbători rămân separat, în `graficTura_sarbatori`,
+și nu intră în backupul JSON al aplicației.
 
-**Sursa:** VBA are `dbest`/`dbfin`, `FormSalvModif`, `FormPlataTurSup`, status/revision.
-**Acum:** versionarea este implementată (`state.versions`, `finalVersions`, snapshot auto,
-Excel/export „Estimativ” sau „Final vN”); lipsesc aprobările/revision workflow și plata turelor
-suplimentare.
+### 10. Aprobări/revision workflow și plata turelor — NU se implementează (decizie)
 
-### 11. Consemn cu calendare diferite
+**Decizie (2026-12-15):** nu se implementează. Aplicația este strict un instrument de
+planificare a activității; nu face aprobări și nu ține plata turelor suplimentare.
 
-**Acum:** acoperirea de consemn a zilei este „weekend-style” dacă ziua este sărbătoare pentru
-cel puțin un angajat. C1/C2/C1-C3 pot fi alocate doar angajaților care consideră ziua
-sărbătoare; C3 oricui. Dacă niciun disponibil nu are calendarul potrivit, pot rămâne goluri
- (fără avertisment dedicat sub tabel).
+Versionarea existentă rămâne suficientă: `state.versions`, `finalVersions`, snapshot auto și
+exportul „Estimativ” / „Final vN”. Semnăturile din print/Excel rămân doar textul completat în
+setările organizației, fără un flux de aprobare.
 
-**De decis:**
-- [ ] Acceptăm această regulă sau acoperirea C1/C2/C3 se face după sărbătorile legale
-      românești (globale), indiferent de calendarul angajatului?
+**Context istoric:** VBA avea `dbest`/`dbfin`, `FormSalvModif`, `FormPlataTurSup` și noțiuni de
+status/revision; acestea nu se preiau în aplicație.
+
+### 11. Consemn cu calendare diferite — REZOLVAT (fallback cu avertisment)
+
+**Decizie (2026-12-15):** se păstrează regula calendarului personal. Dacă ziua este
+sărbătoare doar pentru o parte din angajați și nu există destui angajați eligibili pentru
+C1/C2/C1-C3, generatorul poate da C1/C2 unui angajat disponibil; ziua este marcată cu
+avertisment sub tabel. C3 rămâne permis oricui.
+
+**Implementat:** `assignConsemnDay` încearcă mai întâi candidații eligibili după calendarul
+propriu și folosește fallback-ul doar când nu există niciunul; `renderGapList` afișează
+avertisamente pentru zilele cu fallback și pentru consemnul încă incomplet.
 
 ---
 
@@ -237,7 +251,8 @@ sărbătoare; C3 oricui. Dacă niciun disponibil nu are calendarul potrivit, pot
   `state.extraHours` (inclus în backup-ul complet și în exportul lunii).
 - `dedlSchema: 4`; statele DEDL vechi se golesc o singură dată la migrare.
 - Teste: `probe.mjs` (85/85, Exploatare + Dispecer), `verify-dedl.mjs` (statistici, consemn,
-  importuri, generator 5–7 oameni pe anul 2026, echitate), `make-baseline.mjs --verify`
+  importuri, generator 5–7 oameni pe anul 2026, echitate, calendare mixte + fallback),
+  `make-baseline.mjs --verify`
   (0 diferențe), pagină sărbători și calendar per angajat testate;
   probă dedicată „Alte ore” (câmp, ore/±, normă/noapte/weekend/SLE neschimbate, Excel,
   export/import, păstrare la „Curăță” și regenerare).

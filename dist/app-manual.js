@@ -723,6 +723,7 @@
             <li><strong>C1/C3</strong> = C1 + C3 pe aceeași persoană în aceeași zi = <strong>16h</strong>. Este varianta folosită de obicei în weekend/sărbători împreună cu un C2 pe altă persoană.</li>
             <li><strong>C3 ↶</strong> într-o celulă goală înseamnă continuarea C3 din ziua anterioară (00:00–06:00), nu un consemn nou început azi.</li>
             <li><strong>În zilele lucrătoare există doar C3.</strong> În <strong>weekend și sărbători legale</strong> se preferă <strong>C1/C3 + C2</strong>; dacă nu se poate, fallback la <strong>C1 + C3 + C2</strong> pe trei persoane.</li>
+            <li><strong>Calendare de Paște diferite:</strong> C1/C2 se dau preferențial celor care consideră ziua sărbătoare. Dacă nu există destui angajați eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, iar sub tabel apare un avertisment.</li>
             <li>Consemnul se generează automat și se echilibrează după orele din an. Pentru C1/C3 se preferă o persoană liberă în acea zi; altfel se preferă cine termină o tură la începutul consemnului (T3 → C3, T4 din ziua precedentă → C1).</li>
             <li>Un consemn nu se suprapune peste tura normală; poate începe imediat după ea. <strong>Consemnul se socotește separat</strong>: orele de consemn nu intră în orele lucrate, normă, diferența ±, noapte, weekend, sărbători sau SLE.</li>
           </ul>

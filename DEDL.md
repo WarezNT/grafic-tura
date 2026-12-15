@@ -3,9 +3,10 @@
 Mod separat, inspirat din **Dispecer**, cu date complet separate. Nu modifică logica
 modulelor existente; folosește nucleul comun (`src/core/app-core.js` / bundle-ul de pagină) doar prin cârligele `MODE`.
 
-> Punctele rămase neacoperite sau de confirmat (versiuni Estimat/Final, import direct din
-> workbook, reguli de generator etc.) sunt centralizate în
-> [`DEDL_OPEN_ITEMS.md`](./DEDL_OPEN_ITEMS.md). „Alte ore”, `O`/`OC`, `CFP`/`FP`, `M` și
+> Punctele de decizie sunt documentate în [`DEDL_OPEN_ITEMS.md`](./DEDL_OPEN_ITEMS.md);
+> punctul 11 (consemnul cu calendare diferite) este rezolvat prin fallback cu avertisment.
+> Versionarea Estimat/Final este implementată;
+> importul direct din workbook nu se implementează (aplicația folosește JSON). „Alte ore”, `O`/`OC`, `CFP`/`FP`, `M` și
 > `ED` au fost clarificate și implementate în `V2026.12.3`. Norma rămâne 6h/zi pentru toți,
 > iar foaia oficială `Pontaj` nu se generează — pontajul se face în altă aplicație.
 
@@ -64,7 +65,9 @@ T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T
 T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
 În VBA/Excel nu există reguli de alocare pentru T5–T8: codurile 5–8 apar doar la calculul orelor
 (5 = 4h, 6/7 = 6h, 8 = 8h; T5 intră și în totalul T5+T1) și `FormPlataTurSup` gestionează plata
-turelor suplimentare pe diferențe, nu plasarea lor în grafic.
+turelor suplimentare pe diferențe, nu plasarea lor în grafic. Aplicația nu implementează plata
+turelor suplimentare și nici fluxul de aprobare (decizie documentată în `DEDL_OPEN_ITEMS.md`,
+punctul 10): este strict un instrument de planificare.
 
 ## Generare
 
@@ -96,6 +99,9 @@ Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.
 - **C3 ↶** pe o zi fără consemn nou = continuarea C3 început ieri (00:00–06:00, 6h).
 - **Zile lucrătoare:** doar `C3`.
 - **Weekend / sărbătoare legală:** preferat `C1/C3 + C2`; fallback `C1 + C3 + C2` pe trei persoane.
+- **Calendare diferite:** C1/C2 se dau preferențial celor care consideră ziua sărbătoare;
+  dacă nu există destui eligibili, un angajat disponibil poate prelua C1/C2 prin fallback,
+  cu avertisment sub tabel. C3 rămâne permis oricui.
 - Generat automat, echilibrat după orele de consemn din an (toleranță 8h); pentru C1/C3 se
   preferă o persoană liberă în acea zi, apoi cea care termină o tură la începutul consemnului
   (`T3 → C3`, `T4` din ziua precedentă → `C1`).
@@ -240,7 +246,7 @@ Pentru 2027 lista de bază coincide exact cu foaia `Sarbatori`: 1–2 și 6–7 
 
 `easterCalendar` este câmp per angajat (Ortodox/Catolic) în modalul de adăugare/editare din
 **toate modulele**. Calendarul afectează norma, orele de sărbătoare și statisticile; în DEDL
-afectează și Consemnul. Coloanele din tabel afișează uniunea calendarelor; o zi doar catolică
+afectează și Consemnul, cu fallback pentru C1/C2 când nu există destui eligibili. Coloanele din tabel afișează uniunea calendarelor; o zi doar catolică
 apare cu „(catolic)”. Testul de instantanee include hash-ul listei 2027.
 
 Legenda DEDL este organizată pe coloane — **Ture / Consemn / Absențe / Zile libere** — și se

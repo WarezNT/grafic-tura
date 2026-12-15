@@ -102,7 +102,7 @@
     "sum": "fdd86168",
     "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "811c9dc5",
+    "gap": "cfa86c3a",
     "sig": "d0d46b73",
     "title": "74efd4be",
     "consemn": "48291a3a"
@@ -111,8 +111,8 @@
     "org": "55ace85b",
     "add": "c9a7a5ae",
     "edit": "cb304787",
-    "changelog": "47c52cbf",
-    "help": "ba40ab9a"
+    "changelog": "a2830ce",
+    "help": "8eacbeb3"
   },
   "d-n7-nov:xlsx": "2b2b0b9a",
   "d-n7-nov-co:xlsx": "63bc63d4",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "397fbc07",
-    "len": 106919
+    "hash": "31f72280",
+    "len": 107171
   }
 }

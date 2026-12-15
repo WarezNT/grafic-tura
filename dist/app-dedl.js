@@ -723,6 +723,7 @@
             <li><strong>C1/C3</strong> = C1 + C3 pe aceeași persoană în aceeași zi = <strong>16h</strong>. Este varianta folosită de obicei în weekend/sărbători împreună cu un C2 pe altă persoană.</li>
             <li><strong>C3 ↶</strong> într-o celulă goală înseamnă continuarea C3 din ziua anterioară (00:00–06:00), nu un consemn nou început azi.</li>
             <li><strong>În zilele lucrătoare există doar C3.</strong> În <strong>weekend și sărbători legale</strong> se preferă <strong>C1/C3 + C2</strong>; dacă nu se poate, fallback la <strong>C1 + C3 + C2</strong> pe trei persoane.</li>
+            <li><strong>Calendare de Paște diferite:</strong> C1/C2 se dau preferențial celor care consideră ziua sărbătoare. Dacă nu există destui angajați eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, iar sub tabel apare un avertisment.</li>
             <li>Consemnul se generează automat și se echilibrează după orele din an. Pentru C1/C3 se preferă o persoană liberă în acea zi; altfel se preferă cine termină o tură la începutul consemnului (T3 → C3, T4 din ziua precedentă → C1).</li>
             <li>Un consemn nu se suprapune peste tura normală; poate începe imediat după ea. <strong>Consemnul se socotește separat</strong>: orele de consemn nu intră în orele lucrate, normă, diferența ±, noapte, weekend, sărbători sau SLE.</li>
           </ul>
@@ -1062,7 +1063,7 @@
   var STORAGE_KEY2 = "graficTura_dedl";
   var VERSION_KEY2 = "graficTura_dedl_version";
   var ORG_KEY2 = "graficTura_dedl_org";
-  var APP_VERSION2 = "V2026.12.16";
+  var APP_VERSION2 = "V2026.12.17";
   var DB_NAME2 = "GraficTuraDedlDB";
   var MODE2 = {
     id: "dedl",
@@ -1834,6 +1835,13 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.17": {
+      title: "Consemn cu calendare diferite",
+      items: [
+        { icon: "📟", text: "Când o zi este sărbătoare doar pentru o parte dintre angajați, C1/C2 se dau preferențial celor care o consideră sărbătoare. Dacă nu există destui eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, cu avertisment sub tabel." },
+        { icon: "⚠️", text: "Sub tabel apar avertismente și pentru consemnul rămas incomplet (C1/C2/C3), ca să poată fi completat manual." }
+      ]
+    },
     "V2026.12.16": {
       title: "Statistici, Excel și print",
       items: [
@@ -2137,17 +2145,21 @@
     }
     return best;
   }
+  function consemnMaskLegal(empId, dk, mask) {
+    const v = getShift(dk, empId) || 0;
+    if (MODE2.keepOnClear.includes(v)) return false;
+    if (consemnMaskScore(empId, dk, mask) === Infinity) return false;
+    const nextShift = (state.schedule[nextDateKeyOf(dk)] || {})[String(empId)] || 0;
+    return !(mask & 4 && (nextShift === 1 || nextShift === 5));
+  }
   function consemnAllowedMasks(empId, dk, ctx) {
     const v = getShift(dk, empId) || 0;
     if (MODE2.keepOnClear.includes(v)) return [0];
     const holiday = MODE2.isHolidayFor(empId, dk);
     const allowed = ctx.weekend || holiday ? [0, 1, 2, 4, 5] : [0, 4];
-    const nextShift = (state.schedule[nextDateKeyOf(dk)] || {})[String(empId)] || 0;
     return allowed.filter((mask) => {
       if (mask === 0) return true;
-      if (consemnMaskScore(empId, dk, mask) === Infinity) return false;
-      if (mask & 4 && (nextShift === 1 || nextShift === 5)) return false;
-      return true;
+      return consemnMaskLegal(empId, dk, mask);
     });
   }
   function consemnMonthStats(empId, y, m) {
@@ -2251,15 +2263,21 @@
     const holiday = state.employees.some((e) => MODE2.isHolidayFor(e.id, dk));
     const used = /* @__PURE__ */ new Set();
     const result = {};
-    const pick = (mask) => {
-      const cands = state.employees.map((emp) => {
+    const pick = (mask, allowFallback = false) => {
+      const build = (emp, strict) => {
         const eid = String(emp.id);
         if (used.has(eid)) return null;
-        if (consemnAllowedMasks(emp.id, dk, { weekend, holiday }).indexOf(mask) < 0) return null;
+        if (strict) {
+          if (consemnAllowedMasks(emp.id, dk, { weekend, holiday }).indexOf(mask) < 0) return null;
+        } else if (!consemnMaskLegal(emp.id, dk, mask)) return null;
         const score = consemnMaskScore(emp.id, dk, mask);
         if (score === Infinity) return null;
         return { id: emp.id, eid, shift: getShift(dk, emp.id) || 0, score, bucket: Math.floor(consemnHoursToDate(emp.id, dk) / 8), fair: hoursToDate(emp.id, dk) };
-      }).filter(Boolean);
+      };
+      let cands = state.employees.map((emp) => build(emp, true)).filter(Boolean);
+      if (!cands.length && allowFallback) {
+        cands = state.employees.map((emp) => build(emp, false)).filter(Boolean);
+      }
       const preferred = cands.filter((c) => c.score < 30 && (mask !== 5 || c.shift === 0));
       const pool = preferred.length ? preferred : cands;
       pool.sort((a, b) => a.bucket - b.bucket || a.score - b.score || a.fair - b.fair || a.id - b.id);
@@ -2269,11 +2287,11 @@
       return pool[0];
     };
     if (weekend || holiday) {
-      if (!pick(5)) {
-        pick(1);
+      if (!pick(5, true)) {
+        pick(1, true);
         pick(4);
       }
-      pick(2);
+      pick(2, true);
     } else {
       pick(4);
     }
@@ -2291,6 +2309,43 @@
     setConsemn(dk, empId, v);
     saveState();
     render();
+  }
+  function consemnFallbackDays(y, m) {
+    const out = [];
+    const dim = daysInMonth(y, m);
+    for (let d = 1; d <= dim; d++) {
+      const dk = dateKey(y, m, d);
+      if (isWeekendKey(dk)) continue;
+      if (!state.employees.some((e) => MODE2.isHolidayFor(e.id, dk))) continue;
+      const row = (state.consemn || {})[dk];
+      if (!row) continue;
+      const fallback = state.employees.some((e) => {
+        const mask = row[String(e.id)] || 0;
+        return mask & 3 && !MODE2.isHolidayFor(e.id, dk);
+      });
+      if (fallback) out.push(d);
+    }
+    return out;
+  }
+  function consemnCoverageGaps(y, m) {
+    const out = [];
+    const dim = daysInMonth(y, m);
+    for (let d = 1; d <= dim; d++) {
+      const dk = dateKey(y, m, d);
+      const sched = state.schedule[dk];
+      if (!sched || !Object.keys(sched).length) continue;
+      const weekend = isWeekendKey(dk);
+      const anyHoliday = state.employees.some((e) => MODE2.isHolidayFor(e.id, dk));
+      const need = weekend || anyHoliday ? [1, 2, 4] : [4];
+      const row = (state.consemn || {})[dk] || {};
+      let bits = 0;
+      state.employees.forEach((e) => {
+        bits |= row[String(e.id)] || 0;
+      });
+      const missing = need.filter((bit) => !(bits & bit)).map((bit) => bit === 1 ? "C1" : bit === 2 ? "C2" : "C3");
+      if (missing.length) out.push({ day: d, missing });
+    }
+    return out;
   }
   function ytdNormYear(emp) {
     let t = 0;
@@ -2864,6 +2919,10 @@
     const lines = [];
     if (gaps.length) lines.push("⚠️ Ture neacoperite (nu se pot acoperi respectând odihna minimă de " + MIN_REST_H + "h): " + gaps.map((g) => g.day + "." + pad(m) + " (" + g.shifts.join(", ") + ")").join(" • ") + " — corectează manual din dropdown.");
     if (dups.length) lines.push("⚠️ Ture cu mai mulți dispeceri (regula: cel mult unul pe tură): " + dups.map((g) => g.day + "." + pad(m) + " (" + g.shifts.join(", ") + ")").join(" • ") + ".");
+    const consFallback = consemnFallbackDays(y, m);
+    if (consFallback.length) lines.push("⚠️ Consemn completat prin fallback (C1/C2 dat unui angajat care nu are ziua ca sărbătoare în calendarul propriu): " + consFallback.map((d) => d + "." + pad(m)).join(" • ") + " — verifică dacă este acceptabil.");
+    const consGaps = consemnCoverageGaps(y, m);
+    if (consGaps.length) lines.push("⚠️ Consemn incomplet: " + consGaps.map((g) => g.day + "." + pad(m) + " (" + g.missing.join("/") + ")").join(" • ") + " — completează manual din dropdown.");
     const rests = restGaps(y, m);
     if (rests.length) lines.push("⚠️ Odihnă sub " + MIN_REST_H + "h între ture: " + rests.slice(0, 12).map((r) => r.day + "." + pad(m) + " " + r.name + " (" + SHIFT_NAMES2[r.from] + "→" + SHIFT_NAMES2[r.to] + ", " + r.rest + "h" + (r.pinned ? ", fixat manual" : "") + ")").join(" • ") + (rests.length > 12 ? " …" : "") + " — corectează din dropdown.");
     const dim = daysInMonth(y, m);
@@ -5063,7 +5122,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 159;
+  var COMMIT_COUNT = 160;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
