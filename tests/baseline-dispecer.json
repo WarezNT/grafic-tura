@@ -101,9 +101,9 @@
   "d-modals": {
     "org": "55ace85b",
     "add": "56c4fb24",
-    "edit": "2b01733a",
-    "changelog": "d9dca77d",
-    "help": "4b5efbc3"
+    "edit": "b9bf8024",
+    "changelog": "9214a7a",
+    "help": "ff342578"
   },
   "d-n7-nov:xlsx": "f15b8227",
   "d-n7-nov-co:xlsx": "2fe0443a",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "21e027fa",
-    "len": 69647
+    "hash": "4062b280",
+    "len": 70255
   }
 }

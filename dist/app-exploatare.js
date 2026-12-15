@@ -56,7 +56,7 @@
         <div class="help-section">
           <div class="help-section-title">🧭 Ce găsești pe ecran</div>
           <ul class="help-list">
-            <li><strong>Antet</strong> — logo, luna afișată, formația; ⚙️ setări organizație, 🌙/☀️ mod întunecat.</li>
+<li><strong>Antet</strong> — logo, luna afișată, formația; ⚙️ setări organizație, selectorul <em>Temă</em> pentru temele interfeței.</li>
             <li><strong>Bara de sus</strong> — navigare lună/an, cerința de ture pentru Urban și Rural, <em>Mod</em>, apoi butoanele <em>▶ Generare</em>, <em>✕ Curăță</em>, <em>+ Electrician</em>.</li>
             <li><strong>Tabelul</strong> — un rând pe electrician, o coloană pe zi; fiecare celulă e un dropdown editabil. Coloanele finale: <em>Lucrate</em> (ore), <em>CO/CM</em> (ore de concediu) și <em>Normă</em>.</li>
             <li><strong>Sub tabel</strong> — legenda turelor, lista sărbătorilor lunii, carduri și tabel de statistici.</li>
@@ -101,7 +101,7 @@
           <p>Membrii aceluiași echipaj sunt tratați ca un bloc: primesc aceeași tură în aceeași zi. Dacă blocul nu încape pe o tură, tot echipajul trece la următoarea.</p>
           <p><strong>Echipaje predefinite:</strong> U1–U5 (Urban), R1–R5 (Rural). Poți crea oricâte echipaje proprii scriind un nume în câmpul „Echipaj nou…” și apăsând <em>+ Adaugă</em>.</p>
           <p><strong>Schimbare echipaj pe dată</strong> — în modalul de editare, secțiunea „Schimbări echipaj pe dată”: alegi o dată și echipajul nou; de la acea dată electricianul face parte din alt echipaj (valabil până la următoarea schimbare). Poți adăuga oricâte schimbări și le poți șterge individual.</p>
-          <p><strong>Vizualizare:</strong> în zilele în care electricianul e mutat într-un alt echipaj, numele echipajului efectiv apare <span style="color:#f59e0b;font-weight:600">portocaliu</span> sub tură, în celulă (ecran și print).</p>
+          <p><strong>Vizualizare:</strong> în zilele în care electricianul e mutat într-un alt echipaj, numele echipajului efectiv apare <span style="color:var(--warning);font-weight:600">portocaliu</span> sub tură, în celulă (ecran și print).</p>
           <p><strong>Echipaj rupt (CO/CM sau fără echipaj):</strong> dacă partenerul cuiva e în concediu într-o zi, sau dacă cineva nu are echipaj setat, cei rămași fără pereche sunt <strong>împerecheați temporar</strong> între ei, automat, în acea zi (după ordinea din listă). Dacă rămâne unul singur, lucrează ca individ solo, iar responsabilul îi poate ajusta manual programul (de ex. 8h). Nu există echipaje de 3 persoane.</p>
         </div>
         <div class="help-section">
@@ -115,8 +115,8 @@
           <p>Dacă suma cerută depășește numărul de electricieni din grup, aplicația te avertizează la generare (unii nu vor avea zile libere). Valorile se salvează și se restaurează la redeschidere.</p>
         </div>
         <div class="help-section">
-          <div class="help-section-title">🌙 Mod întunecat</div>
-          <p>Butonul 🌙 / ☀️ din antet comută între tema clară și cea întunecată. Alegerea nu se păstrează după reîncărcarea paginii.</p>
+          <div class="help-section-title">🎨 Temă interfață</div>
+          <p>Selectorul <em>Temă</em> din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea <em>Automat</em>, care urmează setarea sistemului. Alegerea se salvează în browser și se aplică tuturor paginilor; la print se folosește mereu tema deschisă.</p>
         </div>
       </div>
 
@@ -161,7 +161,7 @@
             <span class="shift-pill pill-co" style="padding:3px 10px;font-size:12px">CO — Concediu Odihnă</span>
             <span class="shift-pill pill-cm" style="padding:3px 10px;font-size:12px">CM — Concediu Medical</span>
             <span class="shift-pill pill-c8" style="padding:3px 10px;font-size:12px">8h — Program normal (08:00–16:00, L–V)</span>
-            <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:#d5f5e3;color:#1a7a3a;font-weight:600">INST — Instruire</span>
+            <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--success-bg);color:var(--success-text);font-weight:600">INST — Instruire</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
           <p style="margin-top:8px">Orice tură lucrată (T1, T2, T1A, T2A, 8h, INST) se numără ca <strong>8 ore</strong>.</p>
@@ -357,7 +357,7 @@
         <div class="help-section">
           <div class="help-section-title">🧭 Ce găsești pe ecran</div>
           <ul class="help-list">
-            <li><strong>Antet</strong> — logo, luna afișată, formația și entitatea; selectorul de <em>Modul</em>, ⚙️ setări organizație, 🌙/☀️ mod întunecat.</li>
+<li><strong>Antet</strong> — logo, luna afișată, formația și entitatea; selectorul de <em>Modul</em>, ⚙️ setări organizație, selectorul <em>Temă</em> pentru temele interfeței.</li>
             <li><strong>Bara de sus</strong> — navigare lună/an, eticheta <em>Acoperire 24h automată</em>, apoi butoanele <em>▶ Generare</em>, <em>▶▶ 6 luni</em> (completează semestrul I ianuarie–iunie, apoi semestrul II iulie–decembrie; lunile complete rămân neatinse), <em>✕ Curăță</em>, <em>+ Dispecer</em>.</li>
             <li><strong>Tabelul</strong> — un rând pe dispecer, o coloană pe zi; fiecare celulă e un dropdown editabil. Coloanele finale: <em>Lucrate</em>, <em>CO/CM</em>, <em>Normă</em>.</li>
             <li><strong>Sub tabel</strong> — legenda turelor, lista sărbătorilor lunii, avertismente ⚠️ (ture neacoperite / cu mai mulți dispeceri), carduri și tabel de statistici.</li>
@@ -399,8 +399,8 @@
           <p>Împreună acoperă 24h. Nu există configurare numerică: alocarea e automată, în funcție de numărul de dispeceri.</p>
         </div>
         <div class="help-section">
-          <div class="help-section-title">🌙 Mod întunecat</div>
-          <p>Butonul 🌙 / ☀️ din antet comută între tema clară și cea întunecată. Alegerea nu se păstrează după reîncărcarea paginii; la print se folosește mereu tema clară.</p>
+          <div class="help-section-title">🎨 Temă interfață</div>
+          <p>Selectorul <em>Temă</em> din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea <em>Automat</em>, care urmează setarea sistemului. Alegerea se salvează în browser și se aplică tuturor paginilor; la print se folosește mereu tema deschisă.</p>
         </div>
       </div>
 
@@ -662,7 +662,7 @@
   var STORAGE_KEY2 = "graficTura";
   var VERSION_KEY2 = "graficTura_version";
   var ORG_KEY2 = "graficTura_org";
-  var APP_VERSION2 = "V2026.12.9";
+  var APP_VERSION2 = "V2026.12.10";
   var DB_NAME2 = "GraficTuraDB";
   var MODE2 = {
     id: "exploatare",
@@ -958,7 +958,7 @@
       ["pill-t1", "T1 / T1A &nbsp;06:00–14:00"],
       ["pill-t2", "T2 / T2A &nbsp;14:00–22:00"],
       ["pill-c8", "8h &nbsp;08:00–16:00"],
-      ["", "INST — Instruire", "background:#d5f5e3;color:#1a7a3a"],
+      ["", "INST — Instruire", "background:var(--success-bg);color:var(--success-text)"],
       ["pill-co", "CO — Concediu Odihnă"],
       ["pill-cm", "CM — Concediu Medical"],
       ["", "L — Liber", "background:var(--shift0-bg);color:var(--shift0-text)"]
@@ -1000,7 +1000,7 @@
         const fnCls = "fn-" + fnKey;
         const eid = Number(emp.id) || 0;
         let crewLabel = "";
-        if (!sec.f8 && emp.crew) crewLabel = '<span style="font-size:11px;font-weight:700;color:#555;display:block;text-align:center">' + esc(emp.crew) + "</span>";
+        if (!sec.f8 && emp.crew) crewLabel = '<span style="font-size:11px;font-weight:700;color:var(--text-secondary);display:block;text-align:center">' + esc(emp.crew) + "</span>";
         return '<td class="emp-name-cell" tabindex="0" role="button" aria-label="Editează ' + escAttr(emp.name) + '" data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">' + esc(emp.name) + (sec.f8 || emp.forced8 ? ' <span class="forced-badge">F</span>' : "") + '</td><td class="' + fnCls + '" style="text-align:center;padding:0 2px;font-size:12px;font-weight:600">' + fnLabel + crewLabel + "</td>";
       },
       cellExtra(emp, dk, v, sec) {
@@ -1033,7 +1033,7 @@
         if (st.t1a) pills.push('<span class="shift-pill pill-t1a">T1A ×' + st.t1a + "</span>");
         if (st.t2a) pills.push('<span class="shift-pill pill-t2a">T2A ×' + st.t2a + "</span>");
         if (st.c8) pills.push('<span class="shift-pill pill-c8">8h ×' + st.c8 + "</span>");
-        if (st.inst) pills.push('<span class="shift-pill" style="padding:2px 6px;font-size:10px;border-radius:4px;background:#d5f5e3;color:#1a7a3a;font-weight:600">INST ×' + st.inst + "</span>");
+        if (st.inst) pills.push('<span class="shift-pill" style="padding:2px 6px;font-size:10px;border-radius:4px;background:var(--success-bg);color:var(--success-text);font-weight:600">INST ×' + st.inst + "</span>");
         if (st.co) pills.push('<span class="shift-pill pill-co">CO ×' + st.co + "</span>");
         if (st.cm) pills.push('<span class="shift-pill pill-cm">CM ×' + st.cm + "</span>");
         if (holCount) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)">🎉 Sărb. ×' + holCount + "</span>");
@@ -1310,7 +1310,7 @@
       </div>
     </label>
     <div id="crew-overrides-section" style="margin-bottom:12px">
-      <div data-tooltip="De la data specificată, angajatul este mutat în noul echipaj. Echipajul implicit se aplică înainte de prima schimbare. Poți adăuga oricâte schimbări." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">Schimbări echipaj pe dată: ℹ️</div>
+      <div data-tooltip="De la data specificată, angajatul este mutat în noul echipaj. Echipajul implicit se aplică înainte de prima schimbare. Poți adăuga oricâte schimbări." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">Schimbări echipaj pe dată: ℹ️</div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
         <input type="date" id="override-date" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none">
         <input type="text" id="override-crew" list="crew-datalist-override" placeholder="Echipaj nou" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none;width:100px">
@@ -1320,12 +1320,19 @@
       <div id="crew-overrides-list"></div>
     </div>
     <div id="leave-interval-section" style="margin-bottom:12px">
-      <div data-tooltip="Setează CO, CM sau Instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile. Instruirea sare automat peste zilele de weekend (nu e permisă acolo)." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">🏖️ CO / CM / Instruire pe interval: ℹ️</div>`,
+      <div data-tooltip="Setează CO, CM sau Instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile. Instruirea sare automat peste zilele de weekend (nu e permisă acolo)." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">🏖️ CO / CM / Instruire pe interval: ℹ️</div>`,
       leaveInstOption: `          <option value="8">INST — Instruire</option>`,
       forced8Field: `    <label data-tooltip="Angajatul primește mereu tura 8h (08:00–16:00) în zilele lucrătoare, indiferent de configurația turelor. În weekend primește liber (L)." style="font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:12px"><input type="checkbox" id="modal-emp-forced"> Forțat 8 ore</label>`
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.10": {
+      title: "Teme selectabile pentru interfață",
+      items: [
+        { icon: "🎨", text: "Selectorul Temă din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea Automat, care urmează setarea sistemului." },
+        { icon: "💾", text: "Alegerea se salvează în browser și se păstrează între pagini; la print se folosește mereu tema deschisă, iar exportul Excel rămâne independent de tema interfeței." }
+      ]
+    },
     "V2026.12.9": {
       title: "Statistici, Excel și print",
       items: [
@@ -1757,11 +1764,11 @@
     if (!container) return;
     const sorted = Object.keys(pendingOverrides).sort();
     if (sorted.length === 0) {
-      container.innerHTML = '<span style="font-size:12px;color:#888">Nicio schimbare setată.</span>';
+      container.innerHTML = '<span style="font-size:12px;color:var(--text-muted)">Nicio schimbare setată.</span>';
       return;
     }
     container.innerHTML = sorted.map(
-      (d) => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px"><span style="color:var(--text-muted);min-width:90px">' + esc(d) + '</span><span style="font-weight:700;color:var(--text)">→ ' + esc(pendingOverrides[d]) + '</span><button data-override-date="' + escAttr(d) + '" data-action="remove-crew-override" style="background:none;border:none;color:#e53e3e;cursor:pointer;font-size:16px;line-height:1;padding:0 4px">✕</button></div>'
+      (d) => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px"><span style="color:var(--text-muted);min-width:90px">' + esc(d) + '</span><span style="font-weight:700;color:var(--text)">→ ' + esc(pendingOverrides[d]) + '</span><button data-override-date="' + escAttr(d) + '" data-action="remove-crew-override" style="background:none;border:none;color:var(--danger-text);cursor:pointer;font-size:16px;line-height:1;padding:0 4px">✕</button></div>'
     ).join("");
   }
   function addCrewOverride() {
@@ -2346,7 +2353,6 @@
       const rows = ANALYZE_MODES.map((m) => ({ ...m, stats: perMode[m.key][cat] }));
       if (!rows[0].stats) return;
       const best = rows.reduce((a, b) => b.stats.utilPct > a.stats.utilPct ? b : a, rows[0]);
-      const gc = cat === "urban" ? { bg: "D6EAF8", fg: "1A5276" } : { bg: "FDEBD0", fg: "935116" };
       html += '<div style="margin-bottom:18px">';
       html += '<div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--heading)">' + (cat === "urban" ? "Urban" : "Rural") + " — " + rows[0].stats.fullCrewCount + " echipaje complete" + (rows[0].stats.soloCount ? " + " + rows[0].stats.soloCount + " individuali" : "") + "</div>";
       html += '<table class="stat-table"><thead><tr>';
@@ -2442,7 +2448,7 @@
       </select>
     </label>
     <button class="btn btn-outline btn-sm no-print" data-action="open-org-modal" title="Setări organizație" style="margin-right:6px;font-size:16px;padding:4px 10px">⚙️</button>
-    <button class="dark-toggle no-print" data-action="toggle-dark-mode" title="Comută modul întunecat" id="dark-toggle-btn">🌙</button>
+    <select data-theme-select class="theme-select no-print" aria-label="Temă interfață" title="Alege tema interfeței" style="font-size:12px;padding:4px 6px;font-weight:700;margin-right:6px;max-width:180px"></select>
   </h1>
 
   <div class="controls no-print" style="padding:10px 14px">
@@ -2486,7 +2492,7 @@
 {{gapList}}
     <div id="empty-msg" class="empty-msg"></div>
   </div>
-  <div id="db-status" style="font-size:11px;color:#999;margin:4px 0 8px;text-align:right" class="no-print">💾 IndexedDB: inițializare...</div>
+  <div id="db-status" style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;text-align:right" class="no-print">💾 IndexedDB: inițializare...</div>
 
   <!-- Semnături — poziționate imediat după tabel în DOM (nu doar în CSS) ca la print să apară
        chiar sub grafic, pe aceeași pagină. Invizibile pe ecran (.signatures{display:none}),
@@ -4074,10 +4080,10 @@
     deleteModalEmployee: () => deleteModalEmployee,
     displayHolidays: () => displayHolidays,
     effectiveExpected: () => effectiveExpected,
-    enterPrintTheme: () => enterPrintTheme,
+    enterPrintTheme: () => enterPrintTheme2,
     esc: () => esc2,
     escAttr: () => escAttr2,
-    exitPrintTheme: () => exitPrintTheme,
+    exitPrintTheme: () => exitPrintTheme2,
     expectedHours: () => expectedHours,
     expectedHoursFor: () => expectedHoursFor,
     exportExcel: () => exportExcel,
@@ -4318,9 +4324,400 @@
     };
   }
 
+  // src/core/ui/theme.js
+  var THEME_KEY = "graficTura_theme";
+  var DEFAULT_THEME = "classic-light";
+  var PREFERS_DARK_QUERY = "(prefers-color-scheme: dark)";
+  var SELECT_ATTRIBUTE = "[data-theme-select]";
+  var activeTheme = null;
+  var printState = null;
+  var COLLECTION_DEFINITIONS = [
+    {
+      id: "classic",
+      label: "Clasic",
+      light: "classic-light",
+      lightLabel: "Clasic Luminos",
+      dark: "classic-dark",
+      darkLabel: "Clasic Întunecat",
+      auto: "classic-auto",
+      autoLabel: "Automat (Clasic)"
+    },
+    {
+      id: "nord",
+      label: "Nord",
+      light: "nord-light",
+      lightLabel: "Nord Luminos",
+      dark: "nord-dark",
+      darkLabel: "Nord Întunecat",
+      auto: "nord-auto",
+      autoLabel: "Automat (Nord)"
+    },
+    {
+      id: "catppuccin",
+      label: "Catppuccin",
+      light: "catppuccin-latte",
+      lightLabel: "Catppuccin Latte",
+      dark: "catppuccin-mocha",
+      darkLabel: "Catppuccin Mocha",
+      auto: "catppuccin-auto",
+      autoLabel: "Automat (Catppuccin)"
+    },
+    {
+      id: "gruvbox",
+      label: "Gruvbox",
+      light: "gruvbox-light",
+      lightLabel: "Gruvbox Luminos",
+      dark: "gruvbox-dark",
+      darkLabel: "Gruvbox Întunecat",
+      auto: "gruvbox-auto",
+      autoLabel: "Automat (Gruvbox)"
+    },
+    {
+      id: "solarized",
+      label: "Solarized",
+      light: "solarized-light",
+      lightLabel: "Solarized Luminos",
+      dark: "solarized-dark",
+      darkLabel: "Solarized Întunecat",
+      auto: "solarized-auto",
+      autoLabel: "Automat (Solarized)"
+    },
+    {
+      id: "unifi",
+      label: "UniFi",
+      light: "unifi-light",
+      lightLabel: "UniFi Luminos",
+      dark: "unifi-dark",
+      darkLabel: "UniFi Întunecat",
+      auto: "unifi-auto",
+      autoLabel: "Automat (UniFi)"
+    }
+  ];
+  var THEME_COLLECTIONS = Object.freeze(COLLECTION_DEFINITIONS.map((c) => Object.freeze({
+    id: c.id,
+    label: c.label,
+    light: c.light,
+    dark: c.dark,
+    auto: c.auto
+  })));
+  var THEME_LABELS = Object.freeze(COLLECTION_DEFINITIONS.reduce((acc, c) => {
+    acc[c.light] = c.lightLabel;
+    acc[c.dark] = c.darkLabel;
+    acc[c.auto] = c.autoLabel;
+    return acc;
+  }, {}));
+  var THEME_VARIANTS = Object.freeze(THEME_COLLECTIONS.flatMap((c) => [c.light, c.dark]));
+  var THEME_AUTO_PREFERENCES = Object.freeze(THEME_COLLECTIONS.map((c) => c.auto));
+  var THEME_PREFERENCES = Object.freeze(THEME_COLLECTIONS.flatMap((c) => [c.light, c.dark, c.auto]));
+  var THEME_REGISTRY = Object.freeze(COLLECTION_DEFINITIONS.reduce((acc, c) => {
+    const pair = Object.freeze({ light: c.light, dark: c.dark });
+    const entries = [
+      [c.light, "light", c.lightLabel],
+      [c.dark, "dark", c.darkLabel],
+      [c.auto, "auto", c.autoLabel]
+    ];
+    for (const [id, kind, label] of entries) {
+      acc[id] = Object.freeze({
+        id,
+        label,
+        collection: c.id,
+        collectionLabel: c.label,
+        kind,
+        auto: kind === "auto",
+        pair
+      });
+    }
+    return acc;
+  }, {}));
+  var hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  function isThemePreference(value) {
+    return typeof value === "string" && hasOwn(THEME_LABELS, value);
+  }
+  function normalizeThemePreference(value) {
+    return isThemePreference(value) ? value : DEFAULT_THEME;
+  }
+  function isAutoPreference(value) {
+    return isThemePreference(value) && THEME_REGISTRY[value].auto === true;
+  }
+  function parseThemePreference(raw) {
+    if (raw === null || raw === void 0) return DEFAULT_THEME;
+    let saved;
+    try {
+      saved = JSON.parse(String(raw));
+    } catch (e) {
+      return DEFAULT_THEME;
+    }
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return DEFAULT_THEME;
+    return normalizeThemePreference(saved.preference);
+  }
+  function serializeThemePreference(preference) {
+    const pref = normalizeThemePreference(preference);
+    const entry = THEME_REGISTRY[pref];
+    const payload = entry.auto ? { preference: pref, pair: { light: entry.pair.light, dark: entry.pair.dark } } : { preference: pref };
+    return JSON.stringify(payload);
+  }
+  function getGlobalWindow() {
+    try {
+      return typeof globalThis.window !== "undefined" && globalThis.window ? globalThis.window : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function getGlobalDocument() {
+    try {
+      return typeof globalThis.document !== "undefined" && globalThis.document ? globalThis.document : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function resolveWindow(options = {}) {
+    if (options && hasOwn(options, "window") && options.window !== void 0) return options.window || null;
+    return getGlobalWindow();
+  }
+  function resolveDocument(options = {}) {
+    if (options && hasOwn(options, "document") && options.document !== void 0) return options.document || null;
+    return getGlobalDocument();
+  }
+  function resolveMediaSource(options = {}) {
+    if (options && hasOwn(options, "window") && options.window !== void 0) return options.window || null;
+    const win = getGlobalWindow();
+    if (win) return win;
+    return typeof globalThis !== "undefined" ? globalThis : null;
+  }
+  function prefersDark(options = {}) {
+    if (options && typeof options.dark === "boolean") return options.dark;
+    const source = resolveMediaSource(options);
+    if (source && typeof source.matchMedia === "function") {
+      try {
+        const media = source.matchMedia(PREFERS_DARK_QUERY);
+        return !!(media && media.matches);
+      } catch (e) {
+      }
+    }
+    return false;
+  }
+  function resolveTheme(preference, options = {}) {
+    const opts = options || {};
+    const pref = normalizeThemePreference(preference);
+    const entry = THEME_REGISTRY[pref];
+    if (!entry.auto) return pref;
+    return prefersDark(opts) ? entry.pair.dark : entry.pair.light;
+  }
+  var defaultStorageAdapter = createStorage();
+  function resolveStorage(options = {}) {
+    if (options && hasOwn(options, "localStorage") && options.localStorage !== void 0) {
+      return createStorage({ localStorage: options.localStorage });
+    }
+    return defaultStorageAdapter;
+  }
+  function writeThemePreference(preference, options = {}) {
+    return resolveStorage(options).safeSetItem(THEME_KEY, serializeThemePreference(preference));
+  }
+  function getThemePreference(options = {}) {
+    const raw = resolveStorage(options || {}).safeGetItem(THEME_KEY);
+    return parseThemePreference(raw);
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
+  }
+  var THEME_SELECT_HTML = THEME_COLLECTIONS.map((collection) => '<optgroup label="' + escapeHtml(collection.label) + '"><option value="' + escapeHtml(collection.light) + '">' + escapeHtml(THEME_LABELS[collection.light]) + '</option><option value="' + escapeHtml(collection.dark) + '">' + escapeHtml(THEME_LABELS[collection.dark]) + '</option><option value="' + escapeHtml(collection.auto) + '">' + escapeHtml(THEME_LABELS[collection.auto]) + "</option></optgroup>").join("");
+  function queryThemeSelects(doc) {
+    if (!doc || typeof doc.querySelectorAll !== "function") return [];
+    try {
+      const list = doc.querySelectorAll(SELECT_ATTRIBUTE);
+      return list ? Array.from(list) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function populateThemeSelect(select, preference) {
+    if (!select || typeof select !== "object") return;
+    const pref = normalizeThemePreference(preference);
+    try {
+      select.innerHTML = THEME_SELECT_HTML;
+    } catch (e) {
+    }
+    try {
+      select.value = pref;
+    } catch (e) {
+    }
+  }
+  function populateAllThemeSelects(preference, doc) {
+    for (const select of queryThemeSelects(doc)) populateThemeSelect(select, preference);
+  }
+  function syncThemeSelects(preference, doc) {
+    for (const select of queryThemeSelects(doc)) {
+      try {
+        select.value = preference;
+      } catch (e) {
+      }
+    }
+  }
+  function applyTheme(preference, options = {}) {
+    const opts = options || {};
+    const pref = normalizeThemePreference(preference);
+    const doc = resolveDocument(opts);
+    const theme = resolveTheme(pref, opts);
+    const root = doc && doc.documentElement;
+    if (root && typeof root.setAttribute === "function") {
+      try {
+        root.setAttribute("data-theme", theme);
+      } catch (e) {
+      }
+    }
+    if (opts.persist) writeThemePreference(pref, opts);
+    syncThemeSelects(pref, doc);
+    if (activeTheme && activeTheme.doc === doc) activeTheme.preference = pref;
+    return theme;
+  }
+  function enterPrintTheme(options = {}) {
+    if (printState) return;
+    const doc = resolveDocument(options || {});
+    const root = doc && doc.documentElement;
+    if (!root || typeof root.setAttribute !== "function") return;
+    let current = null;
+    if (typeof root.getAttribute === "function") {
+      try {
+        current = root.getAttribute("data-theme");
+      } catch (e) {
+        current = null;
+      }
+    }
+    printState = { document: doc, value: current == null ? null : String(current) };
+    try {
+      root.setAttribute("data-theme", DEFAULT_THEME);
+    } catch (e) {
+    }
+  }
+  function exitPrintTheme(options = {}) {
+    if (!printState) return;
+    const state3 = printState;
+    printState = null;
+    const opts = options || {};
+    const explicitDoc = hasOwn(opts, "document") ? opts.document : null;
+    const doc = explicitDoc || state3.document || resolveDocument(opts);
+    const root = doc && doc.documentElement;
+    if (!root || typeof root.setAttribute !== "function") return;
+    let restore = state3.value;
+    if (!restore) {
+      const pref = getThemePreference(opts);
+      restore = resolveTheme(pref, opts);
+    }
+    try {
+      root.setAttribute("data-theme", restore);
+    } catch (e) {
+    }
+  }
+  function addListener(target, type, handler) {
+    if (!target || typeof target.addEventListener !== "function" || typeof handler !== "function") return;
+    try {
+      target.addEventListener(type, handler);
+    } catch (e) {
+    }
+  }
+  function removeListener(target, type, handler) {
+    if (!target || typeof target.removeEventListener !== "function" || typeof handler !== "function") return;
+    try {
+      target.removeEventListener(type, handler);
+    } catch (e) {
+    }
+  }
+  function teardownTheme() {
+    const active = activeTheme;
+    activeTheme = null;
+    if (active) {
+      const handlers = active.handlers || {};
+      removeListener(active.doc, "change", handlers.change);
+      removeListener(active.win, "beforeprint", handlers.beforePrint);
+      removeListener(active.win, "afterprint", handlers.afterPrint);
+      const media = active.media;
+      const mediaHandler = handlers.media;
+      if (media && mediaHandler) {
+        if (typeof media.removeEventListener === "function") {
+          try {
+            media.removeEventListener("change", mediaHandler);
+          } catch (e) {
+          }
+        } else if (typeof media.removeListener === "function") {
+          try {
+            media.removeListener(mediaHandler);
+          } catch (e) {
+          }
+        }
+      }
+    }
+    if (printState) exitPrintTheme();
+  }
+  function initTheme(options = {}) {
+    const opts = options || {};
+    teardownTheme();
+    const doc = resolveDocument(opts);
+    const win = resolveWindow(opts);
+    const active = {
+      doc,
+      win,
+      options: opts,
+      preference: DEFAULT_THEME,
+      handlers: {},
+      media: null
+    };
+    activeTheme = active;
+    const preference = getThemePreference(opts);
+    active.preference = preference;
+    populateAllThemeSelects(preference, doc);
+    const theme = applyTheme(preference, { ...opts, persist: false, document: doc, window: win });
+    const onChange = (event) => {
+      if (!activeTheme || activeTheme.doc !== doc) return;
+      const target = event && event.target;
+      if (!target || typeof target.closest !== "function") return;
+      let select = null;
+      try {
+        select = target.closest(SELECT_ATTRIBUTE);
+      } catch (e) {
+        return;
+      }
+      if (!select) return;
+      applyTheme(select.value, { ...opts, persist: true, document: doc, window: win });
+    };
+    active.handlers.change = onChange;
+    addListener(doc, "change", onChange);
+    const onBeforePrint = () => enterPrintTheme({ document: doc });
+    const onAfterPrint = () => exitPrintTheme({ ...opts, document: doc, window: win });
+    active.handlers.beforePrint = onBeforePrint;
+    active.handlers.afterPrint = onAfterPrint;
+    addListener(win, "beforeprint", onBeforePrint);
+    addListener(win, "afterprint", onAfterPrint);
+    if (win && typeof win.matchMedia === "function") {
+      try {
+        const media = win.matchMedia(PREFERS_DARK_QUERY);
+        if (media) {
+          const onMediaChange = () => {
+            if (!activeTheme || activeTheme.doc !== doc) return;
+            const current = activeTheme.preference;
+            if (!isAutoPreference(current)) return;
+            applyTheme(current, { ...opts, persist: false, document: doc, window: win });
+          };
+          active.media = media;
+          active.handlers.media = onMediaChange;
+          if (typeof media.addEventListener === "function") media.addEventListener("change", onMediaChange);
+          else if (typeof media.addListener === "function") media.addListener(onMediaChange);
+        }
+      } catch (e) {
+      }
+    }
+    return { preference, theme };
+  }
+
   // src/core/app-core.js
   document.body.insertAdjacentHTML("afterbegin", buildShell());
   window.__shellBootHtml = document.body.innerHTML;
+  initTheme();
   document.querySelectorAll(".modal-overlay").forEach((m) => {
     m.setAttribute("role", "dialog");
     m.setAttribute("aria-modal", "true");
@@ -4333,7 +4730,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 161;
+  var COMMIT_COUNT = 162;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -4562,8 +4959,8 @@
     if (btn.dataset.confirm !== "1") {
       btn.dataset.confirm = "1";
       btn.textContent = "⚠ Confirmă ștergerea";
-      btn.style.background = "#b91c1c";
-      btn.style.outline = "2px solid #fca5a5";
+      btn.style.background = "var(--danger-hover)";
+      btn.style.outline = "2px solid var(--danger-border)";
       clearTimeout(_deleteConfirmTimer);
       _deleteConfirmTimer = setTimeout(resetDeleteBtn, 3e3);
     } else {
@@ -4801,22 +5198,12 @@
   function importEmployees() {
     document.getElementById("import-employees-file").click();
   }
-  function enterPrintTheme() {
-    const h = document.documentElement;
-    if (h.getAttribute("data-theme") === "dark") {
-      h.setAttribute("data-theme", "light");
-      h.dataset.printDark = "1";
-    }
+  function enterPrintTheme2(options) {
+    return enterPrintTheme(options);
   }
-  function exitPrintTheme() {
-    const h = document.documentElement;
-    if (h.dataset.printDark) {
-      h.setAttribute("data-theme", "dark");
-      delete h.dataset.printDark;
-    }
+  function exitPrintTheme2(options) {
+    return exitPrintTheme(options);
   }
-  window.addEventListener("beforeprint", enterPrintTheme);
-  window.addEventListener("afterprint", exitPrintTheme);
   function printSchedule() {
     window.print();
   }
@@ -4905,10 +5292,8 @@
     document.querySelectorAll(".tb-dd").forEach((d) => d.classList.remove("open"));
   }
   function toggleDarkMode() {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-    const btn = document.getElementById("dark-toggle-btn");
-    if (btn) btn.textContent = isDark ? "🌙" : "☀️";
+    const isDark = /-dark$/.test(document.documentElement.getAttribute("data-theme") || "");
+    applyTheme(isDark ? "classic-light" : "classic-dark", { persist: true });
   }
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".tb-dd-wrap")) closeTbDropdowns();
@@ -6301,14 +6686,14 @@
     if (cBadge) cBadge.textContent = "#" + COMMIT_COUNT;
     if (typeof ExcelJS === "undefined") {
       const banner = document.createElement("div");
-      banner.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:480px;text-align:center;line-height:1.5";
-      banner.innerHTML = '⚠️ <strong>Fără conexiune la internet</strong><br>Exportul în Excel nu va funcționa în această sesiune. Toate celelalte funcții sunt disponibile offline.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:#856404;color:#fff;padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
+      banner.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--warning-bg);color:var(--warning-text);border:1px solid var(--warning-border);border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:var(--shadow-modal);max-width:480px;text-align:center;line-height:1.5";
+      banner.innerHTML = '⚠️ <strong>Fără conexiune la internet</strong><br>Exportul în Excel nu va funcționa în această sesiune. Toate celelalte funcții sunt disponibile offline.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:var(--warning);color:var(--on-accent);padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
       document.body.appendChild(banner);
     }
     if (stateLoadCorrupted) {
       const banner2 = document.createElement("div");
-      banner2.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#fde8e8;color:#c0392b;border:1px solid #e74c3c;border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:480px;text-align:center;line-height:1.5";
-      banner2.innerHTML = '⚠️ <strong>Date corupte găsite la pornire</strong><br>S-a pornit cu o stare nouă, goală. Datele vechi (corupte) au fost păstrate sub o cheie separată în browser, pentru cazul în care vrei să le recuperezi manual.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:#c0392b;color:#fff;padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
+      banner2.style.cssText = "position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border);border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:var(--shadow-modal);max-width:480px;text-align:center;line-height:1.5";
+      banner2.innerHTML = '⚠️ <strong>Date corupte găsite la pornire</strong><br>S-a pornit cu o stare nouă, goală. Datele vechi (corupte) au fost păstrate sub o cheie separată în browser, pentru cazul în care vrei să le recuperezi manual.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:var(--danger);color:var(--on-accent);padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
       document.body.appendChild(banner2);
     }
     const now = /* @__PURE__ */ new Date();
@@ -6349,7 +6734,6 @@
     "open-org-modal": () => globalThis.openOrgModal(),
     "close-org-modal": () => globalThis.closeOrgModal(),
     "save-org-settings": () => globalThis.saveOrgSettings(),
-    "toggle-dark-mode": () => globalThis.toggleDarkMode(),
     "prev-month": () => globalThis.prevMonth(),
     "next-month": () => globalThis.nextMonth(),
     "close-add-employee": () => globalThis.closeAddEmployeeModal(),

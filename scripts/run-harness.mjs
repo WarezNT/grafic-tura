@@ -39,6 +39,7 @@ const commands = [
   ['verify-quality.mjs'],
   ['verify-dedl.mjs'],
   ['verify-delegation.mjs'],
+  ['verify-theme.mjs'],
   ['make-baseline.mjs', '--verify']
 ];
 

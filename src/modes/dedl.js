@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.18';
+const APP_VERSION = 'V2026.12.19';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -348,7 +348,7 @@ const MODE = {
         + ' data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">'
         + esc(emp.name)
         + (emp.easterCalendar === 'catholic'
-          ? ' <span class="badge" style="font-size:9px;background:#e8f0fb;color:#1a5276;border-radius:8px;padding:1px 6px;font-weight:700" title="Calendar catolic pentru Paște">catolic</span>'
+          ? ' <span class="badge" style="font-size:9px;background:var(--info-bg);color:var(--info-text);border-radius:8px;padding:1px 6px;font-weight:700" title="Calendar catolic pentru Paște">catolic</span>'
           : '')
         + '</td>';
     },
@@ -408,11 +408,11 @@ const MODE = {
       const consLabels = ['', 'C1', 'C2', 'C3'];
       [1, 2, 3].forEach(i => { if (st.consCounts && st.consCounts[i]) pills.push('<span class="shift-pill pill-c' + i + '">' + consLabels[i] + ' ×' + st.consCounts[i] + '</span>'); });
       if (st.consHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Ore de consemn în luna afișată (C1/C2/C3 = 8h, C3 împărțit 2h+6h). Se socotesc separat și nu intră în orele lucrate, normă, ±, noapte, weekend, sărbători sau SLE.">Consemn ' + st.consHours + 'h</span>');
-      if (st.extraHours) pills.push('<span class="shift-pill" style="background:#F4ECF7;color:#6C3483;font-weight:700" data-tooltip="Ore adăugate manual pentru luna afișată. Intră doar în totalul de ore și în diferența față de normă; nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn.">➕ Alte ore ' + st.extraHours + 'h</span>');
-      if (st.nightHours) pills.push('<span class="shift-pill" style="background:#2c3e50;color:#fff" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, inclusiv cele din weekend/sărbători">🌙 Noapte ' + st.nightHours + 'h</span>');
-      if (st.weekendHours) pills.push('<span class="shift-pill" style="background:#4a2c2c;color:#fff" data-tooltip="Ore lucrate sâmbătă/duminică, inclusiv orele de noapte din weekend">📅 Weekend ' + st.weekendHours + 'h</span>');
+      if (st.extraHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-extra-bg);color:var(--dedl-pill-extra-text);font-weight:700" data-tooltip="Ore adăugate manual pentru luna afișată. Intră doar în totalul de ore și în diferența față de normă; nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn.">➕ Alte ore ' + st.extraHours + 'h</span>');
+      if (st.nightHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-night-bg);color:var(--dedl-pill-night-text)" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, inclusiv cele din weekend/sărbători">🌙 Noapte ' + st.nightHours + 'h</span>');
+      if (st.weekendHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-weekend-bg);color:var(--dedl-pill-weekend-text)" data-tooltip="Ore lucrate sâmbătă/duminică, inclusiv orele de noapte din weekend">📅 Weekend ' + st.weekendHours + 'h</span>');
       if (st.holidayHours) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ore lucrate în sărbători legale, inclusiv orele de noapte din sărbători">🎉 Sărb. ' + st.holidayHours + 'h</span>');
-      if (st.sleHours) pills.push('<span class="shift-pill" style="background:#5b2c6f;color:#fff" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale">SLE ' + st.sleHours + 'h</span>');
+      if (st.sleHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-sle-bg);color:var(--dedl-pill-sle-text)" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale">SLE ' + st.sleHours + 'h</span>');
       if (st.handoverHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Predare/preluare tură = 0,25h × numărul de ture">Predare ' + st.handoverHours + 'h</span>');
       const holYear = holidayShiftsYear(emp.id, state.currentYear, state.currentMonth);
       if (holCount || holYear) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ture lucrate în sărbători legale: în luna afișată și de la 1 ianuarie până la sfârșitul ei">🎉 Ture sărb.: ' + holCount + ' lună · ' + holYear + ' an</span>');
@@ -461,17 +461,17 @@ const MODE = {
           + '<td>' + esc(emp.name) + '</td>'
           + shiftCols.concat(absCols).map(i => '<td>' + (st.counts[i] || '—') + '</td>').join('')
           + [1, 2, 3].map(i => '<td>' + ((st.consCounts && st.consCounts[i]) || '—') + '</td>').join('')
-          + '<td style="color:#6C3483;font-weight:700">' + (st.consHours || '—') + 'h</td>'
+          + '<td style="color:var(--dedl-stat-cons-text);font-weight:700">' + (st.consHours || '—') + 'h</td>'
           + '<td' + (holCount ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (holCount || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + (holidayShiftsYear(emp.id, state.currentYear, state.currentMonth) || '—') + '</td>'
           + '<td class="' + hoursCls + '">' + st.hours + 'h</td>'
-          + '<td style="color:#6C3483;font-weight:700">' + (st.extraHours || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-extra-text);font-weight:700">' + (st.extraHours || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + (effExpected !== null ? effExpected + 'h' : '—') + '</td>'
           + '<td class="' + hoursCls + '">' + diffStr + '</td>'
-          + '<td style="color:#2c3e50;font-weight:700">' + (st.nightHours || '—') + '</td>'
-          + '<td style="color:#4a2c2c;font-weight:700">' + (st.weekendHours || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-night-text);font-weight:700">' + (st.nightHours || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-weekend-text);font-weight:700">' + (st.weekendHours || '—') + '</td>'
           + '<td style="color:var(--holiday-text);font-weight:700">' + (st.holidayHours || '—') + '</td>'
-          + '<td style="color:#5b2c6f;font-weight:700">' + (st.sleHours || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-sle-text);font-weight:700">' + (st.sleHours || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + (st.handoverHours || '—') + '</td>'
           + '</tr>';
       });
@@ -546,16 +546,16 @@ const MODE = {
           + '<td>' + esc(emp.name) + '</td>'
           + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(i => '<td>' + (c[i] || '—') + '</td>').join('')
           + [1, 2, 3].map(i => '<td>' + (cc[i] || '—') + '</td>').join('')
-          + '<td style="color:#6C3483;font-weight:700">' + (consHours[emp.id] || '—') + 'h</td>'
+          + '<td style="color:var(--dedl-stat-cons-text);font-weight:700">' + (consHours[emp.id] || '—') + 'h</td>'
           + '<td' + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : '') + '>' + (hol || '—') + '</td>'
           + '<td class="' + hoursCls + '">' + t.hours + 'h</td>'
-          + '<td style="color:#6C3483;font-weight:700">' + (t.extra || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-extra-text);font-weight:700">' + (t.extra || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + t.norm + 'h</td>'
           + '<td class="' + hoursCls + '">' + diffStr + '</td>'
-          + '<td style="color:#2c3e50;font-weight:700">' + (sp.night || '—') + '</td>'
-          + '<td style="color:#4a2c2c;font-weight:700">' + (sp.weekend || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-night-text);font-weight:700">' + (sp.night || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-weekend-text);font-weight:700">' + (sp.weekend || '—') + '</td>'
           + '<td style="color:var(--holiday-text);font-weight:700">' + (sp.holiday || '—') + '</td>'
-          + '<td style="color:#5b2c6f;font-weight:700">' + ((2 * sp.weekend + sp.holiday) || '—') + '</td>'
+          + '<td style="color:var(--dedl-stat-sle-text);font-weight:700">' + ((2 * sp.weekend + sp.holiday) || '—') + '</td>'
           + '<td style="color:var(--text-muted)">' + (Math.round(([1, 2, 3, 5, 6, 7, 8].reduce((n, i) => n + (c[i] || 0), 0)) * 0.25 * 10) / 10 || '—') + '</td>'
           + '</tr>';
       });
@@ -722,7 +722,7 @@ const MODE = {
       <div class="modal-buttons">
         <button class="btn btn-outline" data-action="close-org-modal">Anulează</button>
         <button class="btn btn-success" data-action="save-org-settings">Salvează</button>`,
-    gapList: `    <div id="gap-list" class="no-print" style="padding:0 0 8px;font-size:12px;color:#b45309;font-weight:600"></div>`,
+    gapList: `    <div id="gap-list" class="no-print" style="padding:0 0 8px;font-size:12px;color:var(--warning-text);font-weight:600"></div>`,
     exportTooltips: `        <button data-action="export-month" data-tooltip="Exportă DOAR luna afișată acum (grafic + dispeceri) într-un fișier mic, ușor de trimis cuiva">💾 Descarcă doar luna curentă <span class="tb-dd-hint">JSON</span></button>
         <button data-action="export-full" data-tooltip="Exportă TOATE lunile salvate, toți dispecerii și toate setările — backup complet al aplicației">💿 Descarcă tot (backup complet) <span class="tb-dd-hint">JSON</span></button>
         <div class="tb-dd-sep"></div>
@@ -753,11 +753,18 @@ const MODE = {
       <input type="number" id="modal-emp-extra" min="0" step="0.5" placeholder="0">
     </label>
     <div id="leave-interval-section" style="margin-bottom:12px">
-      <div data-tooltip="Setează un motiv de absență/instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">🏖️ Absență / instruire pe interval: ℹ️</div>`
+      <div data-tooltip="Setează un motiv de absență/instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">🏖️ Absență / instruire pe interval: ℹ️</div>`
   }
 };
 
 const CHANGELOG = {
+  'V2026.12.19': {
+    title: 'Teme selectabile pentru interfață',
+    items: [
+      { icon: '🎨', text: 'Selectorul Temă din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea Automat, care urmează setarea sistemului.' },
+      { icon: '💾', text: 'Alegerea se salvează în browser și se păstrează între pagini; la print se folosește mereu tema deschisă, iar exportul Excel rămâne independent de tema interfeței.' }
+    ]
+  },
   'V2026.12.18': {
     title: 'Consemn C3 completat după generarea zilei următoare',
     items: [

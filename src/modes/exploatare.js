@@ -9,7 +9,7 @@ export const VERSION_KEY = 'graficTura_version';
 
 export const ORG_KEY = 'graficTura_org';
 
-export const APP_VERSION = 'V2026.12.9';
+export const APP_VERSION = 'V2026.12.10';
 
 export const DB_NAME = 'GraficTuraDB';
 
@@ -237,7 +237,7 @@ export const MODE = {
     ['pill-t1', 'T1 / T1A &nbsp;06:00–14:00'],
     ['pill-t2', 'T2 / T2A &nbsp;14:00–22:00'],
     ['pill-c8', '8h &nbsp;08:00–16:00'],
-    ['', 'INST — Instruire', 'background:#d5f5e3;color:#1a7a3a'],
+    ['', 'INST — Instruire', 'background:var(--success-bg);color:var(--success-text)'],
     ['pill-co', 'CO — Concediu Odihnă'],
     ['pill-cm', 'CM — Concediu Medical'],
     ['', 'L — Liber', 'background:var(--shift0-bg);color:var(--shift0-text)']
@@ -272,7 +272,7 @@ export const MODE = {
       const fnCls = 'fn-' + fnKey;
       const eid = Number(emp.id) || 0;
       let crewLabel = '';
-      if (!sec.f8 && emp.crew) crewLabel = '<span style="font-size:11px;font-weight:700;color:#555;display:block;text-align:center">' + esc(emp.crew) + '</span>';
+      if (!sec.f8 && emp.crew) crewLabel = '<span style="font-size:11px;font-weight:700;color:var(--text-secondary);display:block;text-align:center">' + esc(emp.crew) + '</span>';
       // Numele e și buton de editare: se poate deschide din tastatură (Enter/Space), nu doar cu mouse-ul.
       return '<td class="emp-name-cell" tabindex="0" role="button" aria-label="Editează ' + escAttr(emp.name) + '"'
         + ' data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">'
@@ -310,7 +310,7 @@ export const MODE = {
       if (st.t1a) pills.push('<span class="shift-pill pill-t1a">T1A ×' + st.t1a + '</span>');
       if (st.t2a) pills.push('<span class="shift-pill pill-t2a">T2A ×' + st.t2a + '</span>');
       if (st.c8)  pills.push('<span class="shift-pill pill-c8">8h ×' + st.c8 + '</span>');
-      if (st.inst) pills.push('<span class="shift-pill" style="padding:2px 6px;font-size:10px;border-radius:4px;background:#d5f5e3;color:#1a7a3a;font-weight:600">INST ×' + st.inst + '</span>');
+      if (st.inst) pills.push('<span class="shift-pill" style="padding:2px 6px;font-size:10px;border-radius:4px;background:var(--success-bg);color:var(--success-text);font-weight:600">INST ×' + st.inst + '</span>');
       if (st.co)  pills.push('<span class="shift-pill pill-co">CO ×' + st.co + '</span>');
       if (st.cm)  pills.push('<span class="shift-pill pill-cm">CM ×' + st.cm + '</span>');
       if (holCount) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)">🎉 Sărb. ×' + holCount + '</span>');
@@ -599,7 +599,7 @@ export const MODE = {
       </div>
     </label>
     <div id="crew-overrides-section" style="margin-bottom:12px">
-      <div data-tooltip="De la data specificată, angajatul este mutat în noul echipaj. Echipajul implicit se aplică înainte de prima schimbare. Poți adăuga oricâte schimbări." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">Schimbări echipaj pe dată: ℹ️</div>
+      <div data-tooltip="De la data specificată, angajatul este mutat în noul echipaj. Echipajul implicit se aplică înainte de prima schimbare. Poți adăuga oricâte schimbări." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">Schimbări echipaj pe dată: ℹ️</div>
       <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
         <input type="date" id="override-date" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none">
         <input type="text" id="override-crew" list="crew-datalist-override" placeholder="Echipaj nou" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;outline:none;width:100px">
@@ -609,13 +609,20 @@ export const MODE = {
       <div id="crew-overrides-list"></div>
     </div>
     <div id="leave-interval-section" style="margin-bottom:12px">
-      <div data-tooltip="Setează CO, CM sau Instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile. Instruirea sare automat peste zilele de weekend (nu e permisă acolo)." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">🏖️ CO / CM / Instruire pe interval: ℹ️</div>`,
+      <div data-tooltip="Setează CO, CM sau Instruire pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile. Instruirea sare automat peste zilele de weekend (nu e permisă acolo)." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">🏖️ CO / CM / Instruire pe interval: ℹ️</div>`,
     leaveInstOption: `          <option value="8">INST — Instruire</option>`,
     forced8Field: `    <label data-tooltip="Angajatul primește mereu tura 8h (08:00–16:00) în zilele lucrătoare, indiferent de configurația turelor. În weekend primește liber (L)." style="font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:12px"><input type="checkbox" id="modal-emp-forced"> Forțat 8 ore</label>`
   }
 };
 
 export const CHANGELOG = {
+  'V2026.12.10': {
+    title: 'Teme selectabile pentru interfață',
+    items: [
+      { icon: '🎨', text: 'Selectorul Temă din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea Automat, care urmează setarea sistemului.' },
+      { icon: '💾', text: 'Alegerea se salvează în browser și se păstrează între pagini; la print se folosește mereu tema deschisă, iar exportul Excel rămâne independent de tema interfeței.' }
+    ]
+  },
   'V2026.12.9': {
     title: 'Statistici, Excel și print',
     items: [
@@ -1063,7 +1070,7 @@ export function renderOverridesList() {
   if (!container) return;
   const sorted = Object.keys(pendingOverrides).sort();
   if (sorted.length === 0) {
-    container.innerHTML = '<span style="font-size:12px;color:#888">Nicio schimbare setată.</span>';
+    container.innerHTML = '<span style="font-size:12px;color:var(--text-muted)">Nicio schimbare setată.</span>';
     return;
   }
   // `d` (cheia de dată din crewOverrides) poate veni dintr-un angajat IMPORTAT dintr-un fișier
@@ -1075,7 +1082,7 @@ export function renderOverridesList() {
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px">'
     + '<span style="color:var(--text-muted);min-width:90px">' + esc(d) + '</span>'
     + '<span style="font-weight:700;color:var(--text)">→ ' + esc(pendingOverrides[d]) + '</span>'
-        + '<button data-override-date="' + escAttr(d) + '" data-action="remove-crew-override" style="background:none;border:none;color:#e53e3e;cursor:pointer;font-size:16px;line-height:1;padding:0 4px">✕</button>'
+        + '<button data-override-date="' + escAttr(d) + '" data-action="remove-crew-override" style="background:none;border:none;color:var(--danger-text);cursor:pointer;font-size:16px;line-height:1;padding:0 4px">✕</button>'
     + '</div>'
   ).join('');
 }
@@ -1751,7 +1758,6 @@ export function renderAnalyzeModal(perMode, year, month) {
     const rows = ANALYZE_MODES.map(m => ({ ...m, stats: perMode[m.key][cat] }));
     if (!rows[0].stats) return;
     const best = rows.reduce((a, b) => (b.stats.utilPct > a.stats.utilPct ? b : a), rows[0]);
-    const gc = cat === 'urban' ? { bg: 'D6EAF8', fg: '1A5276' } : { bg: 'FDEBD0', fg: '935116' };
     html += '<div style="margin-bottom:18px">';
     html += '<div style="font-weight:700;font-size:13px;margin-bottom:6px;color:var(--heading)">' + (cat === 'urban' ? 'Urban' : 'Rural') + ' — ' + rows[0].stats.fullCrewCount + ' echipaje complete' + (rows[0].stats.soloCount ? ' + ' + rows[0].stats.soloCount + ' individuali' : '') + '</div>';
     html += '<table class="stat-table"><thead><tr>';

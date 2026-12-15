@@ -2,9 +2,9 @@
   "e-t12-sep": {
     "sched": "ed3db309",
     "head": "fa237432",
-    "body": "5bfc5e1e",
+    "body": "2578a50e",
     "sum": "6f76f36",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -13,9 +13,9 @@
   "e-full-oct": {
     "sched": "54002181",
     "head": "e7e03063",
-    "body": "23786655",
+    "body": "d05ae485",
     "sum": "dfc7e59f",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -24,9 +24,9 @@
   "e-rot8-sep": {
     "sched": "52385ad5",
     "head": "fa237432",
-    "body": "3cd8b01d",
+    "body": "fa0ec77d",
     "sum": "5bfc8690",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -35,9 +35,9 @@
   "e-rot3-nov": {
     "sched": "77bda277",
     "head": "612e0708",
-    "body": "f468bfa1",
+    "body": "93daeda1",
     "sum": "58cd0095",
-    "legend": "8cf881fa",
+    "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -46,9 +46,9 @@
   "e-mixed": {
     "sched": "f9549896",
     "head": "612e0708",
-    "body": "5a6a3f54",
-    "sum": "918cd854",
-    "legend": "8cf881fa",
+    "body": "64994516",
+    "sum": "8122eae4",
+    "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -57,9 +57,9 @@
   "e-chain-rot3": {
     "sched": "4631a533",
     "head": "612e0708",
-    "body": "6c5fe032",
+    "body": "e779260a",
     "sum": "733a485f",
-    "legend": "8cf881fa",
+    "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -68,9 +68,9 @@
   "e-pinned": {
     "sched": "242ae329",
     "head": "fa237432",
-    "body": "41148718",
+    "body": "4f5d271a",
     "sum": "846ccd88",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -79,9 +79,9 @@
   "e-pinned-clear": {
     "sched": "242ae329",
     "head": "fa237432",
-    "body": "41148718",
+    "body": "4f5d271a",
     "sum": "846ccd88",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -91,16 +91,16 @@
   "e-modals": {
     "org": "ace58071",
     "add": "5cf79d30",
-    "edit": "b992564c",
-    "changelog": "ec9e2d5f",
-    "help": "7c265055"
+    "edit": "5829c922",
+    "changelog": "272dc747",
+    "help": "444cc31a"
   },
   "e-t12-sep2": {
     "sched": "ed3db309",
     "head": "fa237432",
-    "body": "5bfc5e1e",
+    "body": "2578a50e",
     "sum": "6f76f36",
-    "legend": "6a2620e3",
+    "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "bd19b9c2",
@@ -135,7 +135,7 @@
     "del": {
       "st": "85f16b4e",
       "msg": "7b2f79ab",
-      "tbl": "280fc53e"
+      "tbl": "73fd634"
     },
     "clear": {
       "st": "32e61499",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "22882051",
-    "len": 78554
+    "hash": "cba52e1d",
+    "len": 79157
   }
 }

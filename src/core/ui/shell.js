@@ -25,7 +25,7 @@ export const SHELL_PRE = `<div id="app">
       </select>
     </label>
     <button class="btn btn-outline btn-sm no-print" data-action="open-org-modal" title="Setări organizație" style="margin-right:6px;font-size:16px;padding:4px 10px">⚙️</button>
-    <button class="dark-toggle no-print" data-action="toggle-dark-mode" title="Comută modul întunecat" id="dark-toggle-btn">🌙</button>
+    <select data-theme-select class="theme-select no-print" aria-label="Temă interfață" title="Alege tema interfeței" style="font-size:12px;padding:4px 6px;font-weight:700;margin-right:6px;max-width:180px"></select>
   </h1>
 
   <div class="controls no-print" style="padding:10px 14px">
@@ -69,7 +69,7 @@ export const SHELL_PRE = `<div id="app">
 {{gapList}}
     <div id="empty-msg" class="empty-msg"></div>
   </div>
-  <div id="db-status" style="font-size:11px;color:#999;margin:4px 0 8px;text-align:right" class="no-print">💾 IndexedDB: inițializare...</div>
+  <div id="db-status" style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;text-align:right" class="no-print">💾 IndexedDB: inițializare...</div>
 
   <!-- Semnături — poziționate imediat după tabel în DOM (nu doar în CSS) ca la print să apară
        chiar sub grafic, pe aceeași pagină. Invizibile pe ecran (.signatures{display:none}),

@@ -11,7 +11,7 @@ export const VERSION_KEY = 'graficTura_dispecer_version';
 
 export const ORG_KEY = 'graficTura_dispecer_org';
 
-export const APP_VERSION = 'V2026.12.12';
+export const APP_VERSION = 'V2026.12.13';
 
 export const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -409,7 +409,7 @@ export const MODE = {
       <div class="modal-buttons">
         <button class="btn btn-outline" data-action="close-org-modal">Anulează</button>
         <button class="btn btn-success" data-action="save-org-settings">Salvează</button>`,
-    gapList: `    <div id="gap-list" class="no-print" style="padding:0 0 8px;font-size:12px;color:#b45309;font-weight:600"></div>`,
+    gapList: `    <div id="gap-list" class="no-print" style="padding:0 0 8px;font-size:12px;color:var(--warning-text);font-weight:600"></div>`,
     exportTooltips: `        <button data-action="export-month" data-tooltip="Exportă DOAR luna afișată acum (grafic + dispeceri) într-un fișier mic, ușor de trimis cuiva">💾 Descarcă doar luna curentă <span class="tb-dd-hint">JSON</span></button>
         <button data-action="export-full" data-tooltip="Exportă TOATE lunile salvate, toți dispecerii și toate setările — backup complet al aplicației">💿 Descarcă tot (backup complet) <span class="tb-dd-hint">JSON</span></button>
         <div class="tb-dd-sep"></div>
@@ -426,11 +426,18 @@ export const MODE = {
       <select id="modal-emp-easter"><option value="orthodox">Ortodox</option><option value="catholic">Catolic</option></select>
     </label>
     <div id="leave-interval-section" style="margin-bottom:12px">
-      <div data-tooltip="Setează CO sau CM pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile." style="font-size:13px;font-weight:600;margin-bottom:6px;color:#374151;cursor:help;display:inline-block">🏖️ CO / CM pe interval: ℹ️</div>`
+      <div data-tooltip="Setează CO sau CM pentru toate zilele din interval dintr-o dată, în loc să dai click pe fiecare celulă. Suprascrie orice era setat înainte în acele zile." style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--heading);cursor:help;display:inline-block">🏖️ CO / CM pe interval: ℹ️</div>`
   }
 };
 
 export const CHANGELOG = {
+  'V2026.12.13': {
+    title: 'Teme selectabile pentru interfață',
+    items: [
+      { icon: '🎨', text: 'Selectorul Temă din antet oferă 12 variante în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă luminoasă și întunecată, plus opțiunea Automat, care urmează setarea sistemului.' },
+      { icon: '💾', text: 'Alegerea se salvează în browser și se păstrează între pagini; la print se folosește mereu tema deschisă, iar exportul Excel rămâne independent de tema interfeței.' }
+    ]
+  },
   'V2026.12.12': {
     title: 'Statistici, Excel și print',
     items: [

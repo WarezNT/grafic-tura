@@ -22,6 +22,15 @@ Deschide `index.html` în Chrome sau Edge (sau servește folderul local, de ex.
 
 **Demo:** https://wareznt.github.io/grafic-tura/
 
+## Teme
+
+Interfața are un selector **Temă** în antet, disponibil pe toate cele 5 pagini:
+12 variante în 6 colecții (Clasic, Nord, Catppuccin, Gruvbox, Solarized, UniFi),
+cu variante luminoase/întunecate și opțiunea **Automat** (urmează setarea
+sistemului). Alegerea se salvează în browser și se aplică tuturor paginilor;
+printul rămâne mereu pe tema deschisă, iar Excelul este independent de temă.
+Detalii și credite: [`docs/THEMES.md`](docs/THEMES.md).
+
 ## Dezvoltare
 
 Sursele sunt în `src/`, ca module ES: `src/core/{domain,state,platform,ui}` + `src/core/app-core.js`,

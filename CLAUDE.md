@@ -239,7 +239,8 @@ la 5 dispeceri e imposibil, la 6 parțial, la 7+ ok. Buton „▶▶ 6 luni” =
   în Exploatare rămân fixe. Detalii în DISPECER.md §15.
 - `migrateState` șterge câmpurile vechi (config, genMode, customCrews, functia/crew/forced8) din date salvate.
 - Importul (backup, lună, „Adaugă dispeceri") refuză fișierele din Exploatare (`looksLikeExploatare`).
-- Print/PDF: tema deschisă mereu (`enterPrintTheme`), ca în Exploatare.
+- Print/PDF: tema deschisă mereu; o forțează `src/core/ui/theme.js` (beforeprint/afterprint),
+  iar `enterPrintTheme` există doar ca alias de compatibilitate.
 - Manualul (📖) are aceeași structură în ambele fișiere: două moduri (`help-exp-*` = Electricieni, `help-disp-*` = Dispecer),
 `showHelpMode`/`showHelpTab(mode, name, btn)`, `HELP_DEFAULT_MODE`. Conținutul stă în `src/manuals/*.js` și este
 afișat și de `manual.html`; modifică fișierul modului respectiv.
@@ -675,8 +676,11 @@ nimic.
 ## Alte convenții
 
 - Tooltips: `data-tooltip` attribute + CSS `::after`/`::before` (nu `title` — stil custom).
-- Dark mode: `[data-theme="dark"]` pe `<html>`, toggle manual (nu urmărește
-  `prefers-color-scheme`).
+- Teme UI: `data-theme` pe `<html>` conține ID-ul rezolvat (`classic-light`,
+  `nord-dark`, ...); 12 variante în `css/themes.css`, selectate din antet pe toate
+  paginile. Preferința stă în `localStorage` (`graficTura_theme`), nu în `state`;
+  „Automat” urmează `prefers-color-scheme`. Vezi `docs/THEME_CONTRACT.md` și
+  `docs/THEMES.md`. `toggleDarkMode` mai există doar ca shim de compatibilitate.
 - Ștergere angajat: confirmare în 2 pași (`deleteConfirmStep()`, auto-reset după 3s).
 - `document.title` e setat dinamic în `applyOrgToDOM()` din `org.formatia` — `<title>` static
   din HTML e generic ("Grafic de tură - Delgaz Grid S.A"), NU hardcodat cu o formație anume

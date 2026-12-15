@@ -14,124 +14,74 @@
 .t4-spill{position:absolute;right:1px;bottom:1px;display:block;font-size:8px;line-height:1;font-weight:700;color:var(--text-muted);text-align:center;pointer-events:none}
 #schedule-table td.td-holiday .t4-spill{bottom:2px;right:2px}
 
-/* Catalog DEDL: ture 1–8 + motive de absență 9–17. */
-td.shift-1{background:#d6eaf8;color:#1a5276}
-td.shift-2{background:#fdebd0;color:#935116}
-td.shift-3{background:#aed6f1;color:#154360}
-td.shift-4{background:#fad7a0;color:#7e4d0e}
-td.shift-5{background:#d4efdf;color:#145a32}
-td.shift-6{background:#fcf3cf;color:#7d6608}
-td.shift-7{background:#e8daef;color:#6c3483}
-td.shift-8{background:#d1f2eb;color:#117a65}
-td.shift-9{background:#f0f4f8;color:#2c3e50}
-td.shift-10{background:#fff3b0;color:#7d6608}
-td.shift-11{background:#d5dbdb;color:#4a5568}
-td.shift-12{background:#e8e8e8;color:#555}
-td.shift-13{background:#e8d5f5;color:#6c3483}
-td.shift-14{background:#d6eaf8;color:#1a5276}
-td.shift-15{background:#f5cba7;color:#7e4d0e}
-td.shift-16{background:#d5dbdb;color:#2c3e50}
-td.shift-17{background:#f9e79f;color:#7d6608}
-td.shift-18{background:#d5f5e3;color:#1a7a3a}
-td.shift-19{background:#d4f1f4;color:#0b5563}
+/* Catalog DEDL: ture 1–8 + motive de absență 9–19. Valorile de culoare stau în css/themes.css. */
+td.shift-1{background:var(--dedl-shift1-bg);color:var(--dedl-shift1-text)}
+td.shift-2{background:var(--dedl-shift2-bg);color:var(--dedl-shift2-text)}
+td.shift-3{background:var(--dedl-shift3-bg);color:var(--dedl-shift3-text)}
+td.shift-4{background:var(--dedl-shift4-bg);color:var(--dedl-shift4-text)}
+td.shift-5{background:var(--dedl-shift5-bg);color:var(--dedl-shift5-text)}
+td.shift-6{background:var(--dedl-shift6-bg);color:var(--dedl-shift6-text)}
+td.shift-7{background:var(--dedl-shift7-bg);color:var(--dedl-shift7-text)}
+td.shift-8{background:var(--dedl-shift8-bg);color:var(--dedl-shift8-text)}
+td.shift-9{background:var(--dedl-shift9-bg);color:var(--dedl-shift9-text)}
+td.shift-10{background:var(--dedl-shift10-bg);color:var(--dedl-shift10-text)}
+td.shift-11{background:var(--dedl-shift11-bg);color:var(--dedl-shift11-text)}
+td.shift-12{background:var(--dedl-shift12-bg);color:var(--dedl-shift12-text)}
+td.shift-13{background:var(--dedl-shift13-bg);color:var(--dedl-shift13-text)}
+td.shift-14{background:var(--dedl-shift14-bg);color:var(--dedl-shift14-text)}
+td.shift-15{background:var(--dedl-shift15-bg);color:var(--dedl-shift15-text)}
+td.shift-16{background:var(--dedl-shift16-bg);color:var(--dedl-shift16-text)}
+td.shift-17{background:var(--dedl-shift17-bg);color:var(--dedl-shift17-text)}
+td.shift-18{background:var(--dedl-shift18-bg);color:var(--dedl-shift18-text)}
+td.shift-19{background:var(--dedl-shift19-bg);color:var(--dedl-shift19-text)}
 
-[data-theme="dark"] td.shift-1{background:#16384a;color:#7ad4f8}
-[data-theme="dark"] td.shift-2{background:#3a2a12;color:#f0b870}
-[data-theme="dark"] td.shift-3{background:#1a3d52;color:#7ad4f8}
-[data-theme="dark"] td.shift-4{background:#352610;color:#f0c060}
-[data-theme="dark"] td.shift-5{background:#173a28;color:#6cdb9a}
-[data-theme="dark"] td.shift-6{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] td.shift-7{background:#2e1a48;color:#d090ff}
-[data-theme="dark"] td.shift-8{background:#123a34;color:#6ee0c8}
-[data-theme="dark"] td.shift-9{background:#1e2838;color:#a0bcd8}
-[data-theme="dark"] td.shift-10{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] td.shift-11{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] td.shift-12{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] td.shift-13{background:#2e1a48;color:#d090ff}
-[data-theme="dark"] td.shift-14{background:#16384a;color:#7ad4f8}
-[data-theme="dark"] td.shift-15{background:#3a2410;color:#f0b870}
-[data-theme="dark"] td.shift-16{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] td.shift-17{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] td.shift-18{background:#1a3a28;color:#6cdb9a}
-[data-theme="dark"] td.shift-19{background:#10343a;color:#7ad4e0}
-
-/* Pilulele din legendă/carduri. */
-.pill-t1{background:#d6eaf8;color:#1a5276}
-.pill-t2{background:#fdebd0;color:#935116}
-.pill-t3{background:#aed6f1;color:#154360}
-.pill-t4{background:#fad7a0;color:#7e4d0e}
-.pill-t5{background:#d4efdf;color:#145a32}
-.pill-t6{background:#fcf3cf;color:#7d6608}
-.pill-t7{background:#e8daef;color:#6c3483}
-.pill-t8{background:#d1f2eb;color:#117a65}
-.pill-i{background:#f0f4f8;color:#2c3e50}
-.pill-z{background:#fff3b0;color:#7d6608}
-.pill-n{background:#d5dbdb;color:#4a5568}
-.pill-b{background:#e8e8e8;color:#555}
-.pill-c{background:#e8d5f5;color:#6c3483}
-.pill-o{background:#d6eaf8;color:#1a5276}
-.pill-ed{background:#f5cba7;color:#7e4d0e}
-.pill-cfp{background:#d5dbdb;color:#2c3e50}
-.pill-m{background:#f9e79f;color:#7d6608}
-.pill-ssm{background:#d4f1f4;color:#0b5563}
-.pill-c1{background:#e8daef;color:#6c3483}
-.pill-c2{background:#d5f5e3;color:#1a7a3a}
-.pill-c3{background:#aed6f1;color:#154360}
-.pill-c5{background:#c39bd3;color:#3b1f4a}
-
-[data-theme="dark"] .pill-t1{background:#16384a;color:#7ad4f8}
-[data-theme="dark"] .pill-t2{background:#3a2a12;color:#f0b870}
-[data-theme="dark"] .pill-t3{background:#1a3d52;color:#7ad4f8}
-[data-theme="dark"] .pill-t4{background:#352610;color:#f0c060}
-[data-theme="dark"] .pill-t5{background:#173a28;color:#6cdb9a}
-[data-theme="dark"] .pill-t6{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] .pill-t7{background:#2e1a48;color:#d090ff}
-[data-theme="dark"] .pill-t8{background:#123a34;color:#6ee0c8}
-[data-theme="dark"] .pill-i{background:#1e2838;color:#a0bcd8}
-[data-theme="dark"] .pill-z{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] .pill-n{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] .pill-b{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] .pill-c{background:#2e1a48;color:#d090ff}
-[data-theme="dark"] .pill-o{background:#16384a;color:#7ad4f8}
-[data-theme="dark"] .pill-ed{background:#3a2410;color:#f0b870}
-[data-theme="dark"] .pill-cfp{background:#2a2c38;color:#a0a8c0}
-[data-theme="dark"] .pill-m{background:#3a3210;color:#f0dc70}
-[data-theme="dark"] .pill-ssm{background:#10343a;color:#7ad4e0}
-[data-theme="dark"] .pill-c1{background:#2e1a48;color:#d090ff}
-[data-theme="dark"] .pill-c2{background:#173a28;color:#6cdb9a}
-[data-theme="dark"] .pill-c3{background:#1a3d52;color:#a8d8f0}
-[data-theme="dark"] .pill-c5{background:#3a2458;color:#d8b8f8}
+/* Pilulele din legendă/carduri: aceleași perechi --dedl-shiftN-bg/text ca celulele.
+   Include override-urile pentru clasele comune din css/app.css (pill-t1..t4, pill-z, pill-emp),
+   ca pe dedl.html acestea să folosească paleta DEDL, nu pe cea a modulelor Dispecer/Exploatare. */
+.pill-t1{background:var(--dedl-shift1-bg);color:var(--dedl-shift1-text)}
+.pill-t2{background:var(--dedl-shift2-bg);color:var(--dedl-shift2-text)}
+.pill-t3{background:var(--dedl-shift3-bg);color:var(--dedl-shift3-text)}
+.pill-t4{background:var(--dedl-shift4-bg);color:var(--dedl-shift4-text)}
+.pill-t5{background:var(--dedl-shift5-bg);color:var(--dedl-shift5-text)}
+.pill-t6{background:var(--dedl-shift6-bg);color:var(--dedl-shift6-text)}
+.pill-t7{background:var(--dedl-shift7-bg);color:var(--dedl-shift7-text)}
+.pill-t8{background:var(--dedl-shift8-bg);color:var(--dedl-shift8-text)}
+.pill-i{background:var(--dedl-shift9-bg);color:var(--dedl-shift9-text)}
+.pill-z{background:var(--dedl-shift10-bg);color:var(--dedl-shift10-text)}
+.pill-n{background:var(--dedl-shift11-bg);color:var(--dedl-shift11-text)}
+.pill-b{background:var(--dedl-shift12-bg);color:var(--dedl-shift12-text)}
+.pill-c{background:var(--dedl-shift13-bg);color:var(--dedl-shift13-text)}
+.pill-o{background:var(--dedl-shift14-bg);color:var(--dedl-shift14-text)}
+.pill-ed{background:var(--dedl-shift15-bg);color:var(--dedl-shift15-text)}
+.pill-cfp{background:var(--dedl-shift16-bg);color:var(--dedl-shift16-text)}
+.pill-m{background:var(--dedl-shift17-bg);color:var(--dedl-shift17-text)}
+.pill-emp{background:var(--dedl-shift18-bg);color:var(--dedl-shift18-text)}
+.pill-ssm{background:var(--dedl-shift19-bg);color:var(--dedl-shift19-text)}
+/* Consemn: masca pe biți 0–7 (C1=1, C2=2, C3=4, C1/C3=5, ...). C3 = masca 4. */
+.pill-c1{background:var(--dedl-cons-1-bg);color:var(--dedl-cons-1-text)}
+.pill-c2{background:var(--dedl-cons-2-bg);color:var(--dedl-cons-2-text)}
+.pill-c3{background:var(--dedl-cons-4-bg);color:var(--dedl-cons-4-text)}
+.pill-c5{background:var(--dedl-cons-5-bg);color:var(--dedl-cons-5-text)}
 
 /* Stilurile legendei pe coloane sunt comune, în css/app.css. */
 #holiday-list{display:none!important}   /* lista de sărbători e integrată în legendă */
 /* Rândul secundar de Consemn: lipit vizual de angajatul de deasupra. */
-tr.sub-row td{background:#fbfcfe;border-top:0;border-bottom:1px dashed #9fb0c4;font-size:11px}
+tr.sub-row td{background:var(--dedl-sub-row-bg);border-top:0;border-bottom:1px dashed var(--dedl-sub-row-border);font-size:11px}
 tr.sub-row td.sub-row-head{padding-left:18px;font-weight:700;color:var(--text-muted);white-space:nowrap;cursor:help}
 tr.sub-row td select{font-size:13px;font-weight:700}
 /* C1/C3 are nevoie de puțin mai mult loc în coloana îngustă de zi. */
 tr.sub-row td.cons-5 select{font-size:10px;letter-spacing:-.4px;padding:0}
-td.cons-0{background:#f7fafc!important;color:#4a5568!important}
-td.cons-1{background:#e8daef!important;color:#6c3483!important}
-td.cons-2{background:#d5f5e3!important;color:#1a7a3a!important}
-td.cons-3{background:#abebc6!important;color:#145a32!important}
-td.cons-4{background:#aed6f1!important;color:#154360!important}
-td.cons-5{background:#c39bd3!important;color:#3b1f4a!important}
-td.cons-6{background:#1a5276!important;color:#fff!important}
-td.cons-7{background:#1b2631!important;color:#fff!important}
-[data-theme="dark"] tr.sub-row td{background:#191b22;border-bottom-color:#5b6b82}
-[data-theme="dark"] td.cons-0{background:#191b22!important;color:#8a93a8!important}
-[data-theme="dark"] td.cons-1{background:#2e1a48!important;color:#d090ff!important}
-[data-theme="dark"] td.cons-2{background:#173a28!important;color:#6cdb9a!important}
-[data-theme="dark"] td.cons-3{background:#173a28!important;color:#6cdb9a!important}
-[data-theme="dark"] td.cons-4{background:#1a3d52!important;color:#a8d8f0!important}
-[data-theme="dark"] td.cons-5{background:#3a2458!important;color:#d8b8f8!important}
-[data-theme="dark"] td.cons-6{background:#102a3a!important;color:#7ad4f8!important}
-[data-theme="dark"] td.cons-7{background:#0b0f14!important;color:#e6eef8!important}
+td.cons-0{background:var(--dedl-cons-0-bg)!important;color:var(--dedl-cons-0-text)!important}
+td.cons-1{background:var(--dedl-cons-1-bg)!important;color:var(--dedl-cons-1-text)!important}
+td.cons-2{background:var(--dedl-cons-2-bg)!important;color:var(--dedl-cons-2-text)!important}
+td.cons-3{background:var(--dedl-cons-3-bg)!important;color:var(--dedl-cons-3-text)!important}
+td.cons-4{background:var(--dedl-cons-4-bg)!important;color:var(--dedl-cons-4-text)!important}
+td.cons-5{background:var(--dedl-cons-5-bg)!important;color:var(--dedl-cons-5-text)!important}
+td.cons-6{background:var(--dedl-cons-6-bg)!important;color:var(--dedl-cons-6-text)!important}
+td.cons-7{background:var(--dedl-cons-7-bg)!important;color:var(--dedl-cons-7-text)!important}
 /* C3 ↶ = continuarea C3 început ieri (00:00–06:00), când azi nu începe un consemn nou. */
-tr.sub-row td.cons-spill{background:repeating-linear-gradient(135deg,#eef2f8,#eef2f8 4px,#e1e7ef 4px,#e1e7ef 8px)!important;color:#2c3e50!important}
-tr.sub-row td.cons-spill select{font-size:10px;letter-spacing:-.2px;color:#2c3e50!important}
-[data-theme="dark"] tr.sub-row td.cons-spill{background:repeating-linear-gradient(135deg,#1e2838,#1e2838 4px,#263241 4px,#263241 8px)!important;color:#a0b8d0!important}
-[data-theme="dark"] tr.sub-row td.cons-spill select{color:#a0b8d0!important}
+tr.sub-row td.cons-spill{background:repeating-linear-gradient(135deg,var(--dedl-cons-spill-bg-a),var(--dedl-cons-spill-bg-a) 4px,var(--dedl-cons-spill-bg-b) 4px,var(--dedl-cons-spill-bg-b) 8px)!important;color:var(--dedl-cons-spill-text)!important}
+tr.sub-row td.cons-spill select{font-size:10px;letter-spacing:-.2px;color:var(--dedl-cons-spill-text)!important}
 
 @media print{
   td.shift-1{background:#d6eaf8!important;color:#1a5276!important}

@@ -6,6 +6,12 @@
 import { LOGO_B64 } from './logo.js';
 import { installActionDelegation } from './ui/actions.js';
 import { createPersistence } from './platform/persistence.js';
+import {
+  applyTheme,
+  enterPrintTheme as enterThemePrintTheme,
+  exitPrintTheme as exitThemePrintTheme,
+  initTheme
+} from './ui/theme.js';
 
 // Construiește markup-ul paginii (antet, controale, modale, manual) din șablon + MODE.shell.
 document.body.insertAdjacentHTML('afterbegin', buildShell());
@@ -13,6 +19,12 @@ document.body.insertAdjacentHTML('afterbegin', buildShell());
 // instantanee (tests/snapshot.js) îl folosește ca amprentă: dacă ar citi DOM-ul viu, amprenta ar
 // depinde de starea din profil (ultimul mesaj de status, butoane dezactivate, un changelog deschis).
 window.__shellBootHtml = document.body.innerHTML;
+
+// Temă selectabilă: initTheme() completoază selectorul din antet, aplică preferința salvată
+// și leagă change/matchMedia/beforeprint/afterprint (o singură dată, în src/core/ui/theme.js).
+// Se apelează DUPĂ captura `__shellBootHtml`, ca amprenta de shell să rămână markup-ul static
+// (selectul încă gol), independent de tema din profil.
+initTheme();
 
 // Accesibilitate: modalele sunt <div>-uri fără rol. Le marcăm ca dialoguri și le închidem cu Escape.
 // Fiecare overlay are deja onclick="if(event.target===this)closeX()" pe fundal, deci un click
@@ -31,7 +43,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-export const COMMIT_COUNT = 161;
+export const COMMIT_COUNT = 162;
 
 export const DB_VERSION = 1;
 
@@ -304,8 +316,8 @@ export function deleteConfirmStep() {
   if (btn.dataset.confirm !== '1') {
     btn.dataset.confirm = '1';
     btn.textContent = '⚠ Confirmă ștergerea';
-    btn.style.background = '#b91c1c';
-    btn.style.outline = '2px solid #fca5a5';
+    btn.style.background = 'var(--danger-hover)';
+    btn.style.outline = '2px solid var(--danger-border)';
     clearTimeout(_deleteConfirmTimer);
     _deleteConfirmTimer = setTimeout(resetDeleteBtn, 3000);
   } else {
@@ -578,27 +590,18 @@ export function importEmployees() {
   document.getElementById('import-employees-file').click();
 }
 
-// Printarea / exportul PDF folosește mereu tema deschisă,
-// indiferent de modul întunecat activ pe ecran.
-export function enterPrintTheme() {
-  const h = document.documentElement;
-  if (h.getAttribute('data-theme') === 'dark') {
-    h.setAttribute('data-theme', 'light');
-    h.dataset.printDark = '1';
-  }
+// Printarea / exportul PDF folosește mereu tema deschisă, indiferent de tema de pe ecran.
+// Listener-ele `beforeprint`/`afterprint` sunt înregistrate O SINGURĂ DATĂ de initTheme()
+// (src/core/ui/theme.js), care salvează tema curentă, forțează `classic-light` și o restaurează.
+// Numele vechi rămân exportate ca aliasuri (pentru apeluri externe / consolă), fără listener-i
+// proprii, ca să nu se mai lupte două mecanisme pe `data-theme`.
+export function enterPrintTheme(options) {
+  return enterThemePrintTheme(options);
 }
 
-export function exitPrintTheme() {
-  const h = document.documentElement;
-  if (h.dataset.printDark) {
-    h.setAttribute('data-theme', 'dark');
-    delete h.dataset.printDark;
-  }
+export function exitPrintTheme(options) {
+  return exitThemePrintTheme(options);
 }
-
-window.addEventListener('beforeprint', enterPrintTheme);
-
-window.addEventListener('afterprint', exitPrintTheme);
 
 export function printSchedule() {
   window.print();
@@ -707,11 +710,12 @@ export function closeTbDropdowns() {
   document.querySelectorAll('.tb-dd').forEach(d => d.classList.remove('open'));
 }
 
+// Compatibilitate: butonul 🌙 din antet a fost înlocuit de selectorul `[data-theme-select]`.
+// Păstrăm numele pentru apeluri externe (consolă / cod legacy); comută între variantele clasice
+// și persistă preferința, ca orice schimbare din selectorul de temă.
 export function toggleDarkMode() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  const btn = document.getElementById('dark-toggle-btn');
-  if (btn) btn.textContent = isDark ? '🌙' : '☀️';
+  const isDark = /-dark$/.test(document.documentElement.getAttribute('data-theme') || '');
+  applyTheme(isDark ? 'classic-light' : 'classic-dark', { persist: true });
 }
 
 document.addEventListener('click', e => {
@@ -2079,14 +2083,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cBadge) cBadge.textContent = '#' + COMMIT_COUNT;
   if (typeof ExcelJS === 'undefined') {
     const banner = document.createElement('div');
-    banner.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:480px;text-align:center;line-height:1.5';
-  banner.innerHTML = '⚠️ <strong>Fără conexiune la internet</strong><br>Exportul în Excel nu va funcționa în această sesiune. Toate celelalte funcții sunt disponibile offline.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:#856404;color:#fff;padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
+    banner.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--warning-bg);color:var(--warning-text);border:1px solid var(--warning-border);border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:var(--shadow-modal);max-width:480px;text-align:center;line-height:1.5';
+    banner.innerHTML = '⚠️ <strong>Fără conexiune la internet</strong><br>Exportul în Excel nu va funcționa în această sesiune. Toate celelalte funcții sunt disponibile offline.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:var(--warning);color:var(--on-accent);padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
     document.body.appendChild(banner);
   }
   if (stateLoadCorrupted) {
     const banner2 = document.createElement('div');
-    banner2.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:#fde8e8;color:#c0392b;border:1px solid #e74c3c;border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.15);max-width:480px;text-align:center;line-height:1.5';
-  banner2.innerHTML = '⚠️ <strong>Date corupte găsite la pornire</strong><br>S-a pornit cu o stare nouă, goală. Datele vechi (corupte) au fost păstrate sub o cheie separată în browser, pentru cazul în care vrei să le recuperezi manual.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:#c0392b;color:#fff;padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
+    banner2.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border);border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;box-shadow:var(--shadow-modal);max-width:480px;text-align:center;line-height:1.5';
+    banner2.innerHTML = '⚠️ <strong>Date corupte găsite la pornire</strong><br>S-a pornit cu o stare nouă, goală. Datele vechi (corupte) au fost păstrate sub o cheie separată în browser, pentru cazul în care vrei să le recuperezi manual.<br><button data-action="dismiss-banner" style="margin-top:8px;border:none;background:var(--danger);color:var(--on-accent);padding:4px 14px;border-radius:6px;cursor:pointer;font-size:12px">OK</button>';
     document.body.appendChild(banner2);
   }
   const now = new Date();
@@ -2133,7 +2137,6 @@ const ACTION_HANDLERS = {
   'open-org-modal': () => globalThis.openOrgModal(),
   'close-org-modal': () => globalThis.closeOrgModal(),
   'save-org-settings': () => globalThis.saveOrgSettings(),
-  'toggle-dark-mode': () => globalThis.toggleDarkMode(),
   'prev-month': () => globalThis.prevMonth(),
   'next-month': () => globalThis.nextMonth(),
   'close-add-employee': () => globalThis.closeAddEmployeeModal(),

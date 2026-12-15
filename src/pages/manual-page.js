@@ -10,6 +10,10 @@
 // `window`), de aceea sunt referite aici ca identificatori liberi (`MANUALS`, `HELP_TABS`), nu
 // prin `globalThis`. Când registrul și shell-ul trec la ESM, înlocuiește-le cu importuri.
 
+// Tema selectabilă: initTheme() se apelează în initManualPage(), DUPĂ ce antetul (cu selectorul
+// `[data-theme-select]`) și conținutul au fost randate în #manual-page.
+import { initTheme } from '../core/ui/theme.js';
+
 // Documentele pe care s-a instalat deja listenerul delegat (protecție la dublă inițializare).
 const boundDocuments = new WeakSet();
 
@@ -44,6 +48,7 @@ export function initManualPage() {
       '<a class="back" id="manual-back" href="' + pageHref(currentMode) + '">← Aplicația</a>' +
       '<div class="m-top-title"><h1>📖 Manual de utilizare</h1><span class="m-sub">Grafic de tură · ghid detaliat</span></div>' +
       '<span class="meta">Funcționează offline · datele rămân în browser</span>' +
+      '<select data-theme-select class="theme-select no-print" aria-label="Temă interfață" title="Alege tema interfeței" style="font-size:12px;padding:4px 6px;font-weight:700;max-width:180px"></select>' +
     '</header>' +
     '<div class="m-wrap">' +
       '<nav class="m-toc" aria-label="Cuprins">' +
@@ -126,6 +131,10 @@ export function initManualPage() {
     if (back) back.setAttribute('href', pageHref(mode));
   }
   updateToc(currentMode);
+
+  // După randarea paginii: completează selectorul din antet, aplică tema salvată și leagă
+  // change/matchMedia/print (motorul de teme gestionează și reinițializarea).
+  initTheme();
 
   function toggleManualChapter(id, btn) {
     const sub = document.getElementById('m-toc-sub-' + id);

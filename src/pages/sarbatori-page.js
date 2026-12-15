@@ -12,6 +12,7 @@ import {
   _validDate
 } from '../core/domain/holidays.js';
 import { LOGO_B64 } from '../core/logo.js';
+import { initTheme } from '../core/ui/theme.js';
 
 let currentYear = 2027;
 let settings = null;
@@ -241,4 +242,8 @@ export function initSarbatoriPage() {
   if (logoEl) logoEl.src = 'data:image/png;base64,' + LOGO_B64;
 
   render();
+
+  // După randare: selectorul `[data-theme-select]` din antetul static primește opțiunile,
+  // tema salvată se aplică, iar printul revine la tema deschisă (gestionate de theme.js).
+  initTheme();
 }

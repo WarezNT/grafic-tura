@@ -1,12 +1,35 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" data-theme="classic-light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E">
 <title>Sărbători legale - Delgaz Grid S.A</title>
+<script>
+// Boot temă (docs/THEME_CONTRACT.md §3): aplică data-theme înainte de CSS, ca să nu apară
+// un flash cu tema implicită. Motorul complet (selector, schimbare, print) e în src/core/ui/theme.js.
+(function () {
+  var root = document.documentElement;
+  try {
+    var raw = localStorage.getItem('graficTura_theme');
+    var saved = raw ? JSON.parse(raw) : null;
+    var preference = saved && saved.preference;
+    var id = preference;
+    if (preference && /-auto$/.test(preference)) {
+      id = saved.pair
+        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? saved.pair.dark : saved.pair.light)
+        : null;
+    }
+    root.setAttribute('data-theme', id || 'classic-light');
+  } catch (e) {
+    root.setAttribute('data-theme', 'classic-light');
+  }
+})();
+</script>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/sarbatori.css">
+<link rel="stylesheet" href="css/themes.css">
 </head>
 <body>
 <div id="sarbatori-app">
@@ -16,6 +39,7 @@
       <span>🎉 Sărbători legale</span>
       <span style="font-size:13px;font-weight:500;color:var(--text-muted)">Setări comune pentru toate modulele</span>
     </span>
+    <select data-theme-select class="theme-select no-print" aria-label="Temă interfață" title="Alege tema interfeței" style="font-size:12px;padding:4px 6px;font-weight:700;margin-right:6px;max-width:180px"></select>
     <button class="btn btn-outline btn-sm" data-action="back-to-app" title="Înapoi la aplicație" style="margin-right:6px">← Înapoi</button>
   </h1>
 
