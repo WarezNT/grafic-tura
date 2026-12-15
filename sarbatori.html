@@ -16,13 +16,13 @@
       <span>🎉 Sărbători legale</span>
       <span style="font-size:13px;font-weight:500;color:var(--text-muted)">Setări comune pentru toate modulele</span>
     </span>
-    <button class="btn btn-outline btn-sm" onclick="backToApp()" title="Înapoi la aplicație" style="margin-right:6px">← Înapoi</button>
+    <button class="btn btn-outline btn-sm" data-action="back-to-app" title="Înapoi la aplicație" style="margin-right:6px">← Înapoi</button>
   </h1>
 
   <div class="controls" style="padding:10px 14px">
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%">
       <label class="ctrl-label" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600">An
-        <select id="sel-holiday-year" onchange="holidayYearChanged()" style="font-size:13px;padding:5px 8px">
+        <select id="sel-holiday-year" data-action="holiday-year-change" style="font-size:13px;padding:5px 8px">
           <option value="2027">2027</option>
           <option value="2028">2028</option>
           <option value="2029">2029</option>
@@ -30,8 +30,8 @@
         </select>
       </label>
       <span style="flex:1"></span>
-      <button class="btn btn-success btn-sm" onclick="saveHolidayPage()" title="Salvează setările">💾 Salvează</button>
-      <button class="btn btn-warning btn-sm" onclick="resetHolidayYear()" title="Revine la lista de bază pentru anul selectat">↺ Reset an</button>
+      <button class="btn btn-success btn-sm" data-action="save-holiday-page" title="Salvează setările">💾 Salvează</button>
+      <button class="btn btn-warning btn-sm" data-action="reset-holiday-year" title="Revine la lista de bază pentru anul selectat">↺ Reset an</button>
     </div>
   </div>
 
@@ -53,14 +53,12 @@
     <div class="add-holiday-row">
       <input type="date" id="new-holiday-date">
       <input type="text" id="new-holiday-name" maxlength="120" placeholder="Denumire (ex: Zi liberă nouă)">
-      <button class="btn btn-primary btn-sm" onclick="addHoliday()">+ Adaugă</button>
+      <button class="btn btn-primary btn-sm" data-action="add-holiday">+ Adaugă</button>
     </div>
     <div class="settings-hint">Ziua adăugată se aplică tuturor modulelor și apare imediat după salvare, la următoarea deschidere a aplicației.</div>
   </div>
 </div>
 
-<script src="js/logo.js"></script>
-<script src="js/sarbatori.js"></script>
-<script src="js/sarbatori-page.js"></script>
+<script src="dist/sarbatori.js"></script>
 </body>
 </html>

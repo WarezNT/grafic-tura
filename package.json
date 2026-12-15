@@ -1,0 +1,16 @@
+{
+  "name": "grafic-tura",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplicație statică pentru grafice de tură — surse ES modules, build esbuild către fișiere statice.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:unit": "node scripts/run-unit-tests.mjs",
+    "test:harness": "node scripts/run-harness.mjs",
+    "verify": "npm run build && npm run test:unit && npm run test:harness"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

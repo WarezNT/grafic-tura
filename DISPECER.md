@@ -15,7 +15,8 @@ separată** (`dispecer.html`), accesibilă printr-un selector de modul.
 - În antetul fiecărei aplicații există un selector permanent **„Modul"** (`Exploatare` / `Dispecer`).
 - Pe `index.html`: alegerea „Dispecer" face `window.location.href = 'dispecer.html'`.
 - Pe `dispecer.html`: alegerea „Exploatare" face `window.location.href = 'index.html'`.
-- Cele două aplicații sunt complet independente (fără stare partajată).
+- Aplicațiile au date separate; singurele setări comune sunt sărbătorile legale
+  (`graficTura_sarbatori`), folosite de toate modulele.
 
 ### Persistență separată
 Fiecare aplicație are propriile chei, ca să nu se amestece datele:
@@ -95,7 +96,7 @@ dimineața de 6h) la n ≥ 5.
 
 - **Norma lunară = zile lucrătoare × 6h** (`MODE.expectedHours` = `workingDays(y, m) × NORM_H_PER_DAY`).
   Zilele lucrătoare = luni–vineri **minus sărbătorile legale** care cad în cursul săptămânii; `workingDays`
-  stă în `js/core.js` (o folosește și Exploatarea, cu ×8h — acolo formula a rămas neschimbată).
+stă în `src/core/domain/holidays.js` (o folosește și Exploatarea, cu ×8h — acolo formula a rămas neschimbată).
   Tura standard are 6h (T2/T3), iar T1+T4 = 12h se socotește două ture.
   Ex.: octombrie 2026 = 22 zile → **132h**; ianuarie 2026 = 18 zile (5 sărbători) → **108h**; anul 2026 = 250 zile → **1500h**.
 - **Nu se calculează pe zile calendaristice.** Formula veche (`zile × 24h / nr. dispeceri`) dădea ~103h/lună la
@@ -140,8 +141,8 @@ dimineața de 6h) la n ≥ 5.
 
 ## 7. Funcții eliminate din Dispecer (specifice Exploatare)
 
-Grupe Urban/Rural, ture T1A/T2A/8h/INST, „Forțat 8h", echipaje, cele 4 moduri de generare
-și „Analiză moduri". CO/CM rămân.
+Grupe Urban/Rural, ture T1A/T2A/8h/INST, „Forțat 8h”, echipaje, cele 6 moduri de generare
+și „Analiză moduri”. CO/CM rămân.
 
 ## 8. Stare implementare
 
@@ -157,7 +158,8 @@ Grupe Urban/Rural, ture T1A/T2A/8h/INST, „Forțat 8h", echipaje, cele 4 moduri
 
 ## 9. Note tehnice
 
-- Ambele aplicații sunt single-file (fără build step), consistent cu restul proiectului.
+- Aplicațiile sunt statice, fără server: paginile HTML sunt doar intrări, logica stă în
+`src/core/app-core.js` și `src/modes/*.js`.
 - Print/PDF folosește mereu tema deschisă (indiferent de dark mode) — la fel ca Exploatare.
 - Codurile speciale (AUT/EXM/PND/IN) din exemplul inițial NU au fost implementate (la cerere);
   pot fi adăugate ulterior ca CO/CM (manuale).
@@ -257,14 +259,12 @@ Dispecerii au alte entități/funcții decât Exploatarea, deci modalul ⚙️ e
 
 ## 16. Manualul în două moduri (V2026.10.8 / index V2026.10.2)
 
-Butonul 📖 Manual din **ambele** aplicații deschide același manual cu două moduri: „👷 Mod Electricieni (Exploatare)" și
-„🎧 Mod Dispecer" (`showHelpMode`, `HELP_DEFAULT_MODE` = modul aplicației curente). Fiecare mod are cele 7 file
-(`help-exp-*` / `help-disp-*`). Aplicațiile sunt single-file, deci conținutul ambelor moduri e DUPLICAT în `index.html` și
-`dispecer.html` — orice modificare de manual se face în ambele fișiere (aceeași structură, ID-uri prefixate cu modul).
-CSS-ul claselor `pill-*` folosite de manualul celuilalt mod e inclus în ambele fișiere.
+Butonul 📖 Manual deschide manualul cu toate modulele: „👷 Mod Electricieni (Exploatare)" și
+„🎧 Mod Dispecer" (+ DEDL) (`showHelpMode`, `HELP_DEFAULT_MODE` = modul aplicației curente).
+Conținutul stă în `src/manuals/*.js`; pagina separată `manual.html` îl afișează în format wiki.
 
 ## 17. Structura codului (V2026.10.9 / index V2026.10.3)
 
-`dispecer.html` e acum o pagină de ~30 linii: logica stă în `js/core.js` (comună cu Exploatarea) și `modes/dispecer.js`
-(ce e specific: blocuri, redistribuire, organizație configurabilă, `MODE`). Manualul e în `js/manual-dispecer.js`.
+`dispecer.html` e acum o pagină scurtă: logica stă în `src/core/app-core.js` (comună cu Exploatarea) și `src/modes/dispecer.js`
+(ce e specific: blocuri, redistribuire, organizație configurabilă, `MODE`). Manualul e în `src/manuals/dispecer.js`.
 Detalii și ghidul „cum adaug un mod" în CLAUDE.md.

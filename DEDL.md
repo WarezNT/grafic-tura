@@ -1,7 +1,7 @@
 # Modul Dispecer DEDL
 
 Mod separat, inspirat din **Dispecer**, cu date complet separate. Nu modifică logica
-modulelor existente; folosește nucleul comun (`js/core.js`) doar prin cârligele `MODE`.
+modulelor existente; folosește nucleul comun (`src/core/app-core.js` / bundle-ul de pagină) doar prin cârligele `MODE`.
 
 > Punctele rămase neacoperite sau de confirmat (versiuni Estimat/Final, import direct din
 > workbook, reguli de generator etc.) sunt centralizate în
@@ -14,8 +14,8 @@ modulelor existente; folosește nucleul comun (`js/core.js`) doar prin cârligel
 | Fișier | Rol |
 |---|---|
 | `dedl.html` | pagina de intrare (scripturi + `css/dedl.css`) |
-| `modes/dedl.js` | constante, `MODE`, generare, Consemn, statistici |
-| `js/manual-dedl.js` | manualul modului (`MANUALS.dedl`) |
+| `src/modes/dedl.js` | constante, `MODE`, generare, Consemn, statistici |
+| `src/manuals/dedl.js` | manualul modului (`MANUALS.dedl`) |
 | `css/dedl.css` | doar stilurile noi (ture 1-8, absențe/activități 9-19, consemn, rând secundar) |
 | `tests/baseline-dedl.json` | baseline pentru testul de instantanee |
 
@@ -68,19 +68,19 @@ turelor suplimentare pe diferențe, nu plasarea lor în grafic.
 
 ## Generare
 
-`assignDedlShifts` alocă zilnic T4, T3, T2, T1 (în această ordine, pentru ca noaptea să fie
-aleasă prima):
+Generatorul alocă zilnic T1, T2, T3 și T4 (T4 este cuplat cu T1 din ziua anterioară):
 
 - odihnă minimă 11h față de tura reală de ieri;
-- după T4 urmează o zi liberă, când există suficienți oameni;
+- după T4 urmează o zi liberă (L), când există suficienți oameni;
 - maximum 4 zile lucrate la rând;
-- T4 se rotește după numărul de nopți din an, apoi după ore;
-- T1–T3 se aleg după orele din an (toleranță 12h), apoi după numărul turei respective,
-  weekenduri/sărbători și varietate.
+- T1–T3 se aleg după orele din an (toleranță 12h), apoi după orele de weekend/sărbători lucrate
+  (pe calendarul angajatului), după numărul turei respective și varietate.
 
-Cu **5 sau 6 dispeceri** și fără absențe/fixări, se folosește un ciclu determinist
-T1→T2→T3→T4→liber, ca acoperirea 24h și orele să fie egale. La 7+ dispeceri se folosește
-alocarea echilibrată (un ciclu fix de 7 zile s-ar alinia cu săptămâna și ar da weekenduri inegale).
+Cu **5 sau 6 dispeceri** și fără absențe/fixări, se folosește ciclul determinist
+T1→T4→liber→T3→T2, ca acoperirea 24h, orele și weekendurile să fie echilibrate; faza curge
+continuu după numărul absolut de zile. La 7+ dispeceri se folosește alocarea echilibrată
+(un ciclu fix de 7 zile s-ar alinia cu săptămâna și ar da weekenduri inegale); pe zilele de
+weekend/sărbătoare, orele de weekend/sărbători lucrate au prioritate la echilibrare.
 `rebalanceCoverage` completează apoi eventualele goluri T1–T4, fără să atingă T5–T8 sau absențele.
 
 Instruirea (`I`), `EMP` și `SSM` nu se planifică în weekend sau în zilele libere legale (nici
@@ -137,7 +137,7 @@ Se mai calculează **SLE = 2 × ore weekend + ore sărbători** și **predare/pr
   zilnică per angajat. `D`/`B` („Program”) rămâne referința doar pentru un eventual import
   viitor din workbook; `AE` este T5/T1, nu normă, și nu se folosește.
 - **I, Z, O, CFP, EMP, SSM** = 6h lucrate.
-- **B, C, ED, M** reduc norma cu 6h pe zi lucrătoare (ca în `compute_Clc`).
+- **B, C, ED, M** reduc norma cu 6h pe zi (inclusiv weekend/sărbătoare, ca în `compute_Clc`).
 - **N** = 0h și nu reduce norma.
 - Concediile B/C/ED/M se contorizează în normă în orice zi, inclusiv weekend/sărbătoare
   (ca `vCoEf`/`vCoMEf`/`vED` în VBA).
@@ -156,7 +156,7 @@ Corecție manuală, pe angajat și lună, stocată în `state.extraHours['YYYY-M
 ## Versiuni
 
 Graficul are versiuni imutabile, păstrate în `state.versions` (implementate comun pentru toate
-modulele în `js/versions.js`):
+modulele în `src/core/ui/versions.js` / bundle-urile de pagină):
 
 - fiecare versiune este o copie completă a stării graficului (toate lunile), etichetată cu luna
   în care a fost salvată — astfel T4/C3 rămân corecte la granița dintre luni;
@@ -183,7 +183,8 @@ modulele în `js/versions.js`):
   următoare are deja altă tură la acea persoană, editarea este blocată până se schimbă ziua.
 - Codul `4` rămâne selectabil manual doar pentru perechea validă, dar nu se fixează cu 📌.
 - La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
-  prima zi generată păstrează codul `4` „virtual” (0h, fără noapte în luna curentă).
+  prima zi generată păstrează codul `4` „virtual” (0h, fără noapte și fără ore de weekend/
+  sărbătoare/SLE în luna curentă).
 
 ## Reguli preluate din VBA (decizii confirmate)
 
@@ -218,7 +219,7 @@ Decizii confirmate pentru codurile de absență:
 
 ## Sărbători legale
 
-Sursa comună este `js/sarbatori.js`, încărcat înaintea nucleului:
+Sursa comună este `src/core/domain/holidays.js` (construit în `dist/domain.js`), încărcat înaintea nucleului:
 
 - baza verificată **2027–2030** (17 zile/an) + calcul dinamic pentru ceilalți ani;
 - `getLegalHolidays(y)` — lista globală (ortodoxă + setări), folosită de toate modulele;

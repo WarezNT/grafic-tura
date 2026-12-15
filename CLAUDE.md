@@ -1,35 +1,63 @@
 # Grafic de Tură — note tehnice pentru sesiuni viitoare
 
-Aplicație **statică, fără build step**, cu două pagini de intrare de ~30 de linii
-(`index.html` = Exploatare, `dispecer.html` = Dispecer) care încarcă scripturi clasice. Deploy prin
-GitHub Pages direct din `main`. Editare directă a fișierelor, testare în browser sau headless
-(vezi „Harness headless" mai jos), apoi commit + push.
+Aplicație **statică, fără server**, cu pagini de intrare subțiri
+(`index.html` = Exploatare, `dispecer.html` = Dispecer, `dedl.html` = DEDL; `manual.html`,
+`sarbatori.html`) care încarcă scripturi clasice. Deploy prin
+GitHub Pages direct din `main`. Din 2026-12-15 migrăm sursele către **ES modules în `src/`**,
+construite cu esbuild în **bundle-uri clasice (IIFE) în `dist/`**, comise în repo (vezi
+`docs/REFACTOR_PLAN.md`). Node/esbuild sunt doar unelte de dezvoltare; pagina livrată rămâne
+statică și trebuie să meargă și din `file://` (de aceea NU se folosește `<script type="module">`).
+Editare directă a fișierelor, apoi `npm run build` (dacă s-a atins `src/`), testare în browser
+sau headless, apoi commit + push.
 
-## Arhitectură (modulară, fără build): nucleu comun + câte un fișier pe mod
+## Arhitectură (modulară, în migrare spre ES modules): nucleu comun + câte un fișier pe mod
 
 ```
-index.html / dispecer.html   pagini de intrare (~30 linii: head + <script src>)
+index.html / dispecer.html / dedl.html   pagini de intrare (~30 linii: head + <script src>)
+manual.html / dist/app-manual.js         manualul în pagină separată (wiki); sursa src/pages/manual-page.js
 css/app.css                  CSS comun
-js/logo.js                   LOGO_B64
-js/modes-registry.js         APP_MODES (id, etichetă, pagină) + MANUALS (registrul manualelor)
-js/sarbatori.js              sărbători legale comune: baza 2027–2030, setări editabile, Paște ortodox/catolic
-sarbatori.html               pagina de setări sărbători (buton „🎉 Sărbători” în toate aplicațiile)
-js/manual-<mod>.js           manualul unui mod (7 file HTML) — se vede din ORICE aplicație
-modes/<mod>.js               constante + const MODE (contractul față de nucleu) + funcții specifice
-js/shell.js                  șablonul markup-ului paginii (slot-uri din MODE.shell) + manualul asamblat
-js/versions.js               versiuni imutabile ale graficului (estimativ/final/auto), comune tuturor modulelor
-js/core.js                   TOT ce e comun: persistență, calendar, sărbători, tabel, carduri, statistici,
+src/core/logo.js             LOGO_B64 (importat direct de core și pagina sărbători)
+src/core/registry.js         APP_MODES (id, etichetă, pagină) + MANUALS (populat de entries)
+src/core/domain/dates.js     helperi de dată puri (daysInMonth, dateKey, isValidDateKey, ...)
+src/core/domain/holidays.js  sărbători legale comune: baza 2027–2030, setări editabile, Paște ortodox/catolic
+src/core/domain/validation.js sanitizare/validare pură (angajați, grafic, pinned, versiuni)
+src/core/state/store.js      starea principală (getState/setState)
+src/core/state/runtime.js    sesiunea de generare (genDay/genStats/genCOCM/genYear/genMonth/genDim)
+src/core/state/adopt.js      adoptState/syncLastEmployeeId/pruneEmployeeMaps/nextEmployeeId
+src/core/platform/idb.js     adaptor IndexedDB (fără DOM; injectabil în teste)
+src/core/platform/storage.js adaptor localStorage sigur
+src/core/platform/persistence.js orchestrarea load/save/init DB + timer (dependențe injectate)
+src/core/ui/shell.js         șablonul markup-ului paginii (slot-uri din MODE.shell) + manualul asamblat
+src/core/ui/versions.js      versiunile imutabile + modalul de versiuni (event delegation)
+src/core/app-core.js         TOT ce e comun: persistență, calendar, sărbători, tabel, carduri, statistici,
                              generare (cadru), import/export, Excel, print, bootstrap
-modes/_template.js           ghid pentru un mod nou (nu e încărcat)
+src/manuals/<mod>.js         manualul unui mod ca modul ES (export default {label, panels})
+src/modes/<mod>.js           constante + const MODE (contractul față de nucleu) + funcții specifice
+src/modes/_template.js       ghid pentru un mod nou (nu e încărcat)
+src/pages/sarbatori-page.js  pagina de setări sărbători (event delegation, importă holidays.js)
+src/pages/manual-page.js     pagina manualului (păstrează temporar MANUALS/HELP_TABS globale)
+src/compat/*.js              bridge-uri temporare (globalThis) importate de bundle-urile de pagină
+src/entries/*.js             entry-uri de pagină: app-exploatare, app-dispecer, app-dedl,
+                             app-manual, sarbatori
+dist/*.js                    5 bundle-uri clasice IIFE (comise în repo): app-exploatare,
+                             app-dispecer, app-dedl, app-manual, sarbatori
+sarbatori.html               pagina de setări sărbători (buton „🎉 Sărbători” în toate aplicațiile)
 tests/snapshot.js            test de instantanee (vezi „Testare”)
 ```
-Ordinea scripturilor: logo → modes-registry → manual-* → modes/<mod> → shell → versions → core. Scripturi clasice (merg și pe
-`file://`, și pe GitHub Pages). `modes/<mod>.js` NU apelează funcții din core la încărcare.
+Ordinea scripturilor: fiecare pagină încarcă **un singur bundle clasic IIFE** — `dist/app-exploatare.js`
+pe `index.html`, `dist/app-dispecer.js` pe `dispecer.html`, `dist/app-dedl.js` pe `dedl.html`,
+`dist/app-manual.js` pe `manual.html`, `dist/sarbatori.js` pe `sarbatori.html`. Bundle-urile de
+pagină importă, în ordinea de evaluare, `src/compat/*` (bridge-urile temporare), modulele de mod,
+shell-ul, domeniul/starea, versiunile și nucleul. Scripturile clasice merg și pe `file://`, și pe
+GitHub Pages. `src/modes/<mod>.js` NU apelează funcții din core la încărcare. Nu mai există surse
+runtime în `js/` sau `modes/`; toate fișierele legacy au fost migrate în `src/`. Până la curățarea
+finală, bridge-urile expun temporar numele pe `globalThis` (documentat în
+`docs/LEGACY_GLOBAL_SURFACE.md`).
 
-**Regula de aur**: o corecție comună se face O SINGURĂ DATĂ, în `js/core.js`; ce diferă între moduri stă în
+**Regula de aur**: o corecție comună se face O SINGURĂ DATĂ, în `src/core/`; ce diferă între moduri stă în
 `MODE` (hook-uri/date) sau în `MODE.shell` (markup). Nu copia cod între fișierele de mod.
 
-**Contractul `MODE`** (vezi `modes/_template.js`): `id, dbKey, stateModule, helpMode, words, keepOnClear, seedEmployee, leaveTypes,
+**Contractul `MODE`** (vezi `src/modes/_template.js`): `id, dbKey, stateModule, helpMode, words, keepOnClear, seedEmployee, leaveTypes,
 leaveSkipWeekend, leaveHoursPerDay, isWorkShift, expectedHours`; formulare (`readAddForm, resetAddForm, afterAdd,
 addedMessage, fillEditForm, readEditForm, applyEditForm, importEmployee`), garda la import (`looksForeign,
 foreignMessage, foreignFileMessage`), generare (`beginGeneration, commitGeneration, initGenStats, resyncGenStats,
@@ -41,17 +69,20 @@ mod: `defaultState()`, `migrateState(s)`; scheletul organizației (`getOrg/apply
 saveOrgSettings`) e în `core.js` — modul dă doar `MODE.org` și propriul `ORG_KEY` (chei separate, deci
 setările celor două aplicații sunt independente).
 
-**Cum adaug un mod nou** (ore, nu zile): (1) intrare în `APP_MODES`; (2) copiază `modes/_template.js` →
-`modes/<mod>.js` și completează `MODE`, `assignDay`, `defaultState`, `migrateState`; (3) `js/manual-<mod>.js`
-(`MANUALS.<cheie> = {label, panels}`) și adaugă-l în TOATE paginile; (4) `<mod>.html` = copie a `dispecer.html` cu
-`modes/<mod>.js`; (5) un scenariu în `tests/snapshot.js`; (6) versiune/changelog proprii în fișierul de mod.
+**Cum adaug un mod nou** (ore, nu zile): (1) intrare în `APP_MODES` (`src/core/registry.js`);
+(2) copiază `src/modes/_template.js` → `src/modes/<mod>.js`, completează `MODE`, `assignDay`,
+`defaultState`, `migrateState`, apoi creează `src/entries/<mod>.js` (bridge temporar, ca la modelele
+existente); (3) `src/manuals/<mod>.js` (`export default {label, panels}`) și importă-l în entry-ul
+de registry folosit de pagina modului; (4) `<mod>.html` = copie a `dispecer.html` cu bundle-ul
+`dist/<mod>.js`; (5) un scenariu în `tests/snapshot.js`; (6) versiune/changelog proprii în fișierul
+de mod. Rulează `npm run build` după orice modificare din `src/`.
 Valorile numerice ale turelor sunt LOCALE modului (3/4 înseamnă T3/T4 în Dispecer, T1A/T2A în Exploatare) — de aceea
 fiecare mod are `STORAGE_KEY` propriu și garda `looksForeign` la import.
 
 **Testare (obligatorie la orice refactor)**: `python -m http.server`, apoi în Browser pane
 `eval(await (await fetch('tests/snapshot.js',{cache:'reload'})).text()); JSON.stringify(await compareSnapshot())`.
 (cale relativă — pe GitHub Pages aplicația stă în `/grafic-tura/`, deci ceva cu `/` la început ar da 404)
-Compară 12 chei (5 scenarii de grafic, tabel, sumar, legendă, modale, Excel, acțiuni interactive, amprenta
+Compară 14 chei (15 pentru DEDL: 5 scenarii de grafic, tabel, sumar, legendă, modale, Excel, acțiuni interactive, amprenta
 markup-ului) cu `tests/baseline-<mod>.json` — **comis în repo** (excepție în `.gitignore`; fără `_` la început,
 fiindcă GitHub Pages nu publică fișierele cu `_`), deci testul merge pe orice clone **și pe site**.
 `diffs: []` = comportament identic. După o schimbare VOITĂ de comportament sau de markup,
@@ -65,8 +96,9 @@ reale. Atenție și la cache: JS-urile se cer cu `{cache:'reload'}`.
 
 Testarea din Browser pane cere un browser; harness-ul rulează aceleași funcții ale aplicației
 într-un DOM simulat (jsdom), deci merge și dintr-un terminal. **Stă în afara repo-ului**, în
-`..\Tools\harness` (folder frate cu `Grafic_tura`) — `node_modules` nu are ce căuta în proiect,
-iar `package.json` ar fi oricum ignorat de `*.json` din `.gitignore`. Nu se comite.
+`..\Tools\harness` (folder frate cu `Grafic_tura`), cu propriul lui `package.json`/`node_modules`.
+Proiectul are acum un `package.json` separat, exclusiv pentru build-ul surselor din `src/`
+(esbuild) și testele unitare; cele două seturi de dependențe nu se amestecă. Harness-ul nu se comite.
 Prima dată: `cd ..\Tools\harness; npm install`.
 
 Cum funcționează: `lib/load.mjs` citește **ordinea scripturilor direct din `index.html` /
@@ -131,15 +163,15 @@ Nu „repara" codul ca să iasă cifrele vechi — sunt stale, nu bug.
 
 ## Moduri: Exploatare (`index.html`) și Dispecer (`dispecer.html`)
 
-`dispecer.html` e o aplicație SEPARATĂ (pagină proprie + `modes/dispecer.js`), pentru graficul dispecerilor. Detalii complete
+`dispecer.html` e o aplicație SEPARATĂ (pagină proprie + `src/modes/dispecer.js` / `dist/app-dispecer.js`), pentru graficul dispecerilor. Detalii complete
 (algoritmi, teste, rezultate) în `DISPECER.md` — citește-l înainte de orice modificare acolo.
 
 Toate modulele (Exploatare, Dispecer, DEDL) au versiuni imutabile în `state.versions`
 (estimativ/final/auto), cu salvare, redenumire, observații, comparare, publicare final și
-restaurare (vezi `js/versions.js`); `state.finalVersions` reține finalul fiecărei luni, iar
+restaurare (vezi `src/core/ui/versions.js` / bundle-ul de pagină); `state.finalVersions` reține finalul fiecărei luni, iar
 Excel/exportul de lună afișează `Estimativ` sau `Final vN`.
 
-**Dispecer DEDL** (`dedl.html` + `modes/dedl.js`) e un mod separat, pornit din Dispecer, cu
+**Dispecer DEDL** (`dedl.html` + `src/modes/dedl.js`) e un mod separat, pornit din Dispecer, cu
 chei de storage proprii. Catalog propriu: ture 1–8 (T1–T4 generate automat, 4 coduri/zi;
 T5–T8 manuale) + motive de absență/activități 9–19 (I/Z/O/CFP/EMP/SSM = 6h lucrate; B/C/ED/M reduc norma; N fără
 normă; O = obligații cetățenești / activitate sindicală; CFP acceptă `FP` la import) și un rând
@@ -148,7 +180,7 @@ secundar de **Consemn** (C1/C2/C3 în `state.consemn`), plus **„Alte ore”** 
 **T4 este marcajul de terminare a nopții** (cod 4 în ziua
 următoare): cele 8h se contorizează în ziua de start, la T1. Marcajul T4 sub T1 apare doar
 când T1 are efectiv noaptea; editarea avertizează la T1 fără 4 și la 4 fără T1. Detalii în `DEDL.md`; manualul
-propriu e `js/manual-dedl.js` (încărcat doar în `dedl.html`, ca să nu schimbe manualul
+propriu e `src/manuals/dedl.js` (inclus în bundle-urile `dist/app-dedl.js` și `dist/app-manual.js`, ca să nu schimbe manualul
 celorlalte aplicații). Legenda DEDL este pe coloane (Ture / Consemn / Absențe / Zile libere)
 și pliabilă. Sărbătorile editabile + `easterCalendar` per angajat sunt comune tuturor
 modulelor. Norma rămâne 6h/zi pentru toți; foaia oficială `Pontaj` nu se generează
@@ -180,7 +212,7 @@ la 5 dispeceri e imposibil, la 6 parțial, la 7+ ok. Buton „▶▶ 6 luni” =
   (`MAX_CONSEC_DAYS` — decizie de business, vezi sensibilitatea din DISPECER.md §12).
   Ce nu se poate acoperi legal rămâne gol și apare ca ⚠️ sub tabel (`coverageGaps`); dublurile introduse
   manual apar tot ca ⚠️ (`duplicateShifts`).
-- Norma lunară = **zile lucrătoare × 6h** (V2026.10.13: `workingDays()` din `js/core.js` × `NORM_H_PER_DAY`;
+- Norma lunară = **zile lucrătoare × 6h** (V2026.10.13: `workingDays()` din `src/core/domain/holidays.js` × `NORM_H_PER_DAY`;
   oct. 2026 = 132h, anul 2026 = 1500h). Formula veche `zile × 24 / nr. dispeceri` (~103h) **nu** mai e norma —
   `avgHoursPerDay()` a rămas doar creditul intern de echitate din `yearHours`. CO/CM reduc norma cu 6h pe zi
   lucrătoare; CO/CM în weekend nu se contorizează și se afișează ca L.
@@ -209,10 +241,13 @@ la 5 dispeceri e imposibil, la 6 parțial, la 7+ ok. Buton „▶▶ 6 luni” =
 - Importul (backup, lună, „Adaugă dispeceri") refuză fișierele din Exploatare (`looksLikeExploatare`).
 - Print/PDF: tema deschisă mereu (`enterPrintTheme`), ca în Exploatare.
 - Manualul (📖) are aceeași structură în ambele fișiere: două moduri (`help-exp-*` = Electricieni, `help-disp-*` = Dispecer),
-  `showHelpMode`/`showHelpTab(mode, name, btn)`, `HELP_DEFAULT_MODE`. Conținutul e duplicat — modifică-l în ambele fișiere.
+`showHelpMode`/`showHelpTab(mode, name, btn)`, `HELP_DEFAULT_MODE`. Conținutul stă în `src/manuals/*.js` și este
+afișat și de `manual.html`; modifică fișierul modului respectiv.
 
 **Testare** (fără UI, în consolă, pe `http://`): `python -m http.server`, apoi deschide pagina în
-Browser pane — NU `file://`/`data:` (localStorage/IndexedDB blocate → bannere false „Date corupte”).
+Browser pane pentru testele care depind de persistență — NU `file://`/`data:` pentru acestea
+(localStorage/IndexedDB pot fi blocate → bannere false „Date corupte”). Pornirea de bază și
+scripturile trebuie să funcționeze și pe `file://` (cerință de livrare).
 Navighează cu `?nocache=N` după editări (browserul ține în cache). Pașii de bază:
 ```js
 window.confirm = () => true;   // altfel startGeneration() iese silențios când există deja grafic
@@ -233,7 +268,7 @@ state-urile vechi se deduc automat la `adoptState()` din lunile deja pline.
 
 ## Persistență date
 
-Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
+Patru chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
 
 - `graficTura` (`STORAGE_KEY`) — state-ul principal: `employees`, `schedule`, `config`, `pinned`, `generatedMonths`, etc.
 - `graficTura_version` (`VERSION_KEY`) — ultima versiune văzută de user, pt. popup changelog
@@ -241,9 +276,10 @@ Trei chei de storage, INDEPENDENTE una de alta — nu se suprascriu reciproc:
   **Deliberat separat de `state.org`** — vezi „Bug fix: org reset" mai jos.
 - `graficTura_sarbatori` — setări COMUNE tuturor modulelor pentru sărbătorile legale
   (zile de bază dezactivate + zile custom per an). Se editează din `sarbatori.html`.
-  Baza 2027–2030 și calculul Paștelui ortodox/catolic stau în `js/sarbatori.js`.
+  Baza 2027–2030 și calculul Paștelui ortodox/catolic stau în `src/core/domain/holidays.js`.
 
-Plus IndexedDB (`GraficTuraDB`) ca back-up secundar la `saveState()`.
+Plus IndexedDB (`GraficTuraDB`) ca back-up secundar la `saveState()`. Încărcarea folosește
+localStorage ca sursă principală; IndexedDB e consultat doar când localStorage lipsește sau e corupt.
 
 **Cum pornește `loadState()`** (trei căi, verificate cu `..\Tools\harness\verify-state.mjs`):
 nimic în storage → `seedInitialState()` = stare goală + `MODE.seedEmployee()` (angajatul-exemplu, ca
@@ -261,7 +297,7 @@ mai scrie peste `ORG_KEY` dacă acesta există deja.
 ## Versionare + changelog
 
 `APP_VERSION` (format `VYYYY.MM.N`) și `CHANGELOG[APP_VERSION]` — ambele manuale, în
-`index.html` lângă top. La fiecare schimbare vizibilă pt. user: bump `APP_VERSION`,
+`src/modes/<mod>.js` (versiuni independente pe mod). La fiecare schimbare vizibilă pt. user: bump `APP_VERSION`,
 adaugă un entry nou în `CHANGELOG`. Popup-ul de changelog (`checkVersion()`) se declanșează
 când `localStorage[VERSION_KEY] !== APP_VERSION` — **cheile trebuie să fie identice**
 (am avut odată un typo: `CHANGELOG['V2026.06.16']` vs `APP_VERSION='V2026.06.1'` → popup
@@ -273,12 +309,12 @@ cu 1 la fiecare bump din aceeași lună. (Corectat pe 2026-09-16: `MM` rămăses
 timp de mai multe sesiuni, deși eram deja în septembrie — bump-urile anterioare doar
 incrementaseră `N` fără să actualizeze luna.)
 
-`COMMIT_COUNT` (în `js/core.js`, afișat în footer lângă versiune) se auto-actualizează la fiecare commit
+`COMMIT_COUNT` (în `src/core/app-core.js` + bundle-urile `dist/app-exploatare.js`/`app-dispecer.js`/`app-dedl.js`, afișat în footer lângă versiune) se auto-actualizează la fiecare commit
 via git hook `.githooks/pre-commit` (activat prin `git config core.hooksPath .githooks`
 — setare locală, trebuie rulată o dată pe orice clone nou).
 
 **Manualul face parte din schimbare.** Orice cifră vizibilă care se schimbă în cod (normă, ore pe tură,
-limite de odihnă/serii, valori de tură noi) trebuie reflectată și în `js/manual-<mod>.js`, iar ștergerea
+limite de odihnă/serii, valori de tură noi) trebuie reflectată și în `src/manuals/<mod>.js`, iar ștergerea
 sau adăugarea unei valori cere și intrare în lista din manual. Testul de instantanee prinde doar când
 manualul se SCHIMBĂ (hash pe `help-modal`), nu când rămâne în urmă — de aceea `node verify-manual.mjs`
 compară textul manualului cu ce calculează aplicația (normă/zi, oct/ian/an, `T1+T4`, 11h, 4 zile,
@@ -327,7 +363,7 @@ lunii, oricâte modificări pe lună).
   funcție de paritatea zilei, ca să nu se stabilizeze un singur echipaj mereu pe aceeași
   tură.
 
-## Algoritmul de generare Exploatare — 4 moduri (`state.genMode`)
+## Algoritmul de generare Exploatare — 6 moduri (`state.genMode`)
 
 - `full` — T1/T2 + T1A/T2A alocate automat
 - `t12` (**implicit**) — doar T1/T2 automat, T1A/T2A rămân manuale
@@ -360,7 +396,7 @@ ciclu la ziua curentă.
 restul (echipaj gol sau echipaj cu 1 singur membru rămas) în `individuals`.
 
 **Trei probleme structurale găsite și fixate** (toate în `assignRotationShifts`,
-`index.html` ~linia 1137):
+`src/modes/exploatare.js`):
 
 1. **Coliziune inevitabilă la 5+ echipaje/grup** — `ROTATION` are simetrie de perioadă 4
    (T1/T2/L se repetă, doar T1A/T2A diferă între prima și-a doua jumătate a ciclului).
@@ -462,7 +498,7 @@ grav, doi orfani din echipaje DIFERITE puteau ajunge să lucreze pe **ture difer
 zi** (unul T1, altul T2) — nu doar inechitabil, ci nerealist (electricienii nu lucrează
 singuri). Găsit de user pe date reale (captură cu 3 echipaje, unul cu CO parțial).
 
-**Fix, aplicat în TOATE cele 4 moduri**: cei rămași fără pereche într-o zi (CO/CM pe partener,
+**Fix, aplicat în TOATE cele 6 moduri**: cei rămași fără pereche într-o zi (CO/CM pe partener,
 sau angajat fără echipaj setat deloc) sunt împerecheați TEMPORAR între ei, determinist după id
 (primii doi din listă formează o pereche, următorii doi alta, ș.a.m.d.; ultimul rămâne solo
 dacă numărul e impar). Perechea temporară e tratată de restul algoritmului exact ca un echipaj
@@ -693,17 +729,18 @@ sus), nu cu `?cb=...`.
 `package.json`, un config JSON sau un fixture de test `.json`, git îl va ignora **silențios**
 (fără eroare, fără avertisment la `git add`), iar fișierul nu va ajunge în commit.
 
-Remediu, la momentul respectiv: excepție explicită în `.gitignore`, în ordinea corectă
-(excepția după regula generală, altfel nu are efect):
+Acum există deja excepții explicite pentru `package.json`, `package-lock.json` și
+`tests/baseline-*.json`, în ordinea corectă (excepția după regula generală):
 
 ```
 *.json
 !package.json
+!package-lock.json
+!tests/baseline-*.json
 ```
 
-Sau, mai curat, înlocuirea regulii generale cu una țintită (ex. `/exports/`, `grafic-*.json`).
-În repo există deja o excepție pentru `tests/baseline-*.json` (baseline-urile testului de instantanee
-sunt versionate, ca `compareSnapshot()` să meargă pe orice clone).
+Orice alt JSON nou (fixture, config) are nevoie de propria excepție; alternativ, regula generală
+poate fi înlocuită cu una țintită (ex. `/exports/`, `grafic-*.json`).
 De verificat cu `git check-ignore -v <fișier>` — dar **atenție**: `check-ignore` raportează și
 fișierele urmărite deja (tracked), deci un rezultat pozitiv nu înseamnă neapărat că fișierul
 e exclus din commit.
@@ -713,7 +750,7 @@ e exclus din commit.
 `core.hooksPath` e **dezactivat** în clonele de pe mașina asta (sandbox-ul Windows blochează
 `sh.exe`, prin care Git rulează hook-urile — vezi `PJ\README.md`). Consecințe:
 
-- Un commit **nu** mai modifică singur `COMMIT_COUNT` din `js/core.js`; ce stagezi e exact ce
+- Un commit **nu** mai modifică singur `COMMIT_COUNT` din `src/core/app-core.js`; ce stagezi e exact ce
   se commit-ește, fără surprize.
 - Ca footer-ul aplicației (`#commit`) să rămână corect, `COMMIT_COUNT` se incrementează manual
   în același commit, cu numărul commit-ului care urmează: `git rev-list --count HEAD` + 1.

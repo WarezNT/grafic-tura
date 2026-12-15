@@ -10,6 +10,11 @@ Thumbs.db
 # Date locale
 delgaz.png
 *.json
+!package.json
+!package-lock.json
+node_modules/
+.npm-cache/
+*.log
 # ...dar baseline-urile testului de instantanee SUNT versionate, ca testul să meargă pe orice clone.
 # (excepția trebuie să vină DUPĂ regula generală, altfel nu are efect)
 # Fără `_` la început: GitHub Pages (Jekyll) nu publică fișierele care încep cu `_`.

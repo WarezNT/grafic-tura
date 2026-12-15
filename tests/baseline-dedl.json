@@ -1,177 +1,177 @@
 {
   "d-n5-oct": {
-    "sched": "d53c9fed",
+    "sched": "8708df55",
     "head": "2756d7cc",
-    "body": "9c6b3346",
-    "sum": "f9e2f5c4",
-    "legend": "4ed3d3e2",
+    "body": "4f5dd441",
+    "sum": "cf1a7899",
+    "legend": "4b84d86",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "576e6999"
+    "consemn": "b409dba"
   },
   "d-n7-nov-co": {
-    "sched": "a32e1e99",
+    "sched": "486a6851",
     "head": "fffcb771",
-    "body": "be897ad2",
-    "sum": "6e4914d0",
-    "legend": "c5ecae21",
+    "body": "8782efb1",
+    "sum": "ae084377",
+    "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "811c9dc5",
+    "gap": "ae98e4cc",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "862caf09"
+    "consemn": "5fa6e691"
   },
   "d-n8-dec": {
-    "sched": "ddc72096",
+    "sched": "d7046ea6",
     "head": "44d8e8ce",
-    "body": "1b37a858",
-    "sum": "dfd870e2",
-    "legend": "eb3a5d6a",
+    "body": "3830ca9b",
+    "sum": "6ba12a46",
+    "legend": "c036f896",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "bfe4f39c"
+    "consemn": "5238faf3"
   },
   "d-n4-gaps": {
-    "sched": "66186cc6",
+    "sched": "3dcee02f",
     "head": "fffcb771",
-    "body": "2ce4e0c3",
-    "sum": "2742ae7a",
-    "legend": "c5ecae21",
+    "body": "d6145e56",
+    "sum": "9a78fb63",
+    "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "e14ae79c",
+    "gap": "146f353a",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "61ac90a7"
+    "consemn": "321e751b"
   },
   "d-chain-q4": {
-    "sched": "6a352a6d",
+    "sched": "60364cf3",
     "head": "44d8e8ce",
-    "body": "31ca2820",
-    "sum": "a7fd4b6f",
-    "legend": "eb3a5d6a",
+    "body": "62def1c1",
+    "sum": "e3d80eae",
+    "legend": "c036f896",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "74075e5b"
+    "consemn": "aa66298b"
   },
   "d-pinned": {
-    "sched": "9aed8df5",
+    "sched": "f13eef0d",
     "head": "fffcb771",
-    "body": "722c9579",
-    "sum": "1de75904",
-    "legend": "c5ecae21",
+    "body": "d8341190",
+    "sum": "60717987",
+    "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "c7b58067",
+    "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "8c715bff"
+    "consemn": "fbfc34f0"
   },
   "d-pinned-clear": {
-    "sched": "9aed8df5",
+    "sched": "f13eef0d",
     "head": "fffcb771",
-    "body": "722c9579",
-    "sum": "1de75904",
-    "legend": "c5ecae21",
+    "body": "d8341190",
+    "sum": "60717987",
+    "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "c7b58067",
+    "gap": "811c9dc5",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "8c715bff"
+    "consemn": "fbfc34f0"
   },
   "d-dups": {
-    "sched": "dfe227db",
+    "sched": "491d3cef",
     "head": "fffcb771",
-    "body": "8cc2d73e",
-    "sum": "1fbe9e87",
-    "legend": "c5ecae21",
+    "body": "3602cd09",
+    "sum": "6045a590",
+    "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "abf99e11",
     "sig": "431dd1ee",
     "title": "23e6762e",
-    "consemn": "862caf09"
+    "consemn": "968f7ad2"
   },
   "d-org-custom": {
-    "sched": "dc75c01b",
+    "sched": "8edcc63b",
     "head": "fffcb771",
-    "body": "753944ea",
-    "sum": "36432867",
-    "legend": "c5ecae21",
+    "body": "425d0899",
+    "sum": "fdd86168",
+    "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "d0d46b73",
     "title": "74efd4be",
-    "consemn": "130f778"
+    "consemn": "48291a3a"
   },
   "d-modals": {
-    "org": "c8ec5a6f",
-    "add": "4a38c8c6",
-    "edit": "3130061a",
-    "changelog": "1f60264e",
-    "help": "56ce37da"
+    "org": "55ace85b",
+    "add": "c9a7a5ae",
+    "edit": "cb304787",
+    "changelog": "47c52cbf",
+    "help": "ba40ab9a"
   },
-  "d-n7-nov:xlsx": "cd6ed37f",
-  "d-n7-nov-co:xlsx": "cd6ed37f",
+  "d-n7-nov:xlsx": "2b2b0b9a",
+  "d-n7-nov-co:xlsx": "63bc63d4",
   "actions": {
     "add": {
-      "st": "698b8808",
+      "st": "358a5e00",
       "msg": "805391c1",
       "last": "28cb5d8e"
     },
     "addEmpty": "754178ec",
     "edit": {
-      "st": "f0cdae4b",
+      "st": "e06fc9b3",
       "msg": "e8153028"
     },
     "leaveCO": {
-      "st": "1c7da4e9",
-      "msg": "8e68bfbc"
+      "st": "d49437d3",
+      "msg": "7b6521b4"
     },
     "leaveCM": {
-      "st": "56e9017d",
-      "msg": "ea3f6bee"
+      "st": "6cd19d4b",
+      "msg": "588da9f7"
     },
     "leaveBad": "65392274",
     "cell": {
-      "st": "da8674f9",
+      "st": "1bb1b206",
       "td": "c3cdcc21",
-      "sum": "dbfd0224"
+      "sum": "ab5cd917"
     },
     "del": {
-      "st": "c431ebf4",
+      "st": "e859e140",
       "msg": "6a5dcfb5",
-      "tbl": "2ff3abc2"
+      "tbl": "407a9198"
     },
     "clear": {
-      "st": "c17a4f4f",
+      "st": "ac418e78",
       "msg": "f339e72a"
     },
     "step": {
-      "st": "f92a3242",
+      "st": "230a40a6",
       "msg": "68aa7625"
     },
-    "exportFull": "95256686",
-    "exportMonth": "7120e5c",
+    "exportFull": "a1ef4355",
+    "exportMonth": "3973f821",
     "importFull": {
-      "st": "c9e68e49",
+      "st": "a97b4d75",
       "same": false,
       "msg": "eecf08c5"
     },
     "importMonth": {
-      "st": "c9e68e49",
+      "st": "a97b4d75",
       "msg": "1b805c85"
     },
     "importBad": "1c6f9524",
     "importEmps": {
       "added": 1,
-      "st": "b1d793a6",
+      "st": "a9f555ca",
       "msg": "8df55bb8"
     },
-    "orgModal": "c8ec5a6f",
+    "orgModal": "55ace85b",
     "orgSaved": {
       "sub": "812283ac",
       "sig": "431dd1ee",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "d7e6194d",
-    "len": 106320
+    "hash": "397fbc07",
+    "len": 106919
   }
 }

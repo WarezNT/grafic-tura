@@ -12,6 +12,7 @@ async function runSnapshot() {
   const modeId = (typeof MODE !== 'undefined' && MODE.id) ? MODE.id
     : (typeof assignDispecerShifts === 'function' ? 'dispecer' : 'exploatare');
   const isDisp = modeId !== 'exploatare';
+  const isDedl = modeId === 'dedl';
   const P = n => String(n).padStart(2, '0');
   window.confirm = () => true;
   const $ = id => document.getElementById(id);
@@ -43,6 +44,7 @@ async function runSnapshot() {
     if (state.extraHours) state.extraHours = {};
     if (state.versions) state.versions = [];
     if (state.finalVersions) state.finalVersions = {};
+    state.lastEmployeeId = emps.reduce((m, e) => Number.isInteger(e.id) ? Math.max(m, e.id) : m, 0);
     genCOCM = {}; genDay = 0; genStats = null;
   };
 
@@ -118,8 +120,11 @@ async function runSnapshot() {
     await excelHash('e-t12-sep');
   } else {
     // ---------------- DISPECER ----------------
-    const mk = n => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: 'D' + (i + 1), category: 'dispecer' }));
-    const co = (y, m, id, ds, v = 5) => ds.forEach(d => { const k = y + '-' + P(m) + '-' + P(d); state.schedule[k] = state.schedule[k] || {}; state.schedule[k][id] = v; });
+    const mk = n => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: 'D' + (i + 1), category: isDedl ? 'dedl' : 'dispecer' }));
+    const co = (y, m, id, ds, v = 5) => {
+      const val = isDedl ? (v === 6 ? 12 : v === 5 ? 13 : v) : v;   // DEDL: C=13 (CO), B=12 (CM)
+      ds.forEach(d => { const k = y + '-' + P(m) + '-' + P(d); state.schedule[k] = state.schedule[k] || {}; state.schedule[k][id] = val; });
+    };
     const run = (name, n, y, m, pre) => { reset(mk(n)); if (pre) pre(); gen(y, m); snapUI(name); };
     run('d-n5-oct', 5, 2026, 10);
     run('d-n7-nov-co', 7, 2026, 11, () => { co(2026, 11, 3, [10, 11, 12]); co(2026, 11, 5, [20, 21], 6); });
@@ -128,9 +133,10 @@ async function runSnapshot() {
     reset(mk(7)); co(2026, 10, 2, [5, 6, 7]); gen(2026, 10); gen(2026, 11); gen(2026, 12); snapUI('d-chain-q4');
     // ture fixate manual (pin): se pastreaza la generare si la Curata + regenerare
     reset(mk(7));
-    state.pinned = { '2026-11-10': { 1: 4 }, '2026-11-12': { 2: 1 } };
-    state.schedule['2026-11-10'] = { 1: 4 };
-    state.schedule['2026-11-12'] = { 2: 1 };
+    const pinA = isDedl ? 2 : 4, pinB = isDedl ? 3 : 1;
+    state.pinned = { '2026-11-10': { 1: pinA }, '2026-11-12': { 2: pinB } };
+    state.schedule['2026-11-10'] = { 1: pinA };
+    state.schedule['2026-11-12'] = { 2: pinB };
     gen(2026, 11); snapUI('d-pinned');
     clearSchedule(); gen(2026, 11); snapUI('d-pinned-clear');
     // dubluri introduse manual -> avertisment
@@ -150,7 +156,7 @@ async function runSnapshot() {
     const status = () => ($('status') ? $('status').textContent : '');
     const A = {};
     const fresh = () => {
-      if (isDisp) { reset(Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: 'D' + (i + 1), category: 'dispecer' }))); gen(2026, 11); }
+      if (isDisp) { reset(Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: 'D' + (i + 1), category: isDedl ? 'dedl' : 'dispecer' }))); gen(2026, 11); }
       else {
         const e = []; let id = 1;
         ['urban', 'rural'].forEach(c => { for (let i = 0; i < 3; i++) { const cr = (c === 'urban' ? 'U' : 'R') + (i + 1); for (let j = 0; j < 2; j++) e.push({ id: id++, name: cr + '-' + j, category: c, functia: 'emitent', crew: cr, forced8: false, crewOverrides: {} }); } });
@@ -173,22 +179,22 @@ async function runSnapshot() {
     if (!isDisp) { $('modal-emp-fn').value = 'admitent'; }
     saveModalEmployee(); A.edit = { st: stateHash(), msg: hash(status()) };
     // 4) CO pe interval (CO apoi CM)
-    fresh(); openEditModal(3); $('leave-from').value = '2026-11-09'; $('leave-to').value = '2026-11-14'; $('leave-type').value = '5'; applyLeaveInterval();
+    fresh(); openEditModal(3); $('leave-from').value = '2026-11-09'; $('leave-to').value = '2026-11-14'; $('leave-type').value = isDedl ? '13' : '5'; applyLeaveInterval();
     A.leaveCO = { st: stateHash(), msg: hash(status()) };
-    $('leave-from').value = '2026-11-18'; $('leave-to').value = '2026-11-20'; $('leave-type').value = '6'; applyLeaveInterval(); closeModal();
+    $('leave-from').value = '2026-11-18'; $('leave-to').value = '2026-11-20'; $('leave-type').value = isDedl ? '12' : '6'; applyLeaveInterval(); closeModal();
     A.leaveCM = { st: stateHash(), msg: hash(status()) };
     // intervale invalide
     openEditModal(3); $('leave-from').value = '2026-11-20'; $('leave-to').value = '2026-11-10'; applyLeaveInterval(); A.leaveBad = hash(status()); closeModal();
     // 5) schimbare manuală a unei celule
     fresh(); render();
     const sel = [...document.querySelectorAll('#table-body select')][5];
-    const m = sel.getAttribute('onchange').match(/onShiftChange\('([^']+)',(\d+),this\)/);
-    sel.value = '2'; onShiftChange(m[1], +m[2], sel);
+    sel.value = '2';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
     A.cell = { st: stateHash(), td: hash(sel.parentElement.className), sum: hash($('summary').innerHTML) };
     // 6) ștergere angajat
     fresh(); modalEmpId = state.employees[1].id; deleteModalEmployee(); A.del = { st: stateHash(), msg: hash(status()), tbl: hash($('table-body').innerHTML) };
     // 7) curăță luna (păstrează CO/CM)
-    fresh(); openEditModal(1); $('leave-from').value = '2026-11-05'; $('leave-to').value = '2026-11-07'; $('leave-type').value = '5'; applyLeaveInterval(); closeModal();
+    fresh(); openEditModal(1); $('leave-from').value = '2026-11-05'; $('leave-to').value = '2026-11-07'; $('leave-type').value = isDedl ? '13' : '5'; applyLeaveInterval(); closeModal();
     state.currentYear = 2026; state.currentMonth = 11; $('sel-year').value = 2026; $('sel-month').value = 11;
     clearSchedule(); A.clear = { st: stateHash(), msg: hash(status()) };
     // 8) pas cu pas vs total, regenerare cu CO

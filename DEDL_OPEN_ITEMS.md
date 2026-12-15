@@ -171,8 +171,9 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 
 **Acum:**
 - 4 coduri/zi: T4 (din T1 de ieri), T1, T2, T3; T5–T8 manuale;
-- 5–7 oameni: alocare echilibrată; simulările anuale recente au dat 0 probleme la 5, 6 și 7;
-- T4 se rotește după numărul de nopți; odihnă 11h, max 4 zile la rând;
+- 5–6 oameni fără absențe/fixări: ciclu determinist T1→T4→liber→T3→T2; 7+ oameni: alocare echilibrată;
+- T4 cuplat cu T1; odihnă 11h, max 4 zile la rând; testat 2026 la 5–7 oameni în `verify-dedl.mjs`
+  (0 goluri, 0 încălcări de odihnă/serie, 0 T4→tură și 0 C3→T1);
 - codul 4 nu contează ca zi lucrată în serie (este ziua de după noapte).
 
 **De decis:**
@@ -197,27 +198,29 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 
 ### 9. Import/export și backup
 
-**Acum:** DEDL folosește valori numerice 1–17; workbook-ul folosește litere pentru absențe.
+**Acum:** DEDL folosește valori numerice 1–19; workbook-ul folosește litere pentru absențe.
+Consemnul și „Alte ore” intră deja în exportul de lună/backup, iar versiunile în backupul complet.
 Setările de sărbători stau separat în `graficTura_sarbatori`, **nu** în backup-ul JSON al aplicației.
 
 **De decis:**
 - [ ] Import direct din grila Excel/workbook?
 - [ ] Export coduri ca litere (C/B/...) sau ca numere?
-- [ ] `C1/C3` și „Alte ore” intră în export?
+- [x] `C1/C3` și „Alte ore” intră în export? — da, deja incluse în exportul de lună și backup.
 - [ ] Setările de sărbători intră în backup/export complet?
 
 ### 10. Versiuni Estimat / Final, aprobări, plată ture
 
 **Sursa:** VBA are `dbest`/`dbfin`, `FormSalvModif`, `FormPlataTurSup`, status/revision.
-**Acum:** avem doar `state.schedule` + `generatedMonths`, fără versiuni Estimat/Final,
-aprobări sau plata turelor suplimentare.
+**Acum:** versionarea este implementată (`state.versions`, `finalVersions`, snapshot auto,
+Excel/export „Estimativ” sau „Final vN”); lipsesc aprobările/revision workflow și plata turelor
+suplimentare.
 
 ### 11. Consemn cu calendare diferite
 
 **Acum:** acoperirea de consemn a zilei este „weekend-style” dacă ziua este sărbătoare pentru
 cel puțin un angajat. C1/C2/C1-C3 pot fi alocate doar angajaților care consideră ziua
 sărbătoare; C3 oricui. Dacă niciun disponibil nu are calendarul potrivit, pot rămâne goluri
-(semnalizate).
+ (fără avertisment dedicat sub tabel).
 
 **De decis:**
 - [ ] Acceptăm această regulă sau acoperirea C1/C2/C3 se face după sărbătorile legale
@@ -227,13 +230,14 @@ sărbătoare; C3 oricui. Dacă niciun disponibil nu are calendarul potrivit, pot
 
 ## Note tehnice actuale
 
-- Fișiere principale: `modes/dedl.js`, `js/sarbatori.js`, `js/core.js`, `sarbatori.html`,
-  `js/sarbatori-page.js`, `js/manual-dedl.js`.
+- Fișiere principale: `src/modes/dedl.js`, `src/core/domain/holidays.js`/`dates.js`, `src/core/app-core.js`, `sarbatori.html`,
+  `src/pages/sarbatori-page.js`, `src/manuals/dedl.js`.
 - Chei: `graficTura_dedl`, `graficTura_dedl_org`, `graficTura_dedl_version`,
   `graficTura_sarbatori`; DB `GraficTuraDedlDB` / `main_dedl`. „Alte ore” stau în
   `state.extraHours` (inclus în backup-ul complet și în exportul lunii).
 - `dedlSchema: 4`; statele DEDL vechi se golesc o singură dată la migrare.
-- Teste: `probe.mjs` (85/85), `make-baseline.mjs --verify` (0 diferențe), simulări anuale
-  DEDL (0 probleme la 5–7 oameni), pagină sărbători și calendar per angajat testate;
+- Teste: `probe.mjs` (85/85, Exploatare + Dispecer), `verify-dedl.mjs` (statistici, consemn,
+  importuri, generator 5–7 oameni pe anul 2026, echitate), `make-baseline.mjs --verify`
+  (0 diferențe), pagină sărbători și calendar per angajat testate;
   probă dedicată „Alte ore” (câmp, ore/±, normă/noapte/weekend/SLE neschimbate, Excel,
   export/import, păstrare la „Curăță” și regenerare).

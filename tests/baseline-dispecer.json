@@ -2,9 +2,9 @@
   "d-n5-oct": {
     "sched": "5aa1942d",
     "head": "77ba7c69",
-    "body": "f4555c13",
-    "sum": "3d83df43",
-    "legend": "6d42869f",
+    "body": "aa9d1d1b",
+    "sum": "533a256e",
+    "legend": "e757864b",
     "hol": "811c9dc5",
     "gap": "de275a1",
     "sig": "431dd1ee",
@@ -13,9 +13,9 @@
   "d-n7-nov-co": {
     "sched": "7adda32a",
     "head": "5722c40e",
-    "body": "c1a6d99c",
-    "sum": "b7657805",
-    "legend": "ee97d26",
+    "body": "cf1558f3",
+    "sum": "f6b5f80",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
@@ -24,9 +24,9 @@
   "d-n8-dec": {
     "sched": "59e5316a",
     "head": "91ef8177",
-    "body": "9208bd11",
-    "sum": "e40b8398",
-    "legend": "b338754b",
+    "body": "4ae7b22f",
+    "sum": "e56d2801",
+    "legend": "806436bf",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
@@ -35,9 +35,9 @@
   "d-n4-gaps": {
     "sched": "9dc1f699",
     "head": "5722c40e",
-    "body": "f28dc6b1",
-    "sum": "3912a43a",
-    "legend": "ee97d26",
+    "body": "86337251",
+    "sum": "a77d18a5",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "671a786",
     "sig": "431dd1ee",
@@ -46,9 +46,9 @@
   "d-chain-q4": {
     "sched": "31e171f9",
     "head": "91ef8177",
-    "body": "de0528b6",
-    "sum": "b2eeac14",
-    "legend": "b338754b",
+    "body": "bf627b31",
+    "sum": "dfbbcdd9",
+    "legend": "806436bf",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
     "sig": "431dd1ee",
@@ -57,9 +57,9 @@
   "d-pinned": {
     "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "f2774fb5",
-    "sum": "b930c535",
-    "legend": "ee97d26",
+    "body": "74b99082",
+    "sum": "1b3a001c",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "bc9c103c",
     "sig": "431dd1ee",
@@ -68,9 +68,9 @@
   "d-pinned-clear": {
     "sched": "94ce6fc2",
     "head": "5722c40e",
-    "body": "f2774fb5",
-    "sum": "b930c535",
-    "legend": "ee97d26",
+    "body": "74b99082",
+    "sum": "1b3a001c",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "bc9c103c",
     "sig": "431dd1ee",
@@ -79,9 +79,9 @@
   "d-dups": {
     "sched": "69d8734d",
     "head": "5722c40e",
-    "body": "7c2d8ce6",
-    "sum": "6a87149",
-    "legend": "ee97d26",
+    "body": "70320d81",
+    "sum": "b7a91938",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "a197c94a",
     "sig": "431dd1ee",
@@ -90,23 +90,23 @@
   "d-org-custom": {
     "sched": "220e8673",
     "head": "5722c40e",
-    "body": "10288916",
-    "sum": "c073fce3",
-    "legend": "ee97d26",
+    "body": "5cacfb4a",
+    "sum": "c0b64986",
+    "legend": "1f14d622",
     "hol": "811c9dc5",
     "gap": "de275a1",
     "sig": "d0d46b73",
     "title": "16a29c25"
   },
   "d-modals": {
-    "org": "c8ec5a6f",
-    "add": "ed8e2cb8",
-    "edit": "ff14172d",
-    "changelog": "442667a2",
-    "help": "339d6318"
+    "org": "55ace85b",
+    "add": "56c4fb24",
+    "edit": "2b01733a",
+    "changelog": "d9dca77d",
+    "help": "4b5efbc3"
   },
-  "d-n7-nov:xlsx": "182f609b",
-  "d-n7-nov-co:xlsx": "9d270d42",
+  "d-n7-nov:xlsx": "f15b8227",
+  "d-n7-nov-co:xlsx": "2fe0443a",
   "actions": {
     "add": {
       "st": "183b0ab8",
@@ -130,12 +130,12 @@
     "cell": {
       "st": "41c6c90f",
       "td": "c3cdcc21",
-      "sum": "e529f74e"
+      "sum": "574467f7"
     },
     "del": {
       "st": "87a9e155",
       "msg": "6a5dcfb5",
-      "tbl": "3e839f07"
+      "tbl": "7b9cbea7"
     },
     "clear": {
       "st": "f65f33c1",
@@ -145,8 +145,8 @@
       "st": "69021956",
       "msg": "68aa7625"
     },
-    "exportFull": "a04fd2f5",
-    "exportMonth": "7d30d89b",
+    "exportFull": "cf70c42e",
+    "exportMonth": "207b7b72",
     "importFull": {
       "st": "2a5b8e85",
       "same": false,
@@ -162,7 +162,7 @@
       "st": "7dbc001a",
       "msg": "8df55bb8"
     },
-    "orgModal": "c8ec5a6f",
+    "orgModal": "55ace85b",
     "orgSaved": {
       "sub": "812283ac",
       "sig": "431dd1ee",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "bbcb6561",
-    "len": 69391
+    "hash": "21e027fa",
+    "len": 69647
   }
 }

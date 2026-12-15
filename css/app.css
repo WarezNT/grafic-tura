@@ -108,6 +108,13 @@ td.hours.over{background:var(--hours-bad-bg);color:var(--hours-bad-text)}
 td.hours.ok{background:var(--hours-ok-bg);color:var(--hours-ok-text)}
 .summary{padding:12px 16px;background:var(--sum-bg);border-radius:8px;font-size:13px}
 .summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
+/* Tabelele de statistici au multe coloane. Cu `table-layout:fixed` (regula globala `table`)
+   toate primeau aceeasi latime, iar coloana cu numele ajungea la ~50px si afisa „Dis...”.
+   Auto layout + o latime minima pentru nume le face lizibile pe 1920px; pe ecrane mai inguste
+   tabelele se pot derula orizontal, iar prima coloana ramane lipita in stanga. */
+#sum-table,#sum-year{overflow-x:auto;max-width:100%}
+.stat-table{table-layout:auto}
+.stat-table th:first-child,.stat-table td:first-child{width:200px;min-width:200px}
 .emp-card{background:var(--card-bg);border:1px solid var(--border-light);border-radius:8px;padding:10px 12px}
 .emp-card.warn{border-color:#f9e154;background:#fffde7}
 .emp-card.bad{border-color:#e74c3c;background:#fde8e8}
@@ -257,9 +264,10 @@ td.emp-name-cell:hover{text-decoration:underline}
 }
 @media print{
   @page{size:A3 landscape;margin:1.2cm 1cm;@top-left{content:''}@top-center{content:''}@top-right{content:''}@bottom-left{content:''}@bottom-right{content:''}@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#555}}
-  body{background:#fff;padding:0;margin:0;font-size:11px}
+  body{background:#fff;padding:0;margin:0;font-size:11px;font-family:'Segoe UI','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',Roboto,sans-serif}
   #app{box-shadow:none;border-radius:0;padding:0;max-width:100%}
   .no-print,.no-print-hide,.controls,.summary .btn{display:none!important}
+  .summary,.summary *,.shift-pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .dark-toggle{display:none!important}
   .table-wrap{border:none;overflow:visible;border-radius:0;margin-bottom:0;width:100%}
   table{table-layout:fixed;width:100%;min-width:0;font-size:9pt;border-collapse:separate;border-spacing:1px}
@@ -381,4 +389,3 @@ td.emp-name-cell:hover{text-decoration:underline}
 [data-theme="dark"] .version-status-warn{background:#2e2400;color:#e8c65a;border-color:#5c4610}
 [data-theme="dark"] .version-badge.status-final{background:#0e2e1a;color:#4ccc80;border-color:#1a5c34}
 @media print{.versions-hint,.version-actions,.version-save,.version-edit{display:none!important}}
-
