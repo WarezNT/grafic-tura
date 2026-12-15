@@ -114,6 +114,9 @@ Statisticile și Excel au coloane separate:
 - **🌙 Noapte** — ore în intervalul 22:00–06:00 din ture (T1+T4).
 - **📅 Weekend** — orele lucrate în ture sâmbătă/duminică.
 - **🎉 Sărb. h** — orele lucrate în ture în sărbători legale.
+- **T1 fără T4** nu adaugă orele de noapte (rămâne 4h), iar **T4 fără T1** în ziua anterioară nu adaugă 6h;
+  pentru perechea validă T1+T4, weekend/sărbătoare se împart 6h în ziua T1 (4h + 2h) + 6h în ziua T4.
+- **Predare/preluare** și **Ture sărbători** numără doar turele T1–T8, nu activitățile de 6h.
 
 Consemnul (C1/C2/C3) se socotește **separat** și nu intră în aceste coloane, în Lucrate/normă/±
 sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii. Pentru T1+T4,

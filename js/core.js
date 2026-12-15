@@ -1090,7 +1090,8 @@ function holidayShiftsCount(empId, y, m) {
     const dk = dateKey(y, m, d);
     if (!holidaySet.has(dk)) continue;
     const v = state.schedule[dk] ? state.schedule[dk][String(empId)] : undefined;
-    if (MODE.isWorkShift(v)) count++;
+    const isTour = typeof MODE.isTourShift === 'function' ? MODE.isTourShift : MODE.isWorkShift;
+    if (isTour(v)) count++;
   }
   return count;
 }

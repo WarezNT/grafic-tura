@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.11';
+const APP_VERSION = 'V2026.12.12';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -38,6 +38,8 @@ const MODE = {
   snapshotLeaveValues: [12, 13, 15, 17],
   weekendExtendValues: [],               // VBA nu extinde automat concediul în weekend
   isWorkShift(v) { return v > 0 && (SHIFT_HOURS[v] || 0) > 0; },
+  // „Tură” propriu-zisă (T1–T8) — fără activitățile/absențele de 6h (I/Z/O/CFP/EMP/SSM).
+  isTourShift(v) { return v >= 1 && v <= 8 && (SHIFT_HOURS[v] || 0) > 0; },
   // Varianta B: validare la editare pentru turele fixate manual (pin). Întoarce lista de
   // încălcări; nucleul cere confirmarea explicită, apoi păstrează tura.
   validatePin(dk, empId, v) {
@@ -275,9 +277,11 @@ const MODE = {
     st.holidayHours = sp.holiday;
     st.nightWeekendHours = sp.nightWeekend;
     st.nightHolidayHours = sp.nightHoliday;
-    // SLE = 2 × ore SD + ore SL (formula din VBA); predare/preluare = 0,25h × număr ture.
+    // SLE = 2 × ore SD + ore SL (formula din VBA); predare/preluare = 0,25h × număr ture (T1–T8).
     st.sleHours = 2 * st.weekendHours + st.holidayHours;
-    st.handoverHours = Math.round(st.worked * 0.25 * 10) / 10;
+    let tourCount = 0;
+    for (const i of [1, 2, 3, 5, 6, 7, 8]) tourCount += st.counts[i] || 0;
+    st.handoverHours = Math.round(tourCount * 0.25 * 10) / 10;
   },
   table: {
     extraHeader: '',
@@ -501,7 +505,7 @@ const MODE = {
           + '<td style="color:#4a2c2c;font-weight:700">' + (sp.weekend || '—') + '</td>'
           + '<td style="color:var(--holiday-text);font-weight:700">' + (sp.holiday || '—') + '</td>'
           + '<td style="color:#5b2c6f;font-weight:700">' + ((2 * sp.weekend + sp.holiday) || '—') + '</td>'
-          + '<td style="color:var(--text-muted)">' + (Math.round((c.reduce((n, x, i) => n + (SHIFT_HOURS[i] > 0 ? x : 0), 0)) * 0.25 * 10) / 10 || '—') + '</td>'
+          + '<td style="color:var(--text-muted)">' + (Math.round(([1, 2, 3, 5, 6, 7, 8].reduce((n, i) => n + (c[i] || 0), 0)) * 0.25 * 10) / 10 || '—') + '</td>'
           + '</tr>';
       });
       return html + '</tbody></table>';
@@ -689,6 +693,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.12': {
+    title: 'Calcule verificate: T1/T4, predare și ture în sărbători',
+    items: [
+      { icon: '🌙', text: 'T1 fără T4 nu mai adaugă 2h de noapte la weekend/sărbători, iar T4 fără T1 nu mai adaugă 6h; T1+T4 se împarte corect 6h + 6h între zilele calendaristice.' },
+      { icon: '🔁', text: 'Predare/preluare și „Ture sărbători” numără doar turele T1–T8, nu activitățile de 6h (I/Z/O/CFP/EMP/SSM).' }
+    ]
+  },
   'V2026.12.11': {
     title: 'Consemnul se socotește separat',
     items: [
@@ -1056,12 +1067,24 @@ function consemnMonthStats(empId, y, m) {
 }
 
 // Orele lucrate într-o zi calendaristică din ture/activități — fără consemn (care se socotește separat).
-// Baza pentru pontajul de weekend/sărbătoare al orelor lucrate.
+// Baza pentru pontajul de weekend/sărbătoare al orelor lucrate. T1 are 4h ziua + 2h noapte (22–24) doar
+// dacă noaptea e validă (T4 în ziua următoare / continuare la sfârșit de lună); T4 are 6h (00–06) doar
+// după un T1 în ziua anterioară.
 function workedHoursOnDay(empId, dk) {
   let h = 0;
   const v = getShift(dk, empId) || 0;
-  (SHIFT_PARTS[v] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
-  if (v === 9 || v === 10 || v === 14 || v === 16 || v === 18 || v === 19) h += 6;   // I/Z/O/CFP/EMP/SSM = 6h lucrate, fără interval orar
+  if (v === 1) {
+    h += 4;                                      // T1 06:00–10:00
+    if (t1NightCredit(empId, dk)) h += 2;        // 22:00–24:00, doar dacă urmează T4 (noaptea T1+T4)
+  } else if (v === 4) {
+    const prevDk = prevDateKeyOf(dk);
+    const pv = getShift(prevDk, empId);
+    // 00:00–06:00 din noaptea de ieri; pe ziua 1 cu luna anterioară negenerată, T4 virtual continuă noaptea.
+    if (pv === 1 || (pv === null && dk.slice(8, 10) === '01' && !state.schedule[prevDk])) h += 6;
+  } else {
+    (SHIFT_PARTS[v] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
+    if (v === 9 || v === 10 || v === 14 || v === 16 || v === 18 || v === 19) h += 6;   // I/Z/O/CFP/EMP/SSM = 6h lucrate, fără interval orar
+  }
   return h;
 }
 
@@ -1496,7 +1519,7 @@ function holidayShiftsYear(empId, y, uptoMonth) {
   getLegalHolidaysFor(emp, y).forEach(h => {
     if (parseInt(h.date.slice(5, 7), 10) > uptoMonth) return;
     const v = (state.schedule[h.date] || {})[String(empId)];
-    if (MODE.isWorkShift(v)) n++;
+    if (MODE.isTourShift(v)) n++;
   });
   return n;
 }
