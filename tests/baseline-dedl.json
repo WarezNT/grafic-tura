@@ -111,8 +111,8 @@
     "org": "c8ec5a6f",
     "add": "4a38c8c6",
     "edit": "3130061a",
-    "changelog": "abcd967d",
-    "help": "68e2f5de"
+    "changelog": "afe74f",
+    "help": "abb85cb5"
   },
   "d-n7-nov:xlsx": "67dd1111",
   "d-n7-nov-co:xlsx": "67dd1111",
@@ -137,9 +137,9 @@
     },
     "leaveBad": "65392274",
     "cell": {
-      "st": "49b39360",
+      "st": "7f8a7694",
       "td": "c3cdcc21",
-      "sum": "357c77d5"
+      "sum": "5154e9fd"
     },
     "del": {
       "st": "46104374",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "9ebbb7d9",
-    "len": 105409
+    "hash": "e9e45042",
+    "len": 105562
   }
 }

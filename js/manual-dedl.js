@@ -245,7 +245,7 @@ MANUALS.dedl = {
           <p>Concediile B/C/ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. I/Z/O/CFP/EMP/SSM rămân activități de 6h lucrate.</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca absențele. La fixare aplicația verifică regulile — un singur dispecer pe tură principală, odihnă minimă 11h și max. 4 zile lucrate la rând — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
-          <p><strong>Legătura T1 ↔ T4:</strong> T1 fără cod 4 în ziua următoare sau codul 4 fără T1 în ziua anterioară produc avertismente la editare. Codul 4 rămâne selectabil manual pentru corecții, dar nu se fixează cu 📌.</p>
+          <p><strong>Legătura T1 ↔ T4:</strong> T4 rămâne cuplat cu T1 — poate fi pus doar aceleiași persoane care are T1 în ziua anterioară. Când fixezi un T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar când scoți T1, T4 rămas orfan se curăță automat. Dacă ziua următoare are deja altă tură la acea persoană, schimb-o mai întâi. Codul 4 nu se fixează cu 📌.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">📌 Mod de lucru cu ture fixate manual</div>

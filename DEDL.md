@@ -164,9 +164,11 @@ modulele în `js/versions.js`):
 - Marcajul „T4” de sub `T1` și din Excel apare doar când `T1` are efectiv noaptea
   (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii). În tabel este suprapus
   discret în colțul celulei, ca să rămână lizibil și pe chenarul de sărbătoare/weekend.
-- La editare apar avertismente pentru `T1` fără `4` mâine, `4` fără `T1` ieri și pentru
-  ruperea unei perechi `T1 ↔ 4`; modificarea se păstrează doar după confirmare.
-- Codul `4` rămâne selectabil manual, dar nu se fixează cu 📌.
+- `T4` rămâne cuplat cu `T1`: codul `4` poate fi pus doar aceleiași persoane care are `T1`
+  în ziua anterioară. Când se fixează un `T1`, `T4` din ziua următoare se mută automat pe
+  aceeași persoană; când se scoate `T1`, `T4` rămas orfan se curăță automat. Dacă ziua
+  următoare are deja altă tură la acea persoană, editarea este blocată până se schimbă ziua.
+- Codul `4` rămâne selectabil manual doar pentru perechea validă, dar nu se fixează cu 📌.
 - La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
   prima zi generată păstrează codul `4` „virtual” (0h, fără noapte în luna curentă).
 

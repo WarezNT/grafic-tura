@@ -1019,6 +1019,17 @@ function onShiftChange(dk, empId, sel) {
   const v = parseInt(sel.value);
   const existingRaw = getShift(dk, empId);
   const existing = existingRaw === null || existingRaw === undefined ? 0 : existingRaw;
+  // Blocare dură opțională per mod (nu se poate confirma) — ex. DEDL: T4 doar după T1 aceeași persoană.
+  if (typeof MODE.canChangeShift === 'function' && existing !== v) {
+    let block = '';
+    try { block = MODE.canChangeShift(dk, empId, v, existing) || ''; } catch (e) { console.warn('canChangeShift:', e); }
+    if (block) {
+      sel.value = existing;
+      sel.parentElement.className = sel.parentElement.className.replace(/\bshift-\d+\b/, 'shift-' + existing);
+      setStatus(block, 'warn');
+      return;
+    }
+  }
   const msgs = [];
   if (existing !== v && existing !== 0 && v !== 0) {
     msgs.push('Angajatul are deja tura ' + SHIFT_NAMES[existing] + ' în această zi. Schimbi în ' + SHIFT_NAMES[v] + '?');

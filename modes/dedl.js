@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.9';
+const APP_VERSION = 'V2026.12.10';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -77,24 +77,43 @@ const MODE = {
     if (run > MAX_CONSEC_DAYS) issues.push('serie de ' + run + ' zile lucrate la rând (maxim ' + MAX_CONSEC_DAYS + ')');
     return [...new Set(issues)];
   },
+  // Blocare dură: T4 rămâne legat de cuplul T1 → T4 (aceeași persoană, ziua următoare).
+  canChangeShift(dk, empId, v, existing) {
+    const eid = String(empId);
+    const prevDay = state.schedule[prevDateKeyOf(dk)];
+    const nextDay = state.schedule[nextDateKeyOf(dk)];
+    if (v === 4) {
+      if (prevDay && (prevDay[eid] || 0) !== 1) {
+        return 'T4 poate fi pus doar aceleiași persoane care are T1 în ziua anterioară.';
+      }
+    }
+    if (existing === 4 && v !== 4 && prevDay && (prevDay[eid] || 0) === 1) {
+      return 'T4 este legat de T1 din ziua anterioară — schimbă mai întâi T1 în L sau într-o altă tură.';
+    }
+    if (v === 1 && nextDay) {
+      const cur = nextDay[eid] || 0;
+      if (cur !== 0 && cur !== 4) {
+        return 'T1 cere T4 în ziua următoare, dar angajatul are ' + (SHIFT_NAMES[cur] || cur) + ' atunci — schimbă mai întâi ziua următoare.';
+      }
+    }
+    return '';
+  },
   // Avertizări la orice modificare manuală (nu doar la fixări): legătura T1 ↔ codul 4.
   // Nu blochează salvarea; nucleul cere confirmarea, apoi păstrează modificarea.
   validateShiftChange(dk, empId, v) {
     const issues = [];
     const existing = getShift(dk, empId) || 0;
-    const prevVal = getShift(prevDateKeyOf(dk), empId) || 0;
-    const nextVal = (state.schedule[nextDateKeyOf(dk)] || {})[String(empId)];
-    if (v === 1 && !t1HasNightWith(empId, dk, 1)) {
+    const prevDay = state.schedule[prevDateKeyOf(dk)];
+    const nextDay = state.schedule[nextDateKeyOf(dk)];
+    const nextVal = nextDay ? nextDay[String(empId)] : undefined;
+    if (v === 1 && !nextDay && !t1HasNightWith(empId, dk, 1)) {
       issues.push('T1 fără T4 în ziua următoare — se contorizează doar 4h, nu 12h.');
     }
-    if (v === 4 && prevVal !== 1) {
+    if (v === 4 && prevDay && !prevDay[String(empId)]) {
       issues.push('T4 fără T1 în ziua anterioară — 0h, nu adaugă ore de noapte.');
     }
     if (existing === 1 && v !== 1 && nextVal === 4) {
-      issues.push('Ziua următoare are T4 — rămâne fără T1, deci 0h și fără ore de noapte.');
-    }
-    if (existing === 4 && v !== 4 && prevVal === 1) {
-      issues.push('T1 din ziua anterioară rămâne fără T4 — se contorizează doar 4h, nu 12h.');
+      issues.push('Ziua următoare are T4 — se scoate automat, fiindcă nu mai există T1 în ziua anterioară.');
     }
     return issues;
   },
@@ -212,8 +231,27 @@ const MODE = {
   ],
   afterTableHead(y, m) { renderGapList(y, m); },
   adjustMonthHours(empId, y, m, hours) { return t1NightAdjust(empId, y, m, hours); },
-  afterShiftChange(dk, empId) {
-    if (!state.consemn) return false;
+  afterShiftChange(dk, empId, v) {
+    const eid = String(empId);
+    const nk = nextDateKeyOf(dk);
+    const nd = state.schedule[nk];
+    let pairChanged = false;
+    if (nd) {
+      if (v === 1) {
+        // T1 atrage automat T4 în ziua următoare pe aceeași persoană.
+        if ((nd[eid] || 0) !== 4) { nd[eid] = 4; pairChanged = true; }
+        // Curăță T4 orfan rămas la altcineva care nu are T1 în ziua curentă.
+        const today = state.schedule[dk] || {};
+        for (const other in nd) {
+          if (other !== eid && nd[other] === 4 && (today[other] || 0) !== 1) { nd[other] = 0; pairChanged = true; }
+        }
+      } else if (nd[eid] === 4) {
+        // Fără T1 ieri, T4 nu mai are pereche.
+        nd[eid] = 0; pairChanged = true;
+      }
+    }
+    if (pairChanged) saveState();
+    if (!state.consemn) return true;
     const cur = getConsemn(dk, empId);
     if (cur) {
       const allowed = consemnAllowedMasks(empId, dk, { weekend: isWeekendKey(dk), holiday: isHolidayKey(dk) });
@@ -641,6 +679,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.10': {
+    title: 'T4 rămâne cuplat cu T1',
+    items: [
+      { icon: '🌙', text: 'T4 poate fi pus doar aceleiași persoane care are T1 în ziua anterioară — nu mai poate fi atribuit altei persoane.' },
+      { icon: '🔗', text: 'Când fixezi un T1, T4 din ziua următoare se mută automat pe aceeași persoană; când scoți T1, T4 orfan se curăță automat.' }
+    ]
+  },
   'V2026.12.9': {
     title: 'Fără weekend liber legat + carduri corecte',
     items: [
