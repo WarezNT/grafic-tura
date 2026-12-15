@@ -242,7 +242,7 @@ MANUALS.dedl = {
           <div class="help-section-title">✏️ Editare pe celulă</div>
           <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1, T2, T3, T4, T5, T6, T7, T8, I, Z, N, B, C, O, ED, CFP, M, EMP, SSM</strong>. Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
           <p><strong>Rândul „↳ Consemn”</strong> are propriul dropdown: gol (fără consemn), C1, C2, C3 și C1/C3. Litera L rămâne doar pe rândul principal al dispecerului. În zilele lucrătoare e disponibil doar C3; în weekend și sărbători legale apar și C1, C2 și C1/C3 (16h). C1/C2, C2/C3 și C1/C2/C3 nu sunt oferite. Un consemn care s-ar suprapune peste tura normală nu este oferit; dacă schimbi tura astfel încât consemnul existent devine incompatibil, acesta este scos automat.</p>
-          <p>Concediile B/C/ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. I/Z/O/CFP/EMP/SSM rămân activități de 6h lucrate.</p>
+          <p>Concediile ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. <strong>CM (B) și CO (C) nu se planifică sâmbăta/duminica</strong>. <strong>Instruirea (I), EMP și SSM nu se planifică în weekend sau în zilele libere legale</strong> (opțiunile sunt ascunse și setarea este blocată). Z/O/CFP rămân activități de 6h lucrate.</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca absențele. La fixare aplicația verifică regulile — un singur dispecer pe tură principală, odihnă minimă 11h și max. 4 zile lucrate la rând — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
           <p><strong>Legătura T1 ↔ T4:</strong> T4 rămâne cuplat cu T1 — poate fi pus doar aceleiași persoane care are T1 în ziua anterioară. Când fixezi un T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar când scoți T1, T4 rămas orfan se curăță automat. Dacă ziua următoare are deja altă tură la acea persoană, schimb-o mai întâi. Codul 4 nu se fixează cu 📌.</p>
@@ -262,7 +262,7 @@ MANUALS.dedl = {
           <p>Click pe numele dispecerului → secțiunea <em>„Absență / instruire pe interval”</em>: alegi data de început, data de sfârșit și motivul (I, Z, N, B, C, O, ED, CFP, M, EMP sau SSM), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
           <ul class="help-list">
             <li>Suprascrie ce era setat înainte în acele zile.</li>
-            <li>B/C/ED/M pot acoperi și weekendul și reduc norma. I/Z/EMP/SSM se aplică doar în zilele lucrătoare; O/CFP/EMP/SSM sunt 6h lucrate.</li>
+            <li>ED/M pot acoperi și weekendul și reduc norma; CM (B) și CO (C) se aplică doar luni–vineri (weekendul este sărit). I/Z/EMP/SSM se aplică pe interval doar în zilele lucrătoare; Instruirea (I), EMP și SSM nu se planifică nici în zilele libere legale; O/CFP/EMP/SSM sunt 6h lucrate.</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
           </ul>

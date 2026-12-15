@@ -935,7 +935,9 @@ function applyLeaveInterval() {
   // UTC miezul nopții, iar getDate()/getMonth() locale pot da o zi în minus/plus în funcție de fus.
   const start = new Date(from + 'T00:00:00');
   const end = new Date(to + 'T00:00:00');
-  let count = 0, skippedWeekend = 0;
+  const empForLeave = state.employees.find(e => e.id === modalEmpId) || null;
+  const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
+  let count = 0, skippedWeekend = 0, skippedHoliday = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     // Tipurile din MODE.leaveSkipWeekend (ex. INST) nu sunt permise în weekend (aceeași regulă ca la
     // selecția manuală pe celulă) — se sare peste acele zile, fără să atingă ce era deja acolo.
@@ -943,6 +945,9 @@ function applyLeaveInterval() {
     // extensia automată de vineri).
     if (MODE.leaveSkipWeekend.includes(type) && (d.getDay() === 0 || d.getDay() === 6)) { skippedWeekend++; continue; }
     const dk = dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    // Tipurile din MODE.leaveSkipHoliday (ex. DEDL: Instruire/EMP/SSM) nu se planifică nici în
+    // zilele de sărbătoare legală ale angajatului.
+    if (skipHoliday.includes(type) && empForLeave && isHolidayForEmployee(empForLeave, dk)) { skippedHoliday++; continue; }
     if (!state.schedule[dk]) state.schedule[dk] = {};
     state.schedule[dk][String(modalEmpId)] = type;
     // Concediile/instruirea înlocuiesc și rândul secundar (ex. Consemn) — nu poți fi în CO/CM și consemn.
@@ -959,6 +964,7 @@ function applyLeaveInterval() {
   const typeLabel = MODE.leaveTypes[type] || String(type);
   let msg = 'Setat ' + typeLabel + ' pentru ' + count + ' zile (' + from + ' → ' + to + ').';
   if (skippedWeekend > 0) msg += ' (' + skippedWeekend + ' zile de weekend sărite — ' + typeLabel + ' nu e permis acolo)';
+  if (skippedHoliday > 0) msg += ' (' + skippedHoliday + ' zile de sărbătoare legală sărite — ' + typeLabel + ' nu e permis acolo)';
   setStatus(msg, 'success');
 }
 
@@ -1479,9 +1485,13 @@ function renderTable() {
         const cellTip = T.cellTip ? T.cellTip(emp, dk, v) : '';
         bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr(cellTip) + '"' : '') + '><select onchange="onShiftChange(\'' + dk + '\',' + (Number(emp.id) || 0) + ',this)">';
         const shiftOrder = Array.isArray(T.shiftOrder) ? T.shiftOrder : labels.map((_, i) => i);
+        const holidayForEmp = isHolidayForEmployee(emp, dk);
         for (const si of shiftOrder) {
           if (si < 0 || si >= labels.length) continue;
-          if (weekend && T.weekendHide.includes(si)) continue;
+          if (si !== displayV) {
+            if (weekend && T.weekendHide.includes(si)) continue;
+            if (holidayForEmp && Array.isArray(T.holidayHide) && T.holidayHide.includes(si)) continue;
+          }
           bhtml += '<option value="' + si + '"' + (si === displayV ? ' selected' : '') + '>' + labels[si] + '</option>';
         }
         bhtml += '</select><span class="print-shift shift-' + displayV + '">' + labels[displayV] + '</span>'

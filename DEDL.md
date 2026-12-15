@@ -62,6 +62,9 @@ cu codul 4. La granița de lună, T1 din ultima zi își păstrează noaptea în
 
 T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T3, T4).
 T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
+În VBA/Excel nu există reguli de alocare pentru T5–T8: codurile 5–8 apar doar la calculul orelor
+(5 = 4h, 6/7 = 6h, 8 = 8h; T5 intră și în totalul T5+T1) și `FormPlataTurSup` gestionează plata
+turelor suplimentare pe diferențe, nu plasarea lor în grafic.
 
 ## Generare
 
@@ -79,6 +82,10 @@ Cu **5 sau 6 dispeceri** și fără absențe/fixări, se folosește un ciclu det
 T1→T2→T3→T4→liber, ca acoperirea 24h și orele să fie egale. La 7+ dispeceri se folosește
 alocarea echilibrată (un ciclu fix de 7 zile s-ar alinia cu săptămâna și ar da weekenduri inegale).
 `rebalanceCoverage` completează apoi eventualele goluri T1–T4, fără să atingă T5–T8 sau absențele.
+
+Instruirea (`I`), `EMP` și `SSM` nu se planifică în weekend sau în zilele libere legale (nici
+manual din celulă, nici pe interval); opțiunile sunt ascunse în dropdown, iar setarea este blocată.
+`CM` (`B`) și `CO` (`C`) nu se planifică sâmbăta/duminica (nici manual, nici pe interval).
 
 ## Consemn
 

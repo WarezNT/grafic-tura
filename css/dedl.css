@@ -105,7 +105,7 @@ td.shift-19{background:#d4f1f4;color:#0b5563}
 /* Stilurile legendei pe coloane sunt comune, în css/app.css. */
 #holiday-list{display:none!important}   /* lista de sărbători e integrată în legendă */
 /* Rândul secundar de Consemn: lipit vizual de angajatul de deasupra. */
-tr.sub-row td{background:#fbfcfe;border-top:1px dashed var(--border);font-size:11px}
+tr.sub-row td{background:#fbfcfe;border-top:0;border-bottom:1px dashed #9fb0c4;font-size:11px}
 tr.sub-row td.sub-row-head{padding-left:18px;font-weight:700;color:var(--text-muted);white-space:nowrap;cursor:help}
 tr.sub-row td select{font-size:13px;font-weight:700}
 /* C1/C3 are nevoie de puțin mai mult loc în coloana îngustă de zi. */
@@ -118,7 +118,7 @@ td.cons-4{background:#aed6f1!important;color:#154360!important}
 td.cons-5{background:#c39bd3!important;color:#3b1f4a!important}
 td.cons-6{background:#1a5276!important;color:#fff!important}
 td.cons-7{background:#1b2631!important;color:#fff!important}
-[data-theme="dark"] tr.sub-row td{background:#191b22}
+[data-theme="dark"] tr.sub-row td{background:#191b22;border-bottom-color:#5b6b82}
 [data-theme="dark"] td.cons-0{background:#191b22!important;color:#8a93a8!important}
 [data-theme="dark"] td.cons-1{background:#2e1a48!important;color:#d090ff!important}
 [data-theme="dark"] td.cons-2{background:#173a28!important;color:#6cdb9a!important}

@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.13';
+const APP_VERSION = 'V2026.12.14';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -27,7 +27,8 @@ const MODE = {
   // date corupte NU îl primește — acolo trebuie să pornești de la zero, nu cu un om inventat.
   seedEmployee() { return { id: 1, name: 'Dispecer DEDL 1', category: 'dedl', easterCalendar: 'orthodox' }; },
   leaveTypes: { 9: 'I', 10: 'Z', 11: 'N', 12: 'B', 13: 'C', 14: 'O', 15: 'ED', 16: 'CFP', 17: 'M', 18: 'EMP', 19: 'SSM' },
-  leaveSkipWeekend: [9, 10, 18, 19],     // I/Z/EMP/SSM sunt activități de lucru, aplicate pe interval doar L–V
+  leaveSkipWeekend: [9, 10, 12, 13, 18, 19],  // I/Z/EMP/SSM și B/C (CM/CO) nu se planifică în weekend
+  leaveSkipHoliday: [9, 18, 19],         // Instruire/EMP/SSM nu se planifică nici în zile libere legale
   // VBA contorizează concediile în normă în orice zi (inclusiv weekend/sărbătoare), deci nu se sare nimic.
   weekendNoCount: [],
   leaveHoursPerDay() { return NORM_H_PER_DAY; },
@@ -82,6 +83,12 @@ const MODE = {
   // Blocare dură: T4 rămâne legat de cuplul T1 → T4 (aceeași persoană, ziua următoare).
   canChangeShift(dk, empId, v, existing) {
     const eid = String(empId);
+    if ([9, 18, 19].includes(v) && (isWeekendKey(dk) || MODE.isHolidayFor(empId, dk))) {
+      return 'Instruire, EMP și SSM nu se planifică în weekend sau în zilele libere legale.';
+    }
+    if ([12, 13].includes(v) && isWeekendKey(dk)) {
+      return 'CM (B) și CO (C) nu se planifică sâmbătă sau duminică.';
+    }
     const prevDay = state.schedule[prevDateKeyOf(dk)];
     const nextDay = state.schedule[nextDateKeyOf(dk)];
     if (v === 4) {
@@ -287,7 +294,8 @@ const MODE = {
     extraHeader: '',
     fixedCols: 4,
     leaveHeader: 'Absențe',
-    weekendHide: [],                 // concediile se pot trece și în weekend (ca în VBA)
+    weekendHide: [9, 12, 13, 18, 19], // Instruire/EMP/SSM și CM(B)/CO(C) nu se planifică în weekend
+    holidayHide: [9, 18, 19],        // Instruire/EMP/SSM nici în zilele libere legale
     weekendDisplayL: [],
     // Catalogul DEDL, în ordinea ID-urilor 1–8, apoi motivele de absență/activități 9–19.
     shiftOrder: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
@@ -693,6 +701,14 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.14': {
+    title: 'Restricții weekend/sărbători: Instruire, EMP, SSM, CM și CO',
+    items: [
+      { icon: '📅', text: 'Instruirea (I), EMP și SSM nu se mai pot planifica în weekend sau în zilele libere legale — nici manual din celulă, nici pe interval.' },
+      { icon: '🛌', text: 'CM (B) și CO (C) nu se mai pot planifica sâmbăta și duminica — nici manual, nici pe interval.' },
+      { icon: '🚫', text: 'Opțiunile sunt ascunse în dropdown, iar încercarea de setare este blocată cu mesaj.' }
+    ]
+  },
   'V2026.12.13': {
     title: 'Echitate doar pe orele lucrate',
     items: [

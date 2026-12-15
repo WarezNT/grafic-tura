@@ -67,6 +67,9 @@ apoi se regenerează baseline-urile și se rulează toate probele.
       când T1 are efectiv noaptea. La editare apar avertismente pentru T1 fără 4 mâine,
       4 fără T1 ieri și pentru ruperea unei perechi T1↔4; codul 4 rămâne selectabil manual,
       dar nu se fixează cu 📌.
+- [x] **Instruire / EMP / SSM doar în zile lucrătoare** — nu se planifică în weekend sau în
+      zilele libere legale (dropdown, editare directă și aplicare pe interval). **CM (B) și
+      CO (C)** nu se planifică sâmbăta/duminica.
 - [x] **Consemnul se socotește separat** — nu reprezintă ore lucrate: nu intră în Lucrate,
       normă, ±, Noapte, Weekend, Sărb. h sau SLE; apare separat pe carduri, în coloana
       „📟 Consemn” din statisticile lunii/anului și în Excel.
