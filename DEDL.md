@@ -102,6 +102,8 @@ Fiecare dispecer are un **rând secundar** (`state.consemn`), separat de `state.
 - **Calendare diferite:** C1/C2 se dau preferențial celor care consideră ziua sărbătoare;
   dacă nu există destui eligibili, un angajat disponibil poate prelua C1/C2 prin fallback,
   cu avertisment sub tabel. C3 rămâne permis oricui.
+- Dacă C3-ul de ieri este scos pentru că persoana are azi T1/T5, generatorul realocă
+  imediat C3-ul acelei zile unui angajat disponibil (fără a recalcula C1/C2 existente).
 - Generat automat, echilibrat după orele de consemn din an (toleranță 8h); pentru C1/C3 se
   preferă o persoană liberă în acea zi, apoi cea care termină o tură la începutul consemnului
   (`T3 → C3`, `T4` din ziua precedentă → `C1`).

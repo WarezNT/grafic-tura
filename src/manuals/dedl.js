@@ -117,6 +117,7 @@ const manual = {
             <li><strong>În zilele lucrătoare există doar C3.</strong> În <strong>weekend și sărbători legale</strong> se preferă <strong>C1/C3 + C2</strong>; dacă nu se poate, fallback la <strong>C1 + C3 + C2</strong> pe trei persoane.</li>
             <li><strong>Calendare de Paște diferite:</strong> C1/C2 se dau preferențial celor care consideră ziua sărbătoare. Dacă nu există destui angajați eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, iar sub tabel apare un avertisment.</li>
             <li>Consemnul se generează automat și se echilibrează după orele din an. Pentru C1/C3 se preferă o persoană liberă în acea zi; altfel se preferă cine termină o tură la începutul consemnului (T3 → C3, T4 din ziua precedentă → C1).</li>
+            <li>Dacă C3-ul unei zile este scos pentru că persoana are a doua zi T1/T5, C3-ul acelei zile este realocat automat unui angajat disponibil.</li>
             <li>Un consemn nu se suprapune peste tura normală; poate începe imediat după ea. <strong>Consemnul se socotește separat</strong>: orele de consemn nu intră în orele lucrate, normă, diferența ±, noapte, weekend, sărbători sau SLE.</li>
           </ul>
         </div>

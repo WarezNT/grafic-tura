@@ -81,7 +81,8 @@ apoi se regenerează baseline-urile și se rulează toate probele.
 ### Starea punctelor
 
 Toate punctele de decizie sunt închise: 1–5 rezolvate, 6–10 neaplicabile/ignorate,
-iar 11 rezolvat prin fallback cu avertisment.
+11 rezolvat prin fallback cu avertisment, iar 12 (C3 lipsă după curățarea zilei următoare)
+rezolvat.
 
 6. Reguli de generator: **nu se aplică** relaxarea pentru 4 oameni — în practică nu se
    lucrează niciodată cu 4 dispeceri; minimul este 5. T4 rămâne cuplat cu T1, iar
@@ -95,10 +96,12 @@ iar 11 rezolvat prin fallback cu avertisment.
     (aplicația este strict un instrument de planificare; versionarea existentă rămâne).
 11. Consemn cu calendare diferite — **rezolvat**: fallback C1/C2 pentru un angajat
     disponibil când nu există destui eligibili, cu avertisment sub tabel.
+12. C3 lipsă după curățarea zilei următoare — **rezolvat**: C3-ul zilei anterioare este
+    realocat automat când a fost scos pentru T1/T5 azi.
 
 ---
 
-## Detalii pe puncte deschise
+## Detalii pe puncte
 
 ### 1. „Alte ore” (`AH`) — REZOLVAT
 
@@ -240,6 +243,20 @@ avertisment sub tabel. C3 rămâne permis oricui.
 propriu și folosește fallback-ul doar când nu există niciunul; `renderGapList` afișează
 avertisamente pentru zilele cu fallback și pentru consemnul încă incomplet.
 
+### 12. C3 lipsă după generarea zilei următoare — REZOLVAT
+
+**Context:** cu 5 dispeceri, pe 2.11.2026 lipsea C3-ul; avertismentul nou de „Consemn
+incomplet” l-a semnalat.
+
+**Cauză:** C3-ul zilei `d` se aloca înainte de a se cunoaște T1/T5 din ziua `d+1`. La
+generarea zilei următoare, C3-ul persoanei care primește T1/T5 era scos, dar nu era realocat.
+
+**Fix:** după scoatere, `fillConsemnC3(prevDk)` realocă doar C3-ul lipsă al zilei anterioare,
+folosind graficul zilei curente; C1/C2 existente nu sunt modificate.
+
+**Verificat:** pentru 5, 6 și 7 dispeceri pe tot anul 2026 nu mai există zile fără C3;
+2.11.2026 are din nou C3.
+
 ---
 
 ## Note tehnice actuale
@@ -251,7 +268,8 @@ avertisamente pentru zilele cu fallback și pentru consemnul încă incomplet.
   `state.extraHours` (inclus în backup-ul complet și în exportul lunii).
 - `dedlSchema: 4`; statele DEDL vechi se golesc o singură dată la migrare.
 - Teste: `probe.mjs` (85/85, Exploatare + Dispecer), `verify-dedl.mjs` (statistici, consemn,
-  importuri, generator 5–7 oameni pe anul 2026, echitate, calendare mixte + fallback),
+  importuri, generator 5–7 oameni pe anul 2026, echitate, C3 acoperit zilnic, calendare
+  mixte + fallback),
   `make-baseline.mjs --verify`
   (0 diferențe), pagină sărbători și calendar per angajat testate;
   probă dedicată „Alte ore” (câmp, ore/±, normă/noapte/weekend/SLE neschimbate, Excel,

@@ -98,21 +98,21 @@
   "d-org-custom": {
     "sched": "8edcc63b",
     "head": "fffcb771",
-    "body": "425d0899",
-    "sum": "fdd86168",
+    "body": "3252010b",
+    "sum": "8b4eecc0",
     "legend": "f6882845",
     "hol": "811c9dc5",
-    "gap": "cfa86c3a",
+    "gap": "811c9dc5",
     "sig": "d0d46b73",
     "title": "74efd4be",
-    "consemn": "48291a3a"
+    "consemn": "20e7383b"
   },
   "d-modals": {
     "org": "55ace85b",
     "add": "c9a7a5ae",
     "edit": "cb304787",
-    "changelog": "a2830ce",
-    "help": "8eacbeb3"
+    "changelog": "9035445c",
+    "help": "1ce76146"
   },
   "d-n7-nov:xlsx": "2b2b0b9a",
   "d-n7-nov-co:xlsx": "63bc63d4",
@@ -139,12 +139,12 @@
     "cell": {
       "st": "1bb1b206",
       "td": "c3cdcc21",
-      "sum": "ab5cd917"
+      "sum": "d666de90"
     },
     "del": {
       "st": "e859e140",
       "msg": "6a5dcfb5",
-      "tbl": "407a9198"
+      "tbl": "e7a59d2c"
     },
     "clear": {
       "st": "ac418e78",
@@ -154,8 +154,8 @@
       "st": "230a40a6",
       "msg": "68aa7625"
     },
-    "exportFull": "a1ef4355",
-    "exportMonth": "3973f821",
+    "exportFull": "e8beccbb",
+    "exportMonth": "826799b3",
     "importFull": {
       "st": "a97b4d75",
       "same": false,
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "31f72280",
-    "len": 107171
+    "hash": "ad633633",
+    "len": 107315
   }
 }

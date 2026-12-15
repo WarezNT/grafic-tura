@@ -725,6 +725,7 @@
             <li><strong>În zilele lucrătoare există doar C3.</strong> În <strong>weekend și sărbători legale</strong> se preferă <strong>C1/C3 + C2</strong>; dacă nu se poate, fallback la <strong>C1 + C3 + C2</strong> pe trei persoane.</li>
             <li><strong>Calendare de Paște diferite:</strong> C1/C2 se dau preferențial celor care consideră ziua sărbătoare. Dacă nu există destui angajați eligibili, un angajat disponibil poate prelua C1/C2 prin fallback, iar sub tabel apare un avertisment.</li>
             <li>Consemnul se generează automat și se echilibrează după orele din an. Pentru C1/C3 se preferă o persoană liberă în acea zi; altfel se preferă cine termină o tură la începutul consemnului (T3 → C3, T4 din ziua precedentă → C1).</li>
+            <li>Dacă C3-ul unei zile este scos pentru că persoana are a doua zi T1/T5, C3-ul acelei zile este realocat automat unui angajat disponibil.</li>
             <li>Un consemn nu se suprapune peste tura normală; poate începe imediat după ea. <strong>Consemnul se socotește separat</strong>: orele de consemn nu intră în orele lucrate, normă, diferența ±, noapte, weekend, sărbători sau SLE.</li>
           </ul>
         </div>
@@ -1063,7 +1064,7 @@
   var STORAGE_KEY2 = "graficTura_dedl";
   var VERSION_KEY2 = "graficTura_dedl_version";
   var ORG_KEY2 = "graficTura_dedl_org";
-  var APP_VERSION2 = "V2026.12.17";
+  var APP_VERSION2 = "V2026.12.18";
   var DB_NAME2 = "GraficTuraDedlDB";
   var MODE2 = {
     id: "dedl",
@@ -1303,12 +1304,14 @@
     afterDay({ dk, day, year, month, emps }) {
       const prevDk = prevDateKeyOf(dk);
       const prevCons = state.consemn && state.consemn[prevDk];
+      let removedC3 = false;
       if (prevCons) {
         const today = state.schedule[dk] || {};
         (emps || state.employees).forEach((e) => {
           const eid = String(e.id);
           const v = today[eid] || 0;
           if ((v === 1 || v === 5) && prevCons[eid] & 4) {
+            removedC3 = true;
             const nm = prevCons[eid] & ~4;
             if (nm) prevCons[eid] = nm;
             else delete prevCons[eid];
@@ -1316,6 +1319,7 @@
         });
         if (!Object.keys(prevCons).length) delete state.consemn[prevDk];
       }
+      if (removedC3) fillConsemnC3(prevDk);
       rebalanceCoverage(dk, year, month, day);
       assignConsemnDay(dk, year, month, day);
     },
@@ -1835,6 +1839,12 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.18": {
+      title: "Consemn C3 completat după generarea zilei următoare",
+      items: [
+        { icon: "📟", text: "Când C3-ul unei zile este scos pentru că persoana are a doua zi T1/T5, aplicația realocă C3-ul acelei zile unui angajat disponibil, ca să nu rămână goluri artificiale." }
+      ]
+    },
     "V2026.12.17": {
       title: "Consemn cu calendare diferite",
       items: [
@@ -2297,6 +2307,32 @@
     }
     if (Object.keys(result).length) state.consemn[dk] = result;
     else delete state.consemn[dk];
+  }
+  function fillConsemnC3(dk) {
+    if (!state.consemn) state.consemn = {};
+    const existing = state.consemn[dk] || {};
+    if (state.employees.some((e) => (existing[String(e.id)] || 0) & 4)) return false;
+    const cands = state.employees.map((emp) => {
+      const eid = String(emp.id);
+      if ((existing[eid] || 0) !== 0) return null;
+      if (!consemnMaskLegal(emp.id, dk, 4)) return null;
+      const score = consemnMaskScore(emp.id, dk, 4);
+      if (score === Infinity) return null;
+      return {
+        id: emp.id,
+        eid,
+        score,
+        bucket: Math.floor(consemnHoursToDate(emp.id, dk) / 8),
+        fair: hoursToDate(emp.id, dk)
+      };
+    }).filter(Boolean);
+    if (!cands.length) return false;
+    const preferred = cands.filter((c) => c.score < 30);
+    const pool = preferred.length ? preferred : cands;
+    pool.sort((a, b) => a.bucket - b.bucket || a.score - b.score || a.fair - b.fair || a.id - b.id);
+    if (!state.consemn[dk]) state.consemn[dk] = {};
+    state.consemn[dk][pool[0].eid] = 4;
+    return true;
   }
   function onConsemnChange(dk, empId, sel) {
     let v = parseInt(sel.value, 10) || 0;
@@ -5122,7 +5158,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 160;
+  var COMMIT_COUNT = 161;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({

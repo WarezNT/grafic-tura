@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.17';
+const APP_VERSION = 'V2026.12.18';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -212,18 +212,23 @@ const MODE = {
     // din ziua precedentă — consemnul nu poate sta imediat înaintea turei.
     const prevDk = prevDateKeyOf(dk);
     const prevCons = state.consemn && state.consemn[prevDk];
+    let removedC3 = false;
     if (prevCons) {
       const today = state.schedule[dk] || {};
       (emps || state.employees).forEach(e => {
         const eid = String(e.id);
         const v = today[eid] || 0;
         if ((v === 1 || v === 5) && (prevCons[eid] & 4)) {
+          removedC3 = true;
           const nm = prevCons[eid] & ~4;
           if (nm) prevCons[eid] = nm; else delete prevCons[eid];
         }
       });
       if (!Object.keys(prevCons).length) delete state.consemn[prevDk];
     }
+    // C3-ul de ieri a fost alocat înainte de a cunoaște tura de azi. Dacă a fost scos
+    // pentru că persoana are azi T1/T5, realocăm C3-ul zilei de ieri cu informația nouă.
+    if (removedC3) fillConsemnC3(prevDk);
     rebalanceCoverage(dk, year, month, day);
     assignConsemnDay(dk, year, month, day);
   },
@@ -753,6 +758,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.18': {
+    title: 'Consemn C3 completat după generarea zilei următoare',
+    items: [
+      { icon: '📟', text: 'Când C3-ul unei zile este scos pentru că persoana are a doua zi T1/T5, aplicația realocă C3-ul acelei zile unui angajat disponibil, ca să nu rămână goluri artificiale.' }
+    ]
+  },
   'V2026.12.17': {
     title: 'Consemn cu calendare diferite',
     items: [
@@ -1296,6 +1307,33 @@ function assignConsemnDay(dk, year, month, day) {
 
   if (Object.keys(result).length) state.consemn[dk] = result;
   else delete state.consemn[dk];
+}
+
+// După curățarea C3-ului de ieri (C3 → nu T1/T5 azi), completează doar C3-ul lipsă.
+// Nu recalculează C1/C2 existente; folosește tura de azi, deja generată, pentru verificări.
+function fillConsemnC3(dk) {
+  if (!state.consemn) state.consemn = {};
+  const existing = state.consemn[dk] || {};
+  if (state.employees.some(e => (existing[String(e.id)] || 0) & 4)) return false;
+  const cands = state.employees.map(emp => {
+    const eid = String(emp.id);
+    if ((existing[eid] || 0) !== 0) return null;
+    if (!consemnMaskLegal(emp.id, dk, 4)) return null;
+    const score = consemnMaskScore(emp.id, dk, 4);
+    if (score === Infinity) return null;
+    return {
+      id: emp.id, eid, score,
+      bucket: Math.floor(consemnHoursToDate(emp.id, dk) / 8),
+      fair: hoursToDate(emp.id, dk)
+    };
+  }).filter(Boolean);
+  if (!cands.length) return false;
+  const preferred = cands.filter(c => c.score < 30);
+  const pool = preferred.length ? preferred : cands;
+  pool.sort((a, b) => a.bucket - b.bucket || a.score - b.score || a.fair - b.fair || a.id - b.id);
+  if (!state.consemn[dk]) state.consemn[dk] = {};
+  state.consemn[dk][pool[0].eid] = 4;
+  return true;
 }
 
 function onConsemnChange(dk, empId, sel) {
