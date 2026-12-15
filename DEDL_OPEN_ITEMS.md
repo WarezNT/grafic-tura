@@ -76,7 +76,7 @@ apoi se regenerează baseline-urile și se rulează toate probele.
 
 Numerotarea păstrează ordinea inițială a detaliilor; punctele 1–5 sunt rezolvate.
 
-6. Reguli de generator încă de confirmat (5–6 oameni, weekend liber, serii cu codul 4).
+6. Reguli de generator încă de confirmat (T4 manual, relaxarea la 4 oameni; weekendul liber legat a fost eliminat).
 7. `S` din foaia `Sarbatori` — doar marcaj legal sau și alt rol în pontaj?
 8. Fixture cu grila ianuarie 2027.
 9. Import/export compatibil cu workbook-ul + setările de sărbători în backup.
@@ -170,7 +170,7 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 - codul 4 nu contează ca zi lucrată în serie (este ziua de după noapte).
 
 **De decis:**
-- [ ] „Weekend liber legat” rămâne avertisment informativ sau devine regulă de alocare?
+- [x] „Weekend liber legat” — **eliminat**: nu mai există constrângere de alocare și nici avertisment sub tabel.
 - [ ] T4 se poate da manual altei persoane decât cea cu T1, sau doar cuplului T1→T4?
 - [ ] Relaxăm ceva dacă apar goluri la 4 oameni (sub minimul matematic)?
 

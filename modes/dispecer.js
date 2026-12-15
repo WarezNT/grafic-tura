@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dispecer_version';
 
 const ORG_KEY = 'graficTura_dispecer_org';
 
-const APP_VERSION = 'V2026.12.9';
+const APP_VERSION = 'V2026.12.10';
 
 const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -412,6 +412,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.10': {
+    title: 'Procent real pe carduri',
+    items: [
+      { icon: '📈', text: 'Cardurile afișează procentul real față de normă și când orele depășesc norma (ex. 154%), nu îl mai blochează la 100%.' }
+    ]
+  },
   'V2026.12.9': {
     title: 'Versionarea graficului',
     items: [

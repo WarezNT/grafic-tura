@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.8';
+const APP_VERSION = 'V2026.12.9';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -313,7 +313,8 @@ const MODE = {
       const pills = [];
       for (let i = 1; i <= 8; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
       for (let i = 9; i <= 19; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
-      [1, 2, 3].forEach(i => { if (st.consCounts && st.consCounts[i]) pills.push('<span class="shift-pill pill-c' + i + '">' + CONS_NAMES[i] + ' ×' + st.consCounts[i] + '</span>'); });
+      const consLabels = ['', 'C1', 'C2', 'C3'];
+      [1, 2, 3].forEach(i => { if (st.consCounts && st.consCounts[i]) pills.push('<span class="shift-pill pill-c' + i + '">' + consLabels[i] + ' ×' + st.consCounts[i] + '</span>'); });
       if (st.consHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Ore de consemn în luna afișată (8h pe consemn, C3 împărțit 2h+6h)">Consemn ' + st.consHours + 'h</span>');
       if (st.extraHours) pills.push('<span class="shift-pill" style="background:#F4ECF7;color:#6C3483;font-weight:700" data-tooltip="Ore adăugate manual pentru luna afișată. Intră doar în totalul de ore și în diferența față de normă; nu intră în normă, noapte, weekend, sărbători, SLE, predare sau consemn.">➕ Alte ore ' + st.extraHours + 'h</span>');
       if (st.nightHours) pills.push('<span class="shift-pill" style="background:#2c3e50;color:#fff" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, inclusiv cele din weekend/sărbători">🌙 Noapte ' + st.nightHours + 'h</span>');
@@ -640,6 +641,14 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.9': {
+    title: 'Fără weekend liber legat + carduri corecte',
+    items: [
+      { icon: '📅', text: 'Am eliminat constrângerea și avertismentul „weekend liber legat”: generatorul nu mai favorizează oamenii care și-ar pierde ultimul weekend complet liber, iar sub tabel nu mai apare avertismentul aferent.' },
+      { icon: '📈', text: 'Cardurile afișează procentul real față de normă și când orele depășesc norma (ex. 154%), nu îl mai blochează la 100%.' },
+      { icon: '📟', text: 'Eticheta consemnului din carduri este corectă: C1, C2, C3 (înainte C3 apărea ca C1/C2).' }
+    ]
+  },
   'V2026.12.8': {
     title: 'Instruire în loc de Instrucția',
     items: [
@@ -1168,8 +1177,8 @@ function ytdTotals(empId) {
 }
 
 // Un bloc = T3 → T2 → T1+T4 (3 zile la rând) + dimineața de 6h a zilei următoare (00:00–06:00, când se
-// termină T4), apoi o zi liberă ÎNTREAGĂ. Ziua cu 6h NU e zi liberă (vezi isWorkedDay: nu contează ca weekend
-// liber), deci un bloc nou nu începe imediat după ea — altfel seria ajungea la 5–24 de zile lucrate la rând.
+// termină T4), apoi o zi liberă ÎNTREAGĂ. Ziua cu 6h NU e zi liberă, deci un bloc nou nu începe
+// imediat după ea — altfel seria ajungea la 5–24 de zile lucrate la rând.
 // În fiecare zi începe exact un bloc nou (T3), deci T1, T2, T3 și T4 au CEL MULT UN dispecer pe zi (T1 și T4
 // la aceeași persoană), iar ceilalți sunt liberi. Cine începe blocul se alege echitabil (ore în an, apoi
 // weekenduri + sărbători), nu un ciclu fix.
@@ -1390,7 +1399,7 @@ function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   });
   // Cine a terminat azi la 06:00 un T1+T4/T4 (ieri T4) NU poate începe T3 (16:00 = doar 10h odihnă).
   // Cine a lucrat 00:00–06:00 azi (dimineața de după T4) ar trebui să aibă ziua liberă: aceea NU e zi
-  // liberă (vezi isWorkedDay), deci un bloc nou azi ar însemna 5+ zile lucrate la rând, nu 4.
+  // liberă, deci un bloc nou azi ar însemna 5+ zile lucrate la rând, nu 4.
   // Se preferă cineva cu ziua de ieri complet liberă; dacă nu există (sub 5 dispeceri, concedii),
   // acoperirea turei rămâne prioritară și se acceptă și continuarea imediată.
   const notT4Today = e => yesterday(e) !== 4;
@@ -1407,54 +1416,9 @@ function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   // ordine fixă (coadă), care la 7 dispeceri se blochează pe aceleași zile ale săptămânii.
   const minH = Math.min(...pool.map(e => hrs[e.id]));
   let near = pool.filter(e => hrs[e.id] <= minH + BLOCK_HOURS);
-  // Weekend liber legat (sâmbătă + duminică) cel puțin o dată pe lună, „pe cât posibil": nu începe blocul
-  // cine și-ar pierde astfel ultimul weekend liber posibil din lună, dacă există alternativă.
-  const keepWeekend = near.filter(e => !weekendUnsafe(e, year, month, day));
-  if (keepWeekend.length) near = keepWeekend;
-  else {
-    const anySafe = pool.filter(e => !weekendUnsafe(e, year, month, day));
-    if (anySafe.length) near = anySafe;
-  }
   near.sort((a, b) => we[a.id] - we[b.id] || hrs[a.id] - hrs[b.id] || a.id - b.id);
   today[String(near[0].id)] = 3;
   assigned.push(near[0].id);
-}
-
-// ── Weekend liber legat (sâmbătă + duminică, ambele fără tură) — cel puțin unul pe dispecer pe lună ──
-// Pe cât posibil: CO/CM, puțini dispeceri sau acoperirea obligatorie pot face regula imposibilă.
-// Doar weekendurile complete din aceeași lună (sâmbăta și duminica din luna respectivă).
-function monthWeekends(year, month) {
-  const out = [], dim = daysInMonth(year, month);
-  for (let d = 1; d < dim; d++) {
-    if (new Date(year, month - 1, d).getDay() === 6) out.push([dateKey(year, month, d), dateKey(year, month, d + 1)]);
-  }
-  return out;
-}
-
-// Zi lucrată (T1–T4, IL, EMP, Z, A, sau ziua în care se termină la 06:00 un T4 de ieri); CO/CM și L nu contează
-// ca lucrate pentru weekendul liber.
-function isWorkedDay(empId, dk) {
-  const v = (state.schedule[dk] || {})[String(empId)] || 0;
-  return MODE.isWorkShift(v);
-}
-
-// Are `e` cel puțin un weekend complet liber în luna dată (după graficul existent)?
-function hasFreeWeekend(emp, year, month) {
-  return monthWeekends(year, month).some(w => !isWorkedDay(emp.id, w[0]) && !isWorkedDay(emp.id, w[1]));
-}
-
-// Ar pierde `e` ultimul weekend liber posibil al lunii dacă ar începe azi un bloc (azi..azi+2, plus ziua
-// azi+3 în care T4 se termină la 06:00)?
-// Nu contează dacă are deja un weekend liber încheiat, sau dacă nu mai are niciunul posibil oricum.
-function weekendUnsafe(emp, year, month, day) {
-  const dk = dateKey(year, month, day);
-  const ws = monthWeekends(year, month);
-  if (ws.some(w => w[1] < dk && !isWorkedDay(emp.id, w[0]) && !isWorkedDay(emp.id, w[1]))) return false; // deja satisfăcut
-  const dayDate = new Date(year, month - 1, day);
-  const block = new Set();
-  for (let off = 0; off < 4; off++) { const d = new Date(dayDate); d.setDate(d.getDate() + off); block.add(dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate())); }
-  const freeable = hit => ws.filter(w => w[1] >= dk && !isWorkedDay(emp.id, w[0]) && !isWorkedDay(emp.id, w[1]) && !(hit && (block.has(w[0]) || block.has(w[1]))));
-  return freeable(false).length > 0 && freeable(true).length === 0;
 }
 
 // Orele de început/sfârșit ale turelor (față de miezul nopții zilei de start; T4 trece în ziua următoare).
@@ -1683,18 +1647,13 @@ function renderGapList(y, m) {
       + ' (' + SHIFT_NAMES[r.from] + '→' + SHIFT_NAMES[r.to] + ', ' + r.rest + 'h'
       + (r.pinned ? ', fixat manual' : '') + ')').join(' • ')
     + (rests.length > 12 ? ' …' : '') + ' — corectează din dropdown.');
-  // Weekend liber legat: doar pentru luni generate complet (toate zilele au intrări pentru toți dispecerii)
-  const dim = daysInMonth(y, m);
-  const complete = state.employees.length && Array.from({ length: dim }, (_, i) => state.schedule[dateKey(y, m, i + 1)])
-    .every(day => day && Object.keys(day).length >= state.employees.length);
-  if (complete && state.employees.length > 1) {
-    const noWe = state.employees.filter(e => !hasFreeWeekend(e, y, m));
-    if (noWe.length) lines.push('⚠️ Fără weekend liber legat (sâmbătă + duminică) în această lună: ' + noWe.map(e => e.name).join(', ') + ' — nu s-a putut din cauza concediilor/acoperirii; corectează manual dacă e nevoie.');
-  }
   // Sub 5 dispeceri disponibili nu încape și zi liberă întreagă după T4: 4 ture/zi + o zi liberă
   // cer 5 oameni într-un ciclu de 5 zile (T1, T2, T3, T4, liber). Aplicația ține acoperirea, deci
   // seriile depășesc uneori 4 zile — consecință matematică, nu bug. Se detectează din grafic,
   // ca să prindă și cazul „7 dispeceri, dar 3 în concediu”.
+  const dim = daysInMonth(y, m);
+  const complete = state.employees.length && Array.from({ length: dim }, (_, i) => state.schedule[dateKey(y, m, i + 1)])
+    .every(day => day && Object.keys(day).length >= state.employees.length);
   if (complete) {
     const pinAt = (eid, dk) => !!(state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(eid)));
     let worst = 0, worstPinned = false;

@@ -1547,7 +1547,7 @@ function renderSummary() {
     const st = getEmployeeStats(emp.id);
     const effExpected = effectiveExpected(expectedHoursFor(emp, state.currentYear, state.currentMonth), st);
     const verdict = classifyHours(st.hours, effExpected);
-    const pct = effExpected !== null ? Math.min(100, Math.round((st.hours / effExpected) * 100)) : null;
+    const pct = effExpected !== null ? Math.round((st.hours / effExpected) * 100) : null;
     let cardCls = 'emp-card';
     if (verdict === 'warn') cardCls += ' warn';
     else if (verdict === 'over' || verdict === 'under') cardCls += ' bad';

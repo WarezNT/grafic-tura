@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_version';
 
 const ORG_KEY = 'graficTura_org';
 
-const APP_VERSION = 'V2026.12.6';
+const APP_VERSION = 'V2026.12.7';
 
 const DB_NAME = 'GraficTuraDB';
 
@@ -624,6 +624,12 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.7': {
+    title: 'Procent real pe carduri',
+    items: [
+      { icon: '📈', text: 'Cardurile afișează procentul real față de normă și când orele depășesc norma (ex. 154%), nu îl mai blochează la 100%.' }
+    ]
+  },
   'V2026.12.6': {
     title: 'Versionarea graficului',
     items: [
