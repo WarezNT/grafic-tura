@@ -198,8 +198,8 @@ sărbători și nu generează foaia `Pontaj`.
 
 Efectul relevant este deja implementat: ziua de sărbătoare nu este zi lucrătoare la normă,
 orele lucrate în acea zi merg în SL/SLE. Dacă sărbătoarea cade sâmbăta/duminica, ziua este
-și weekend și sărbătoare legală, deci orele intră în ambele categorii (Weekend și SL), iar
-SLE = 2 × weekend + SL.
+și weekend și sărbătoare legală, dar orele sunt unice și defalcate fără suprapunere: intră
+doar la SL (prioritate sărbătoarea), nu și la Weekend; SLE = 2 × weekend + SL.
 
 **Context VBA:** în grila de calcul, `S` este folosit ca marcaj de sărbătoare (rândurile
 29/31 din formula `compute_Clc`), iar `S` din rândul 14 este sâmbătă, nu același lucru.

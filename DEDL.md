@@ -139,8 +139,9 @@ Consemnul (C1/C2/C3) se socotește **separat** și nu intră în aceste coloane,
 sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii (noapte +
 weekend/sărbătoare). Pentru T1+T4, orele de weekend/sărbătoare se împart 2h în ziua de start +
 6h în ziua cu codul 4 (4h T1 + 2h noapte = 6h în ziua de start); totalul de 8h de noapte rămâne
-în ziua de start. O zi poate fi simultan sâmbătă/duminică și sărbătoare legală: orele lucrate
-atunci intră în **ambele** categorii (**Weekend** și **🎉 Sărb. h**), iar SLE le include pe amândouă.
+în ziua de start. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și
+sâmbătă/duminică și sărbătoare legală, orele intră **doar la 🎉 Sărb. h** (prioritate
+sărbătoarea, ca în VBA), nu și la Weekend; altfel o zi de weekend intră la Weekend.
 C3 se împarte 2h + 6h pe zile calendaristice. Se mai calculează
 **SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.
 Coloana „🎉 Sărb. h" folosește orele efectiv lucrate pe zile (T4: 2h + 6h), nu numărul de ture × 6.

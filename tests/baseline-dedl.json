@@ -3,7 +3,7 @@
     "sched": "8708df55",
     "head": "2756d7cc",
     "body": "a13dcf47",
-    "sum": "656bc350",
+    "sum": "3f7b1dad",
     "legend": "4b84d86",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -15,7 +15,7 @@
     "sched": "486a6851",
     "head": "fffcb771",
     "body": "88ded943",
-    "sum": "a68459cd",
+    "sum": "b49bb126",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "ae98e4cc",
@@ -27,7 +27,7 @@
     "sched": "d7046ea6",
     "head": "44d8e8ce",
     "body": "22989999",
-    "sum": "87a6dc62",
+    "sum": "4400edad",
     "legend": "c036f896",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -39,7 +39,7 @@
     "sched": "3dcee02f",
     "head": "fffcb771",
     "body": "116beccc",
-    "sum": "d3688d85",
+    "sum": "64e8f6eb",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "146f353a",
@@ -51,7 +51,7 @@
     "sched": "60364cf3",
     "head": "44d8e8ce",
     "body": "24700452",
-    "sum": "34350717",
+    "sum": "f7a8a99c",
     "legend": "c036f896",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -63,7 +63,7 @@
     "sched": "f13eef0d",
     "head": "fffcb771",
     "body": "7f73538a",
-    "sum": "d823a8b1",
+    "sum": "e55d0a18",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -75,7 +75,7 @@
     "sched": "f13eef0d",
     "head": "fffcb771",
     "body": "7f73538a",
-    "sum": "d823a8b1",
+    "sum": "e55d0a18",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -87,7 +87,7 @@
     "sched": "491d3cef",
     "head": "fffcb771",
     "body": "5f1cbcf7",
-    "sum": "18975d0a",
+    "sum": "b1960ed1",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "abf99e11",
@@ -99,7 +99,7 @@
     "sched": "8edcc63b",
     "head": "fffcb771",
     "body": "b36a5722",
-    "sum": "c3cf40ad",
+    "sum": "6cc52a06",
     "legend": "f6882845",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -111,8 +111,8 @@
     "org": "55ace85b",
     "add": "c9a7a5ae",
     "edit": "32c8a41b",
-    "changelog": "e5e15256",
-    "help": "c48e6b6e"
+    "changelog": "f6b6ddeb",
+    "help": "366ffc07"
   },
   "d-n7-nov:xlsx": "b9751d22",
   "d-n7-nov-co:xlsx": "331a9d50",
@@ -139,7 +139,7 @@
     "cell": {
       "st": "1bb1b206",
       "td": "c3cdcc21",
-      "sum": "95d5aa7a"
+      "sum": "e2326c28"
     },
     "del": {
       "st": "e859e140",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "1fa1fe26",
-    "len": 109849
+    "hash": "75fee6b5",
+    "len": 110243
   }
 }

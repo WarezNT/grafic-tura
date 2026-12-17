@@ -11,7 +11,7 @@ export const VERSION_KEY = 'graficTura_dispecer_version';
 
 export const ORG_KEY = 'graficTura_dispecer_org';
 
-export const APP_VERSION = 'V2026.12.15';
+export const APP_VERSION = 'V2026.12.16';
 
 export const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -158,8 +158,8 @@ export const MODE = {
     st.holidayHours = sp.holiday;
     st.nightWeekendHours = sp.nightWeekend;
     st.nightHolidayHours = sp.nightHoliday;
-    // SLE = 2 × ore weekend + ore sărbători legale (ore efective; o zi care e și weekend
-    // și sărbătoare legală intră în ambele categorii).
+    // SLE = 2 × ore weekend + ore sărbători legale. Orele sunt defalcate fără suprapunere:
+    // o zi care este și weekend și sărbătoare legală intră doar la Sărb. h (prioritate sărbătoarea).
     st.sleHours = 2 * sp.weekend + sp.holiday;
   },
   table: {
@@ -200,9 +200,9 @@ export const MODE = {
       if (st.cm) pills.push('<span class="shift-pill pill-cm">CM ×' + st.cm + '</span>');
       for (let i = 7; i <= 10; i++) { if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES[i] + ' ×' + st.counts[i] + '</span>'); }
       if (st.nightHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-night-bg);color:var(--dedl-pill-night-text)" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, pe zile calendaristice (2h în ziua de start + 6h a doua zi)">🌙 Noapte ' + st.nightHours + 'h</span>');
-      if (st.weekendHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-weekend-bg);color:var(--dedl-pill-weekend-text)" data-tooltip="Ore lucrate efectiv sâmbătă/duminică; o zi care e și sărbătoare legală intră în ambele categorii">📅 Weekend ' + st.weekendHours + 'h</span>');
-      if (st.holidayHours) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ore lucrate efectiv în sărbători legale (T4 se împarte 2h în ziua de start + 6h a doua zi; dacă e și weekend, orele intră în ambele categorii)">🎉 Sărb. ' + st.holidayHours + 'h</span>');
-      if (st.sleHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-sle-bg);color:var(--dedl-pill-sle-text)" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale (ore efective; sărbătoarea din weekend intră în ambele)">SLE ' + st.sleHours + 'h</span>');
+      if (st.weekendHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-weekend-bg);color:var(--dedl-pill-weekend-text)" data-tooltip="Ore lucrate efectiv sâmbătă/duminică; o zi care e și sărbătoare legală intră la Sărb. h, nu și aici">📅 Weekend ' + st.weekendHours + 'h</span>');
+      if (st.holidayHours) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ore lucrate efectiv în sărbători legale (T4 se împarte 2h în ziua de start + 6h a doua zi; are prioritate față de weekend)">🎉 Sărb. ' + st.holidayHours + 'h</span>');
+      if (st.sleHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-sle-bg);color:var(--dedl-pill-sle-text)" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale; orele sunt defalcate fără suprapunere (o zi care e și weekend și sărbătoare intră doar la Sărb. h)">SLE ' + st.sleHours + 'h</span>');
       const holYear = holidayShiftsYear(emp.id, state.currentYear, state.currentMonth);
       if (holCount || holYear) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ture lucrate în sărbători legale: în luna afișată și de la 1 ianuarie până la sfârșitul ei">🎉 Sărb.: ' + holCount + ' lună · ' + holYear + ' an</span>');
       return pills;
@@ -236,9 +236,9 @@ export const MODE = {
         + '<th title="Normă lunară">Normă</th>'
         + '<th title="Diferență față de normă">±</th>'
         + '<th title="Ore de noapte din ture (22:00–06:00, pe zile calendaristice)">🌙 Noapte</th>'
-        + '<th title="Ore lucrate efectiv sâmbătă/duminică (o zi care e și sărbătoare legală intră în ambele categorii)">📅 Weekend</th>'
-        + '<th title="Ore lucrate efectiv în sărbători legale (T4 împărțit pe zile calendaristice)">🎉 Sărb. h</th>'
-        + '<th title="SLE = 2 × ore weekend + ore sărbători legale">SLE</th>'
+        + '<th title="Ore lucrate efectiv sâmbătă/duminică (fără zilele care sunt și sărbătoare legală)">📅 Weekend</th>'
+        + '<th title="Ore lucrate efectiv în sărbători legale (T4 împărțit pe zile calendaristice); prioritate față de weekend">🎉 Sărb. h</th>'
+        + '<th title="SLE = 2 × ore weekend + ore sărbători legale (fără suprapunere)">SLE</th>'
         + '</tr></thead><tbody>';
       state.employees.forEach(emp => {
         const { st, effExpected, diffStr, rowCls, hoursCls, holCount } = statRowInfo(emp, expected);
@@ -300,9 +300,9 @@ export const MODE = {
         + '<th title="Norma anului până la luna afișată, minus CO/CM (6h pe zi lucrătoare)">Normă an</th>'
         + '<th title="Diferență față de normă, pe an">±</th>'
         + '<th title="Ore de noapte în an din ture">🌙 Noapte an</th>'
-        + '<th title="Ore de weekend în an din ture (o zi care e și sărbătoare legală intră în ambele categorii)">📅 Weekend an</th>'
-        + '<th title="Ore de sărbătoare în an din ture (ore efective)">🎉 Sărb. h an</th>'
-        + '<th title="SLE în an = 2 × ore weekend + ore sărbători legale">SLE an</th>'
+        + '<th title="Ore de weekend în an din ture (fără zilele care sunt și sărbătoare legală)">📅 Weekend an</th>'
+        + '<th title="Ore de sărbătoare în an din ture (prioritate față de weekend)">🎉 Sărb. h an</th>'
+        + '<th title="SLE în an = 2 × ore weekend + ore sărbători legale (fără suprapunere)">SLE an</th>'
         + '</tr></thead><tbody>';
       emps.forEach(emp => {
         const c = counts[emp.id];
@@ -472,17 +472,24 @@ export const MODE = {
 };
 
 export const CHANGELOG = {
-  'V2026.12.15': {
-    title: 'Sărbătoare legală în weekend: orele intră în ambele categorii',
+  'V2026.12.16': {
+    title: 'Ore defalcate fără suprapunere: weekendul care e și sărbătoare intră la Sărb. h',
     items: [
-      { icon: '🎉', text: 'O zi poate fi simultan sâmbătă/duminică și sărbătoare legală: orele lucrate atunci se socotesc și la Weekend, și la Sărb. h (SL), iar SLE = 2 × weekend + sărbători.' }
+      { icon: '🧮', text: 'Orele sunt unice: fiecare oră lucrată intră o singură dată în defalcare. Dacă ziua este sărbătoare legală, intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend.' },
+      { icon: '📊', text: 'SLE = 2 × Weekend + Sărb. h, fără dublarea sau triplarea orelor; turele („Sărb.” / „Sărb. an”) rămân numărate separat.' }
+    ]
+  },
+  'V2026.12.15': {
+    title: 'Sărbătoare legală în weekend (înlocuit în V2026.12.16)',
+    items: [
+      { icon: '🎉', text: 'Varianta cu orele în ambele coloane a fost înlocuită în V2026.12.16 cu defalcarea fără suprapunere (prioritate sărbătoarea).' }
     ]
   },
   'V2026.12.14': {
     title: 'Pontaj special: orele de noapte, weekend și sărbători legale',
     items: [
       { icon: '🌙', text: 'Turele care trec de miezul nopții se împart pe zile calendaristice: T1+T4 dă 6h în ziua de start (4h T1 + 2h T4) + 6h a doua zi, iar T4 singur 2h + 6h.' },
-      { icon: '🎉', text: 'Orele lucrate efectiv în sărbători legale apar acum în statistici, carduri și Excel (SL), împreună cu orele de weekend, noapte și SLE = 2 × weekend + sărbători; o zi care e și weekend și sărbătoare intră în ambele categorii.' },
+      { icon: '🎉', text: 'Orele lucrate efectiv în sărbători legale apar acum în statistici, carduri și Excel (SL), împreună cu orele de weekend, noapte și SLE; orele sunt defalcate fără suprapunere.' },
       { icon: '📊', text: 'Coloanele „Sărb.” și „Sărb. an” rămân numărul de ture din sărbători; orele din „Sărb. h” sunt orele efectiv lucrate, nu ture × 6.' }
     ]
   },
@@ -794,10 +801,11 @@ function specialHours(empId, y, m) {
     const nh = nightHoursOnDay(empId, dk);
     const wh = workedHoursOnDay(empId, dk);
     night += nh;
-    // O zi poate fi simultan weekend și sărbătoare legală: orele ei intră în ambele
-    // categorii (Weekend și Sărb. h), iar SLE = 2 × weekend + sărbători.
-    if (isWeekendKey(dk)) { weekend += wh; nightWeekend += nh; }
+    // Orele sunt defalcate fără suprapunere: sărbătoarea legală are prioritate față de
+    // weekend (ca în VBA), deci o zi care este și sâmbătă/duminică și sărbătoare intră
+    // doar la Sărb. h, nu și la Weekend — fiecare oră se numără o singură dată.
     if (MODE.isHolidayFor(empId, dk)) { holiday += wh; nightHoliday += nh; }
+    else if (isWeekendKey(dk)) { weekend += wh; nightWeekend += nh; }
   }
   return { night, weekend, holiday, nightWeekend, nightHoliday };
 }

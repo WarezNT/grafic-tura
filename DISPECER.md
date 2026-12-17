@@ -242,10 +242,13 @@ Ce rămâne:
   **T4 singur** (8h) se împarte 2h + 6h. La granița de lună, cele 6h trec în luna următoare
   (`t4SplitAdjust`), deci totalul lunar = suma orelor pe zile.
 - **🌙 Noapte** = orele din 22:00–06:00 (2h + 6h pentru fiecare T4/T1+T4); **📅 Weekend** = orele
-  efectiv lucrate sâmbătă/duminică; **🎉 Sărb. h** = orele efectiv lucrate în sărbători legale;
+  efectiv lucrate sâmbătă/duminică (fără zilele care sunt și sărbătoare legală); **🎉 Sărb. h** =
+  orele efectiv lucrate în sărbători legale (prioritate față de weekend);
   **SLE = 2 × ore weekend + ore sărbători legale**.
-- O zi poate fi simultan sâmbătă/duminică și sărbătoare legală: orele lucrate atunci intră
-  în **ambele** categorii (**Weekend** și **🎉 Sărb. h**), iar SLE = 2 × Weekend + Sărb. h.
+- Orele sunt unice și defalcate fără suprapunere: dacă o zi este și sâmbătă/duminică și
+  sărbătoare legală, orele intră **doar la 🎉 Sărb. h** (prioritate sărbătoarea), nu și la
+  Weekend; altfel o zi de weekend intră la Weekend. Astfel Weekend + Sărb. h + ore normale =
+  Lucrate, iar SLE = 2 × Weekend + Sărb. h.
 - Coloanele „🎉 Sărb." / „🎉 Sărb. an" rămân numărul de ture (nu se înmulțesc cu 6h);
   orele din „🎉 Sărb. h" sunt luate din orele efective, cu T4 împărțit pe zile.
 
