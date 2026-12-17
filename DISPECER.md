@@ -244,8 +244,8 @@ Ce rămâne:
 - **🌙 Noapte** = orele din 22:00–06:00 (2h + 6h pentru fiecare T4/T1+T4); **📅 Weekend** = orele
   efectiv lucrate sâmbătă/duminică; **🎉 Sărb. h** = orele efectiv lucrate în sărbători legale;
   **SLE = 2 × ore weekend + ore sărbători legale**.
-- Dacă o sărbătoare legală cade sâmbăta/duminica, orele se socotesc o singură dată la
-  **Sărb. h** (prioritate sărbătoarea), nu și la Weekend — fără dublare în SLE.
+- O zi poate fi simultan sâmbătă/duminică și sărbătoare legală: orele lucrate atunci intră
+  în **ambele** categorii (**Weekend** și **🎉 Sărb. h**), iar SLE = 2 × Weekend + Sărb. h.
 - Coloanele „🎉 Sărb." / „🎉 Sărb. an" rămân numărul de ture (nu se înmulțesc cu 6h);
   orele din „🎉 Sărb. h" sunt luate din orele efective, cu T4 împărțit pe zile.
 

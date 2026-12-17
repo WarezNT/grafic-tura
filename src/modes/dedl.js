@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.20';
+const APP_VERSION = 'V2026.12.21';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -758,11 +758,17 @@ const MODE = {
 };
 
 const CHANGELOG = {
-  'V2026.12.20': {
-    title: 'Sărbători legale fără dublare în weekend',
+  'V2026.12.21': {
+    title: 'Sărbătoare legală în weekend: orele intră în ambele categorii',
     items: [
-      { icon: '🎉', text: 'Când o zi de sărbătoare legală cade sâmbăta sau duminica, orele se socotesc o singură dată la Sărb. h/SL (prioritate sărbătoarea), nu și la Weekend — SLE nu se mai dublează.' },
+      { icon: '🎉', text: 'O zi poate fi simultan sâmbătă/duminică și sărbătoare legală: orele lucrate atunci se socotesc și la Weekend, și la Sărb. h (SL); SLE = 2 × weekend + sărbători.' },
       { icon: '🌙', text: 'T4 care traversează zilele se împarte pe zile calendaristice: 2h în ziua de start și 6h în ziua următoare (inclusiv la granița de lună), iar partea din ziua de sărbătoare intră la Sărb. h din orele efectiv lucrate.' }
+    ]
+  },
+  'V2026.12.20': {
+    title: 'Ore T1+T4 împărțite pe zile calendaristice',
+    items: [
+      { icon: '🌙', text: 'T1+T4 dă 6h în ziua de start (4h T1 + 2h T4 22–24) + 6h a doua zi (00–06), inclusiv la granița de lună, ca la Dispecer.' }
     ]
   },
   'V2026.12.19': {
@@ -1221,10 +1227,10 @@ function specialHours(empId, y, m) {
     const nh = nightHoursOnDay(empId, dk);
     const wh = workedHoursOnDay(empId, dk);
     night += nh;
-    // Sărbătoarea legală are prioritate față de weekend (ca în VBA): orele unei zile
-    // care este și sâmbătă/duminică și sărbătoare se socotesc o singură dată, la SL/SLE.
+    // O zi poate fi simultan weekend și sărbătoare legală: orele ei intră în ambele
+    // categorii (Weekend și Sărb. h), iar SLE = 2 × weekend + sărbători.
+    if (isWeekendKey(dk)) { weekend += wh; nightWeekend += nh; }
     if (MODE.isHolidayFor(empId, dk)) { holiday += wh; nightHoliday += nh; }
-    else if (isWeekendKey(dk)) { weekend += wh; nightWeekend += nh; }
   }
   return { night, weekend, holiday, nightWeekend, nightHoliday };
 }

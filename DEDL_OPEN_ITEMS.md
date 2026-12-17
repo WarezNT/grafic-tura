@@ -197,7 +197,9 @@ nu se preia ca regulă separată în aplicație. Aplicația folosește calendaru
 sărbători și nu generează foaia `Pontaj`.
 
 Efectul relevant este deja implementat: ziua de sărbătoare nu este zi lucrătoare la normă,
-orele lucrate în acea zi merg în SL/SLE, iar weekendul și sărbătoarea nu se dublează.
+orele lucrate în acea zi merg în SL/SLE. Dacă sărbătoarea cade sâmbăta/duminica, ziua este
+și weekend și sărbătoare legală, deci orele intră în ambele categorii (Weekend și SL), iar
+SLE = 2 × weekend + SL.
 
 **Context VBA:** în grila de calcul, `S` este folosit ca marcaj de sărbătoare (rândurile
 29/31 din formula `compute_Clc`), iar `S` din rândul 14 este sâmbătă, nu același lucru.
