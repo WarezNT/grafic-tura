@@ -43,7 +43,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-export const COMMIT_COUNT = 166;
+export const COMMIT_COUNT = 167;
 
 export const DB_VERSION = 1;
 
@@ -878,7 +878,7 @@ export function applyLeaveInterval() {
   const end = new Date(to + 'T00:00:00');
   const empForLeave = state.employees.find(e => e.id === modalEmpId) || null;
   const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
-  let count = 0, skippedWeekend = 0, skippedHoliday = 0;
+  let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     // Tipurile din MODE.leaveSkipWeekend (ex. INST) nu sunt permise în weekend (aceeași regulă ca la
     // selecția manuală pe celulă) — se sare peste acele zile, fără să atingă ce era deja acolo.
@@ -889,6 +889,12 @@ export function applyLeaveInterval() {
     // Tipurile din MODE.leaveSkipHoliday (ex. DEDL: Instruire/EMP/SSM) nu se planifică nici în
     // zilele de sărbătoare legală ale angajatului.
     if (skipHoliday.includes(type) && empForLeave && isHolidayForEmployee(empForLeave, dk)) { skippedHoliday++; continue; }
+    // Din Z nu se poate trece direct în T3: dacă ziua următoare are deja T3, Z nu se aplică.
+    if (MODE.leaveTypes[type] === 'Z') {
+      const nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      const nextDk = dateKey(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
+      if (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0) === 3) { skippedRule++; continue; }
+    }
     if (!state.schedule[dk]) state.schedule[dk] = {};
     state.schedule[dk][String(modalEmpId)] = type;
     // Concediile/instruirea înlocuiesc și rândul secundar (ex. Consemn) — nu poți fi în CO/CM și consemn.
@@ -907,6 +913,7 @@ export function applyLeaveInterval() {
   let msg = 'Setat ' + typeLabel + ' pentru ' + count + ' zile (' + from + ' → ' + to + ').';
   if (skippedWeekend > 0) msg += ' (' + skippedWeekend + ' zile de weekend sărite — ' + typeLabel + ' nu e permis acolo)';
   if (skippedHoliday > 0) msg += ' (' + skippedHoliday + ' zile de sărbătoare legală sărite — ' + typeLabel + ' nu e permis acolo)';
+  if (skippedRule > 0) msg += ' (' + skippedRule + ' zile sărite — din Z nu se poate trece în T3)';
   setStatus(msg, 'success');
 }
 

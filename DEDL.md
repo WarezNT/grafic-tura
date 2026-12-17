@@ -65,6 +65,8 @@ miezul nopții se numără în luna următoare (ca la T4 din Dispecer).
 
 T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T3, T4).
 T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
+**Din Z nu se poate trece în T3** (ziua următoare) — blocat la generare și la editare manuală;
+invers, T3 → Z este permis.
 În VBA/Excel nu există reguli de alocare pentru T5–T8: codurile 5–8 apar doar la calculul orelor
 (5 = 4h, 6/7 = 6h, 8 = 8h; T5 intră și în totalul T5+T1) și `FormPlataTurSup` gestionează plata
 turelor suplimentare pe diferențe, nu plasarea lor în grafic. Aplicația nu implementează plata

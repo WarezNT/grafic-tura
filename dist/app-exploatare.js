@@ -473,6 +473,7 @@
             <li><strong>Echitate</strong> — cine începe un bloc se alege după orele din an, apoi după weekenduri și sărbători lucrate; nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
             <li><strong>Continuitate</strong> — blocurile curg peste granița dintre luni (fără resetare).</li>
             <li><strong>CO / CM / IL / EMP / Z / A existente</strong> se păstrează la generare și regenerare.</li>
+            <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
             <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
             <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
           </ul>
@@ -4742,7 +4743,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 166;
+  var COMMIT_COUNT = 167;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -5476,7 +5477,7 @@
     const end = /* @__PURE__ */ new Date(to + "T00:00:00");
     const empForLeave = state.employees.find((e) => e.id === modalEmpId) || null;
     const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
-    let count = 0, skippedWeekend = 0, skippedHoliday = 0;
+    let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       if (MODE.leaveSkipWeekend.includes(type) && (d.getDay() === 0 || d.getDay() === 6)) {
         skippedWeekend++;
@@ -5486,6 +5487,14 @@
       if (skipHoliday.includes(type) && empForLeave && isHolidayForEmployee(empForLeave, dk)) {
         skippedHoliday++;
         continue;
+      }
+      if (MODE.leaveTypes[type] === "Z") {
+        const nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+        const nextDk = dateKey(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
+        if (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0) === 3) {
+          skippedRule++;
+          continue;
+        }
       }
       if (!state.schedule[dk]) state.schedule[dk] = {};
       state.schedule[dk][String(modalEmpId)] = type;
@@ -5504,6 +5513,7 @@
     let msg = "Setat " + typeLabel + " pentru " + count + " zile (" + from + " → " + to + ").";
     if (skippedWeekend > 0) msg += " (" + skippedWeekend + " zile de weekend sărite — " + typeLabel + " nu e permis acolo)";
     if (skippedHoliday > 0) msg += " (" + skippedHoliday + " zile de sărbătoare legală sărite — " + typeLabel + " nu e permis acolo)";
+    if (skippedRule > 0) msg += " (" + skippedRule + " zile sărite — din Z nu se poate trece în T3)";
     setStatus2(msg, "success");
   }
   function importEmployeesJSON(event) {

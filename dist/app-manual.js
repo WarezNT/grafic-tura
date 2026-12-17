@@ -473,6 +473,7 @@
             <li><strong>Echitate</strong> — cine începe un bloc se alege după orele din an, apoi după weekenduri și sărbători lucrate; nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
             <li><strong>Continuitate</strong> — blocurile curg peste granița dintre luni (fără resetare).</li>
             <li><strong>CO / CM / IL / EMP / Z / A existente</strong> se păstrează la generare și regenerare.</li>
+            <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
             <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
             <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
           </ul>
@@ -821,6 +822,7 @@
             <li><strong>Noaptea se rotește</strong> — T4 (22:00–06:00) se împarte după numărul de nopți lucrate în an, apoi după ore; T5 (06:00–10:00) nu are parte de noapte.</li>
             <li><strong>Consemn automat</strong> — în zilele lucrătoare se alocă un C3; în weekend și sărbători legale se alocă C1, C2 și C3. Se evită suprapunerea cu tura normală și se echilibrează orele în an.</li>
             <li><strong>Echitate</strong> — turele se aleg după orele din an, apoi după orele de weekend/sărbători lucrate; T4 rămâne cuplat cu T1 din ziua anterioară.</li>
+            <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
             <li><strong>Continuitate</strong> — regulile și echilibrarea curg peste granița dintre luni (fără resetare).</li>
             <li><strong>Motivele de absență existente</strong> (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM) se păstrează la generare și regenerare.</li>
             <li><strong>Redistribuire automată</strong> — dacă absențele lasă o tură T1–T4 fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. Absențele și turele T5–T8 nu se ating.</li>

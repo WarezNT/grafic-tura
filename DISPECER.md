@@ -47,7 +47,8 @@ Organizația (formație, șef, responsabil) este **distinctă** între cele dou�
 | 10 | A | 6 | — | Autorizare anuală (manual) |
 
 T1+T2+T3+T4 = 24h (acoperire completă a zilei). Valorile 7–10 sunt doar manuale, contează 6h lucrate și
-**nu** acoperă turele T1–T4 (introduse în V2026.10.10).
+**nu** acoperă turele T1–T4 (introduse în V2026.10.10). **Din Z nu se poate trece în T3**
+(ziua următoare) — blocat la generare și la editare manuală; invers, T3 → Z este permis.
 
 ## 3. Blocuri de ture (V2026.10.8 — înlocuiește ciclul fix pe poziții)
 

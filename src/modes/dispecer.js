@@ -11,7 +11,7 @@ export const VERSION_KEY = 'graficTura_dispecer_version';
 
 export const ORG_KEY = 'graficTura_dispecer_org';
 
-export const APP_VERSION = 'V2026.12.17';
+export const APP_VERSION = 'V2026.12.18';
 
 export const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -34,6 +34,21 @@ export const MODE = {
   leaveHoursPerDay() { return NORM_H_PER_DAY; },
   isWorkShift(v) { return v > 0 && (SHIFT_HOURS[v] || 0) > 0; },
   isTourShift(v) { return v >= 1 && v <= 4; },
+  // Blocare dură: din Z nu se poate trece direct în T3 (ziua următoare); T3 → Z este permis.
+  canChangeShift(dk, empId, v, existing) {
+    const eid = String(empId);
+    const [ys, ms, ds] = dk.split('-').map(Number);
+    const dayKey = off => { const dt = new Date(ys, ms - 1, ds + off); return dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); };
+    const prevVal = (state.schedule[dayKey(-1)] || {})[eid] || 0;
+    const nextVal = (state.schedule[dayKey(1)] || {})[eid] || 0;
+    if (v === 3 && prevVal === 9) {
+      return 'Din Z nu se poate trece în T3 — ziua anterioară are Z. Alege altă tură sau schimbă mai întâi ziua anterioară.';
+    }
+    if (v === 9 && nextVal === 3) {
+      return 'Din Z nu se poate trece în T3 — ziua următoare are T3. Schimbă mai întâi ziua următoare.';
+    }
+    return '';
+  },
   // Varianta B: validare la editare pentru turele fixate manual (pin). Întoarce lista de
   // încălcări; nucleul cere confirmarea explicită, apoi păstrează tura.
   validatePin(dk, empId, v) {
@@ -63,6 +78,8 @@ export const MODE = {
     const rest = (a, b) => (!SHIFT_SPAN[a] || !SHIFT_SPAN[b]) ? Infinity : 24 + SHIFT_SPAN[b][0] - SHIFT_SPAN[a][1];
     if (rest(prev, v) < MIN_REST_H) issues.push('doar ' + rest(prev, v) + 'h odihnă față de ' + SHIFT_NAMES[prev] + ' ieri (minim ' + MIN_REST_H + 'h)');
     if (rest(v, next) < MIN_REST_H) issues.push('doar ' + rest(v, next) + 'h până la ' + SHIFT_NAMES[next] + ' mâine (minim ' + MIN_REST_H + 'h)');
+    if (v === 3 && prev === 9) issues.push('din Z nu se poate trece în T3 (ziua anterioară are Z)');
+    if (v === 9 && next === 3) issues.push('din Z nu se poate trece în T3 (ziua următoare are T3)');
     // serie de zile lucrate la rând (inclusiv dimineața de după T4)
     const worked = (id, k) => {
       const x = getV(id, k);
@@ -473,6 +490,13 @@ export const MODE = {
 };
 
 export const CHANGELOG = {
+  'V2026.12.18': {
+    title: 'Din Z nu se poate trece în T3',
+    items: [
+      { icon: '🚫', text: 'Dacă un dispecer are Z într-o zi, nu mai poate primi T3 în ziua următoare — blocat atât la generarea automată, cât și la editare manuală (inclusiv pe interval).' },
+      { icon: '✅', text: 'Invers rămâne permis: T3 într-o zi → Z a doua zi.' }
+    ]
+  },
   'V2026.12.17': {
     title: 'Generarea pe 6 luni nu mai blochează browserul',
     items: [
@@ -1052,9 +1076,10 @@ export function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   // Se preferă cineva cu ziua de ieri complet liberă; dacă nu există (sub 5 dispeceri, concedii),
   // acoperirea turei rămâne prioritară și se acceptă și continuarea imediată.
   const notT4Today = e => !hasT4(yesterday(e));
-  const realRest = e => notT4Today(e) && !prevDayIsT4(e.id, ctx.prevKey);
+  const notZToday = e => yesterday(e) !== 9;   // din Z nu se poate trece în T3
+  const realRest = e => notT4Today(e) && notZToday(e) && !prevDayIsT4(e.id, ctx.prevKey);
   let pool = emps.filter(e => !assigned.includes(e.id) && realRest(e));
-  if (!pool.length) pool = emps.filter(e => !assigned.includes(e.id) && notT4Today(e));
+  if (!pool.length) pool = emps.filter(e => !assigned.includes(e.id) && notT4Today(e) && notZToday(e));
   const rested = pool.filter(e => !leaveSoon(e));
   if (rested.length) pool = rested;
   if (!pool.length) return;
@@ -1172,6 +1197,7 @@ export function dayContext(year, month, day) {
     // continuarea blocului (T3→T2→T1+T4→L), care respectă mereu odihna.
     restOk(e, t) {
       const y = (state.schedule[this.prevKey] || {})[String(e.id)] || 0;
+      if (t === 3 && y === 9) return false;   // din Z nu se poate trece în T3
       return restBetween(y, t) >= MIN_REST_H;
     }
   };
@@ -1202,10 +1228,13 @@ export function rebalanceCoverage(dk, year, month, day) {
   const avail = emps.filter(e => val(e) < 5 && !isPinned(e));
   const hrs = {};
   avail.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
+  const prevDay = state.schedule[ctx.prevKey] || {};
   const can = {}; // can[e.id][t]: poate `e` lucra tura t azi? (tura lui curentă — întotdeauna)
   avail.forEach(e => {
     can[e.id] = {};
+    const prevZ = (prevDay[String(e.id)] || 0) === 9;
     COVER_SLOTS.forEach(t => {
+      if (t === 3 && prevZ) { can[e.id][t] = false; return; }
       can[e.id][t] = val(e) === t || (!slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t));
     });
   });

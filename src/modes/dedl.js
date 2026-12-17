@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.23';
+const APP_VERSION = 'V2026.12.24';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -72,6 +72,8 @@ const MODE = {
       if (rest(prev, v) < MIN_REST_H) issues.push('doar ' + rest(prev, v) + 'h odihnă față de ' + SHIFT_NAMES[prev] + ' ieri (minim ' + MIN_REST_H + 'h)');
       if (next !== 4 && rest(v, next) < MIN_REST_H) issues.push('doar ' + rest(v, next) + 'h până la ' + SHIFT_NAMES[next] + ' mâine (minim ' + MIN_REST_H + 'h)');
     }
+    if (v === 3 && prev === 10) issues.push('din Z nu se poate trece în T3 (ziua anterioară are Z)');
+    if (v === 10 && next === 3) issues.push('din Z nu se poate trece în T3 (ziua următoare are T3)');
     // serie de zile lucrate la rând (inclusiv dimineața de după T4)
     const worked = (id, k) => MODE.isWorkShift(getV(id, k));
     let before = 0, after = 0;
@@ -92,6 +94,13 @@ const MODE = {
     }
     const prevDay = state.schedule[prevDateKeyOf(dk)];
     const nextDay = state.schedule[nextDateKeyOf(dk)];
+    // Din Z nu se poate trece direct în T3 (ziua următoare); invers (T3 → Z) este permis.
+    if (v === 3 && prevDay && (prevDay[eid] || 0) === 10) {
+      return 'Din Z nu se poate trece în T3 — ziua anterioară are Z. Alege altă tură sau schimbă mai întâi ziua anterioară.';
+    }
+    if (v === 10 && nextDay && (nextDay[eid] || 0) === 3) {
+      return 'Din Z nu se poate trece în T3 — ziua următoare are T3. Schimbă mai întâi ziua următoare.';
+    }
     if (v === 4) {
       if ((prevDay ? (prevDay[eid] || 0) : 0) !== 1) {
         return 'T4 poate fi pus doar aceleiași persoane care are T1 în ziua anterioară.';
@@ -760,6 +769,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.24': {
+    title: 'Din Z nu se poate trece în T3',
+    items: [
+      { icon: '🚫', text: 'Dacă un dispecer are Z într-o zi, nu mai poate primi T3 în ziua următoare — blocat atât la generarea automată, cât și la editare manuală (inclusiv pe interval).' },
+      { icon: '✅', text: 'Invers rămâne permis: T3 într-o zi → Z a doua zi.' }
+    ]
+  },
   'V2026.12.23': {
     title: 'Generarea pe 6 luni nu mai blochează browserul',
     items: [
@@ -1788,6 +1804,7 @@ function assignDedlShifts(emps, dk, assigned, year, month, day) {
   };
   const canWork = (e, t) => {
     const pv = prevV(e);
+    if (t === 3 && pv === 10) return false;   // din Z nu se poate trece în T3
     if (restBetween(pv, t) < MIN_REST_H) return false;
     if (runBefore(e) + 1 > MAX_CONSEC_DAYS) return false;
     return true;
@@ -1991,10 +2008,13 @@ function rebalanceCoverage(dk, year, month, day) {
   const avail = emps.filter(e => (val(e) === 0 || (val(e) >= 1 && val(e) <= 3)) && !isPinned(e));
   const hrs = {};
   avail.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
+  const prevDkZ = prevDateKeyOf(dk);
   const can = {}; // can[e.id][t]: poate `e` lucra tura t azi? (tura lui curentă — întotdeauna)
   avail.forEach(e => {
     can[e.id] = {};
+    const prevZ = ((state.schedule[prevDkZ] || {})[String(e.id)] || 0) === 10;
     COVER_SLOTS.forEach(t => {
+      if (t === 3 && prevZ) { can[e.id][t] = false; return; }
       can[e.id][t] = val(e) === t || (!slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t));
     });
   });

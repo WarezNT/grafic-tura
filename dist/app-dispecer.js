@@ -473,6 +473,7 @@
             <li><strong>Echitate</strong> — cine începe un bloc se alege după orele din an, apoi după weekenduri și sărbători lucrate; nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
             <li><strong>Continuitate</strong> — blocurile curg peste granița dintre luni (fără resetare).</li>
             <li><strong>CO / CM / IL / EMP / Z / A existente</strong> se păstrează la generare și regenerare.</li>
+            <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
             <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
             <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
           </ul>
@@ -682,7 +683,7 @@
   var STORAGE_KEY2 = "graficTura_dispecer";
   var VERSION_KEY2 = "graficTura_dispecer_version";
   var ORG_KEY2 = "graficTura_dispecer_org";
-  var APP_VERSION2 = "V2026.12.17";
+  var APP_VERSION2 = "V2026.12.18";
   var DB_NAME2 = "GraficTuraDispecerDB";
   var MODE2 = {
     id: "dispecer",
@@ -718,6 +719,24 @@
     isTourShift(v) {
       return v >= 1 && v <= 4;
     },
+    // Blocare dură: din Z nu se poate trece direct în T3 (ziua următoare); T3 → Z este permis.
+    canChangeShift(dk, empId, v, existing) {
+      const eid = String(empId);
+      const [ys, ms, ds] = dk.split("-").map(Number);
+      const dayKey = (off) => {
+        const dt = new Date(ys, ms - 1, ds + off);
+        return dateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+      };
+      const prevVal = (state.schedule[dayKey(-1)] || {})[eid] || 0;
+      const nextVal = (state.schedule[dayKey(1)] || {})[eid] || 0;
+      if (v === 3 && prevVal === 9) {
+        return "Din Z nu se poate trece în T3 — ziua anterioară are Z. Alege altă tură sau schimbă mai întâi ziua anterioară.";
+      }
+      if (v === 9 && nextVal === 3) {
+        return "Din Z nu se poate trece în T3 — ziua următoare are T3. Schimbă mai întâi ziua următoare.";
+      }
+      return "";
+    },
     // Varianta B: validare la editare pentru turele fixate manual (pin). Întoarce lista de
     // încălcări; nucleul cere confirmarea explicită, apoi păstrează tura.
     validatePin(dk, empId, v) {
@@ -748,6 +767,8 @@
       const rest = (a, b) => !SHIFT_SPAN[a] || !SHIFT_SPAN[b] ? Infinity : 24 + SHIFT_SPAN[b][0] - SHIFT_SPAN[a][1];
       if (rest(prev, v) < MIN_REST_H) issues.push("doar " + rest(prev, v) + "h odihnă față de " + SHIFT_NAMES2[prev] + " ieri (minim " + MIN_REST_H + "h)");
       if (rest(v, next) < MIN_REST_H) issues.push("doar " + rest(v, next) + "h până la " + SHIFT_NAMES2[next] + " mâine (minim " + MIN_REST_H + "h)");
+      if (v === 3 && prev === 9) issues.push("din Z nu se poate trece în T3 (ziua anterioară are Z)");
+      if (v === 9 && next === 3) issues.push("din Z nu se poate trece în T3 (ziua următoare are T3)");
       const worked = (id, k) => {
         const x = getV(id, k);
         return x >= 1 && x <= 4 || x >= 7 || hasT4v(getV(id, prevOf(k)));
@@ -1136,6 +1157,13 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.18": {
+      title: "Din Z nu se poate trece în T3",
+      items: [
+        { icon: "🚫", text: "Dacă un dispecer are Z într-o zi, nu mai poate primi T3 în ziua următoare — blocat atât la generarea automată, cât și la editare manuală (inclusiv pe interval)." },
+        { icon: "✅", text: "Invers rămâne permis: T3 într-o zi → Z a doua zi." }
+      ]
+    },
     "V2026.12.17": {
       title: "Generarea pe 6 luni nu mai blochează browserul",
       items: [
@@ -1648,9 +1676,10 @@
       return v >= 5;
     });
     const notT4Today = (e) => !hasT4(yesterday(e));
-    const realRest = (e) => notT4Today(e) && !prevDayIsT4(e.id, ctx.prevKey);
+    const notZToday = (e) => yesterday(e) !== 9;
+    const realRest = (e) => notT4Today(e) && notZToday(e) && !prevDayIsT4(e.id, ctx.prevKey);
     let pool = emps.filter((e) => !assigned.includes(e.id) && realRest(e));
-    if (!pool.length) pool = emps.filter((e) => !assigned.includes(e.id) && notT4Today(e));
+    if (!pool.length) pool = emps.filter((e) => !assigned.includes(e.id) && notT4Today(e) && notZToday(e));
     const rested = pool.filter((e) => !leaveSoon(e));
     if (rested.length) pool = rested;
     if (!pool.length) return;
@@ -1751,6 +1780,7 @@
       // continuarea blocului (T3→T2→T1+T4→L), care respectă mereu odihna.
       restOk(e, t) {
         const y = (state.schedule[this.prevKey] || {})[String(e.id)] || 0;
+        if (t === 3 && y === 9) return false;
         return restBetween(y, t) >= MIN_REST_H;
       }
     };
@@ -1771,10 +1801,16 @@
     avail.forEach((e) => {
       hrs[e.id] = ctx.yearHours(e);
     });
+    const prevDay2 = state.schedule[ctx.prevKey] || {};
     const can = {};
     avail.forEach((e) => {
       can[e.id] = {};
+      const prevZ = (prevDay2[String(e.id)] || 0) === 9;
       COVER_SLOTS.forEach((t) => {
+        if (t === 3 && prevZ) {
+          can[e.id][t] = false;
+          return;
+        }
         can[e.id][t] = val(e) === t || !slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t);
       });
     });
@@ -4536,7 +4572,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 166;
+  var COMMIT_COUNT = 167;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -5270,7 +5306,7 @@
     const end = /* @__PURE__ */ new Date(to + "T00:00:00");
     const empForLeave = state.employees.find((e) => e.id === modalEmpId) || null;
     const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
-    let count = 0, skippedWeekend = 0, skippedHoliday = 0;
+    let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       if (MODE.leaveSkipWeekend.includes(type) && (d.getDay() === 0 || d.getDay() === 6)) {
         skippedWeekend++;
@@ -5280,6 +5316,14 @@
       if (skipHoliday.includes(type) && empForLeave && isHolidayForEmployee2(empForLeave, dk)) {
         skippedHoliday++;
         continue;
+      }
+      if (MODE.leaveTypes[type] === "Z") {
+        const nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+        const nextDk = dateKey(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
+        if (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0) === 3) {
+          skippedRule++;
+          continue;
+        }
       }
       if (!state.schedule[dk]) state.schedule[dk] = {};
       state.schedule[dk][String(modalEmpId)] = type;
@@ -5298,6 +5342,7 @@
     let msg = "Setat " + typeLabel + " pentru " + count + " zile (" + from + " → " + to + ").";
     if (skippedWeekend > 0) msg += " (" + skippedWeekend + " zile de weekend sărite — " + typeLabel + " nu e permis acolo)";
     if (skippedHoliday > 0) msg += " (" + skippedHoliday + " zile de sărbătoare legală sărite — " + typeLabel + " nu e permis acolo)";
+    if (skippedRule > 0) msg += " (" + skippedRule + " zile sărite — din Z nu se poate trece în T3)";
     setStatus2(msg, "success");
   }
   function importEmployeesJSON(event) {
