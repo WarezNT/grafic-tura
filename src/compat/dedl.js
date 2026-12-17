@@ -64,6 +64,7 @@ const LEGACY_FUNCTIONS = [
   'renderGapList',
   'monthComplete',
   'generateSixMonths',
+  'generateSixMonthsAsync',
   'looksLikeOtherModule',
   'orgLabel',
   'orgOn',

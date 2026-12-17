@@ -425,6 +425,7 @@
             <li>Pentru modificări într-o lună completă: editezi manual celulele sau faci <em>Curăță</em> pe lună + <em>Generare</em>.</li>
             <li>Dacă adaugi un dispecer după ce semestrul e generat, lunile vechi rămân înghețate; noul dispecer apare doar în lunile generate de acum înainte (sau după <em>Curăță</em> + <em>Generare</em> pe luna dorită).</li>
             <li><strong>Echilibrarea continuă din ianuarie</strong> (ore + weekenduri/sărbători), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
+            <li><strong>Generarea rulează pe bucăți</strong>, cu mesaj de progres, și cedează controlul browserului între bucăți — pagina rămâne responsivă.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -3952,6 +3953,7 @@
     document.getElementById("sel-year").value = state3.currentYear;
     document.getElementById("sel-month").value = state3.currentMonth;
     globalThis.adoptState(state3);
+    if (typeof globalThis.resetModeCaches === "function") globalThis.resetModeCaches();
     globalThis.saveState();
     closeVersionsModal();
     globalThis.render();
@@ -4065,6 +4067,8 @@
     applyJSON: () => applyJSON,
     applyLeaveInterval: () => applyLeaveInterval,
     applyOrgToDOM: () => applyOrgToDOM,
+    beginBulkGeneration: () => beginBulkGeneration,
+    beginDeferredRender: () => beginDeferredRender,
     checkVersion: () => checkVersion,
     classifyHours: () => classifyHours,
     clearSchedule: () => clearSchedule,
@@ -4081,6 +4085,8 @@
     deleteModalEmployee: () => deleteModalEmployee,
     displayHolidays: () => displayHolidays,
     effectiveExpected: () => effectiveExpected,
+    endBulkGeneration: () => endBulkGeneration,
+    endDeferredRender: () => endDeferredRender,
     enterPrintTheme: () => enterPrintTheme2,
     esc: () => esc2,
     escAttr: () => escAttr2,
@@ -4092,8 +4098,10 @@
     exportMonthJSON: () => exportMonthJSON,
     flushSave: () => flushSave,
     generateAll: () => generateAll,
+    generateAllChunked: () => generateAllChunked,
     generateDay: () => generateDay2,
     generateMissingDays: () => generateMissingDays,
+    generateMissingDaysChunked: () => generateMissingDaysChunked,
     generateNextDay: () => generateNextDay,
     getEmployeeStats: () => getEmployeeStats2,
     getOrg: () => getOrg2,
@@ -4108,6 +4116,7 @@
     inferGeneratedMonths: () => inferGeneratedMonths2,
     initStateFromDB: () => initStateFromDB,
     invalidImportMessage: () => invalidImportMessage2,
+    isBulkGeneration: () => isBulkGeneration,
     isHolidayForEmployee: () => isHolidayForEmployee,
     isMonthGenerated: () => isMonthGenerated,
     leaveHours: () => leaveHours2,
@@ -4146,6 +4155,7 @@
     renderTable: () => renderTable,
     renderTableSubRow: () => renderTableSubRow,
     resetDeleteBtn: () => resetDeleteBtn,
+    resetModeCaches: () => resetModeCaches,
     sanitizeEmployees: () => sanitizeEmployees2,
     sanitizeGeneratedMonths: () => sanitizeGeneratedMonths2,
     sanitizePinned: () => sanitizePinned2,
@@ -4180,7 +4190,8 @@
     toggleTbDropdown: () => toggleTbDropdown,
     unmarkMonthGenerated: () => unmarkMonthGenerated,
     updateButtons: () => updateButtons,
-    validationDeps: () => validationDeps
+    validationDeps: () => validationDeps,
+    yieldToEventLoop: () => yieldToEventLoop
   });
 
   // src/core/logo.js
@@ -4731,7 +4742,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 165;
+  var COMMIT_COUNT = 166;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -4937,7 +4948,15 @@
       prevBtn.textContent = "← Ziua " + (genDay - 1);
     }
   }
+  var _deferredRenderDepth = 0;
+  function beginDeferredRender() {
+    _deferredRenderDepth++;
+  }
+  function endDeferredRender() {
+    if (_deferredRenderDepth > 0) _deferredRenderDepth--;
+  }
   function render2() {
+    if (_deferredRenderDepth > 0) return;
     const m = parseInt(document.getElementById("sel-month").value);
     const y = parseInt(document.getElementById("sel-year").value);
     state.currentMonth = m;
@@ -5329,6 +5348,7 @@
     inp.value = "";
     MODE.afterAdd();
     inp.focus();
+    resetModeCaches();
     globalThis.saveState();
     closeAddEmployeeModal();
     render2();
@@ -5433,6 +5453,7 @@
     genYear = 0;
     genMonth = 0;
     genDim = 0;
+    resetModeCaches();
     updateButtons();
     globalThis.saveState();
     render2();
@@ -5474,6 +5495,7 @@
       }
       count++;
     }
+    resetModeCaches();
     globalThis.saveState();
     render2();
     document.getElementById("leave-from").value = "";
@@ -5588,7 +5610,9 @@
     }
     pinShift(dk, empId, v);
     setShift(dk, empId, v);
+    resetModeCaches();
     const needRender = typeof MODE.afterShiftChange === "function" && MODE.afterShiftChange(dk, empId, v);
+    resetModeCaches();
     const td = sel.parentElement;
     td.className = td.className.replace(/\bshift-\d+\b/, "shift-" + v);
     setPinMark(td, willPin);
@@ -5651,6 +5675,28 @@
     const days = typeof st.leaveDays === "number" ? st.leaveDays : st.co + st.cm;
     return expected === null ? null : Math.max(0, Math.round((expected - days * MODE.leaveHoursPerDay()) * 10) / 10);
   }
+  function resetModeCaches() {
+    if (MODE && typeof MODE.resetGenCache === "function") {
+      try {
+        MODE.resetGenCache();
+      } catch (e) {
+        console.warn("resetGenCache:", e);
+      }
+    }
+  }
+  var _bulkGenDepth = 0;
+  function beginBulkGeneration() {
+    _bulkGenDepth++;
+  }
+  function endBulkGeneration() {
+    if (_bulkGenDepth > 0) _bulkGenDepth--;
+  }
+  function isBulkGeneration() {
+    return _bulkGenDepth > 0;
+  }
+  function yieldToEventLoop() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
   function startGeneration() {
     const year = parseInt(document.getElementById("sel-year").value);
     const month = parseInt(document.getElementById("sel-month").value);
@@ -5659,6 +5705,7 @@
       setStatus2("Adaugă cel puțin un " + MODE.words.employee + ".", "warn");
       return;
     }
+    resetModeCaches();
     const genCtx = MODE.beginGeneration ? MODE.beginGeneration(emps) : {};
     if (genCtx === false) return;
     if (Object.keys(state.schedule).length > 0) {
@@ -5804,7 +5851,7 @@
       if (!assigned.includes(e.id)) state.schedule[dk][String(e.id)] = 0;
     });
     if (MODE.afterDay) MODE.afterDay(ctx);
-    globalThis.saveState();
+    if (_bulkGenDepth === 0) globalThis.saveState();
   }
   function generateNextDay() {
     if (genDay < 1 || genDay > genDim) return;
@@ -5829,15 +5876,50 @@
     document.getElementById("btn-next-day").style.display = "none";
     document.getElementById("btn-generate-all").style.display = "none";
     if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, from);
-    for (let d = from; d <= genDim; d++) {
-      generateDay2(d);
-      genDay = d + 1;
+    beginBulkGeneration();
+    try {
+      for (let d = from; d <= genDim; d++) {
+        generateDay2(d);
+        genDay = d + 1;
+      }
+    } finally {
+      endBulkGeneration();
     }
     genDay = genDim;
     markMonthGenerated(genYear, genMonth);
     updateButtons();
     setStatus2("Generare grafic totală completă: zilele " + from + "–" + genDim + " generate.", "success");
     render2();
+    if (!isBulkGeneration()) globalThis.saveState();
+  }
+  async function generateAllChunked(opts = {}) {
+    if (!genStats || genDay < 1 || genDay > genDim) return;
+    const from = genDay;
+    const chunk = Math.max(1, opts.chunkDays || 5);
+    const label = opts.label || "";
+    document.getElementById("btn-next-day").style.display = "none";
+    document.getElementById("btn-generate-all").style.display = "none";
+    if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, from);
+    beginBulkGeneration();
+    try {
+      for (let d = from; d <= genDim; d++) {
+        generateDay2(d);
+        genDay = d + 1;
+        if (d < genDim && (d - from + 1) % chunk === 0) {
+          if (opts.onProgress) opts.onProgress(d, genDim, label);
+          updateButtons();
+          await yieldToEventLoop();
+        }
+      }
+    } finally {
+      endBulkGeneration();
+    }
+    genDay = genDim;
+    markMonthGenerated(genYear, genMonth);
+    updateButtons();
+    setStatus2("Generare grafic totală completă: zilele " + from + "–" + genDim + " generate.", "success");
+    render2();
+    if (!isBulkGeneration()) globalThis.saveState();
   }
   function missingDaysInMonth(year, month) {
     const n = state.employees.length;
@@ -5850,6 +5932,7 @@
     return out;
   }
   function generateMissingDays(year, month) {
+    resetModeCaches();
     const days = missingDaysInMonth(year, month);
     if (!days.length) {
       markMonthGenerated(year, month);
@@ -5874,12 +5957,14 @@
     genMonth = month;
     genDim = daysInMonth(year, month);
     genDay = days[0];
+    beginBulkGeneration();
     try {
       for (const day of days) {
         genStats = MODE.resyncGenStats ? MODE.resyncGenStats(year, month, day) : MODE.initGenStats ? MODE.initGenStats(year, month, day, emps) : {};
         generateDay2(day);
       }
     } finally {
+      endBulkGeneration();
       genDay = 0;
       genStats = null;
       genYear = 0;
@@ -5887,6 +5972,58 @@
       genDim = 0;
     }
     markMonthGenerated(year, month);
+    if (!isBulkGeneration()) globalThis.saveState();
+    return days.length;
+  }
+  async function generateMissingDaysChunked(year, month, opts = {}) {
+    resetModeCaches();
+    const days = missingDaysInMonth(year, month);
+    if (!days.length) {
+      markMonthGenerated(year, month);
+      return 0;
+    }
+    const prefix = monthKey(year, month) + "-";
+    for (const dk in genCOCM) {
+      if (dk.startsWith(prefix)) delete genCOCM[dk];
+    }
+    for (const dk in state.schedule) {
+      if (!dk.startsWith(prefix)) continue;
+      for (const eid in state.schedule[dk]) {
+        const v = state.schedule[dk][eid];
+        if (modeSnapshotLeaveValues().includes(v)) {
+          if (!genCOCM[dk]) genCOCM[dk] = {};
+          genCOCM[dk][eid] = v;
+        }
+      }
+    }
+    const emps = state.employees;
+    const chunk = Math.max(1, opts.chunkDays || 5);
+    const label = opts.label || "";
+    genYear = year;
+    genMonth = month;
+    genDim = daysInMonth(year, month);
+    genDay = days[0];
+    beginBulkGeneration();
+    try {
+      for (let i = 0; i < days.length; i++) {
+        const day = days[i];
+        genStats = MODE.resyncGenStats ? MODE.resyncGenStats(year, month, day) : MODE.initGenStats ? MODE.initGenStats(year, month, day, emps) : {};
+        generateDay2(day);
+        if (i + 1 < days.length && (i + 1) % chunk === 0) {
+          if (opts.onProgress) opts.onProgress(i + 1, days.length, label);
+          await yieldToEventLoop();
+        }
+      }
+    } finally {
+      endBulkGeneration();
+      genDay = 0;
+      genStats = null;
+      genYear = 0;
+      genMonth = 0;
+      genDim = 0;
+    }
+    markMonthGenerated(year, month);
+    if (!isBulkGeneration()) globalThis.saveState();
     return days.length;
   }
   function prevDay() {
@@ -6536,6 +6673,7 @@
     });
   }
   function applyJSON(text) {
+    resetModeCaches();
     try {
       const data = JSON.parse(text);
       if (MODE.looksForeign(data)) {
@@ -6803,7 +6941,10 @@
       if (typeof globalThis.updateModeFieldVisibility === "function") globalThis.updateModeFieldVisibility();
     },
     "start-generation": () => globalThis.startGeneration(),
-    "generate-six-months": () => globalThis.generateSixMonths(),
+    "generate-six-months": () => {
+      const fn = typeof globalThis.generateSixMonthsAsync === "function" ? globalThis.generateSixMonthsAsync : globalThis.generateSixMonths;
+      return fn ? fn() : void 0;
+    },
     "prev-day": () => globalThis.prevDay(),
     "generate-next-day": () => globalThis.generateNextDay(),
     "generate-all": () => globalThis.generateAll(),

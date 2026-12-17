@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.22';
+const APP_VERSION = 'V2026.12.23';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -267,6 +267,7 @@ const MODE = {
     { title: '🎉 Zile libere', holidays: true }
   ],
   afterTableHead(y, m) { renderGapList(y, m); },
+  resetGenCache,
   adjustMonthHours(empId, y, m, hours) { return t1NightAdjust(empId, y, m, hours); },
   afterShiftChange(dk, empId, v) {
     const eid = String(empId);
@@ -759,6 +760,14 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.23': {
+    title: 'Generarea pe 6 luni nu mai blochează browserul',
+    items: [
+      { icon: '⚡', text: 'Statisticile cumulative din generare (ore, weekend/sărbători, ture, consemn) se calculează incremental, nu prin rescanarea întregului grafic la fiecare zi și candidat.' },
+      { icon: '💾', text: 'În timpul generării pe 6 luni se salvează o dată pe lună, nu la fiecare zi.' },
+      { icon: '⏳', text: 'Butonul „6 luni" generează pe bucăți mici, cu mesaj de progres, și cedează controlul browserului între bucăți — pagina rămâne responsivă.' }
+    ]
+  },
   'V2026.12.22': {
     title: 'Ore defalcate fără suprapunere: weekendul care e și sărbătoare intră la Sărb. h',
     items: [
@@ -1253,42 +1262,101 @@ function specialHoursYear(empId, y, uptoMonth) {
   return total;
 }
 
+// ── Cache incremental pentru statisticile cumulative din generare ───────────────────────────
+// În loc să rescanăm tot graficul pentru fiecare candidat și fiecare zi (O(zile² × oameni)),
+// ținem sumele pe angajat pentru zilele deja încheiate (< dk) și avansăm o singură dată
+// prin calendar. Se resetează la începutul generării și la orice modificare manuală/import.
+let _dedlPrefixCache = null;
+function resetGenCache() { _dedlPrefixCache = null; }
+
+function _dedlHolidayCacheSet(emp, year) {
+  return new Set(getLegalHolidaysFor(emp, year).map(h => h.date));
+}
+
+function _dedlHoursContribution(empId, dk) {
+  const v = (state.schedule[dk] || {})[String(empId)] || 0;
+  let h = SHIFT_HOURS[v] || 0;
+  if (t1NightCredit(empId, dk)) h += 2;
+  if (v === 4 && getShift(prevDateKeyOf(dk), empId) === 1) h += 6;
+  return h;
+}
+
+function _dedlZeroPrefix() {
+  return { hours: 0, weekendHol: 0, consemn: 0, counts: new Array(SHIFT_NAMES.length).fill(0) };
+}
+
+function ensureDedlPrefixBefore(target) {
+  const year = +target.slice(0, 4);
+  let c = _dedlPrefixCache;
+  if (!c || c.year !== year || (c.next && target < c.next && target !== c.lastDay)) {
+    c = _dedlPrefixCache = { year, next: year + '-01-01', lastDay: null, lastDelta: new Map(), emps: new Map(), holSets: new Map() };
+    for (const e of state.employees) {
+      c.emps.set(String(e.id), _dedlZeroPrefix());
+      c.holSets.set(String(e.id), _dedlHolidayCacheSet(e, year));
+    }
+  }
+  while (c.next < target) {
+    const dk = c.next;
+    const day = state.schedule[dk] || {};
+    const consDay = (state.consemn && state.consemn[dk]) || {};
+    const dow = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10)).getDay();
+    const isW = dow === 0 || dow === 6;
+    const delta = new Map();
+    for (const e of state.employees) {
+      const id = String(e.id);
+      let m = c.emps.get(id);
+      if (!m) {
+        m = _dedlZeroPrefix();
+        c.emps.set(id, m);
+        c.holSets.set(id, _dedlHolidayCacheSet(e, year));
+      }
+      const v = day[id] || 0;
+      if (v >= 0 && v < m.counts.length) m.counts[v]++;
+      const dh = _dedlHoursContribution(e.id, dk);
+      const dw = (isW || (c.holSets.get(id) && c.holSets.get(id).has(dk))) ? workedHoursOnDay(e.id, dk) : 0;
+      const dc = CONS_HOURS[consDay[id]] || 0;
+      m.hours += dh; m.weekendHol += dw; m.consemn += dc;
+      delta.set(id, { hours: dh, weekendHol: dw, consemn: dc, v });
+    }
+    c.lastDay = dk;
+    c.lastDelta = delta;
+    c.next = nextDateKeyOf(dk);
+  }
+  return c;
+}
+
+function dedlPrefixState(empId, dk) {
+  const c = ensureDedlPrefixBefore(dk);
+  const id = String(empId);
+  let m = c.emps.get(id);
+  if (!m) {
+    m = _dedlZeroPrefix();
+    c.emps.set(id, m);
+    const emp = state.employees.find(e => e.id === empId);
+    c.holSets.set(id, _dedlHolidayCacheSet(emp, c.year));
+  }
+  const d = (c.lastDay === dk && c.lastDelta) ? c.lastDelta.get(id) : null;
+  return { m, d };
+}
+
 // Orele lucrate din an până în ziua respectivă (ture + activități de 6h + noaptea T1/T4),
 // folosite pentru echitate la alocarea turelor. Consemnul se socotește separat și nu intră aici;
 // echilibrarea consemnului folosește `consemnHoursToDate` (bucket-ul propriu).
 function hoursToDate(empId, dk) {
-  const y = +dk.slice(0, 4);
-  let h = 0;
-  for (const k in state.schedule) {
-    if (k > dk || +k.slice(0, 4) !== y) continue;
-    const v = state.schedule[k][String(empId)] || 0;
-    h += SHIFT_HOURS[v] || 0;
-    if (t1NightCredit(empId, k)) h += 2;
-    if (v === 4 && getShift(prevDateKeyOf(k), empId) === 1) h += 6;
-  }
-  return h;
+  const { m, d } = dedlPrefixState(empId, dk);
+  return m.hours - (d ? d.hours : 0) + _dedlHoursContribution(empId, dk);
 }
 
 // Câte ture de un anumit tip are persoana în an, până în ziua `dk` (exclusiv).
 function shiftCountToDate(empId, slot, dk) {
-  const y = +dk.slice(0, 4);
-  let n = 0;
-  for (const k in state.schedule) {
-    if (k >= dk || +k.slice(0, 4) !== y) continue;
-    if ((state.schedule[k][String(empId)] || 0) === slot) n++;
-  }
-  return n;
+  const { m, d } = dedlPrefixState(empId, dk);
+  return (m.counts[slot] || 0) - (d && d.v === slot ? 1 : 0);
 }
 
 // Orele de consemn acumulate în an, până în ziua `dk` (exclusiv) — pentru echilibrarea consemnului.
 function consemnHoursToDate(empId, dk) {
-  const y = +dk.slice(0, 4);
-  let h = 0;
-  for (const k in (state.consemn || {})) {
-    if (k >= dk || +k.slice(0, 4) !== y) continue;
-    h += CONS_HOURS[state.consemn[k][String(empId)]] || 0;
-  }
-  return h;
+  const { m, d } = dedlPrefixState(empId, dk);
+  return m.consemn - (d ? d.consemn : 0);
 }
 
 // Alocă automat Consemnul zilei:
@@ -1615,16 +1683,8 @@ function weekendHolidayShifts(empId, dk) {
 // Ore de weekend/sărbătoare efectiv lucrate în an până în ziua dk (exclusiv), pe calendarul
 // angajatului — include spill-ul T1/T4 și activitățile, nu doar numărul de ture.
 function weekendHolidayHoursToDate(empId, dk) {
-  const year = +dk.slice(0, 4);
-  const emp = state.employees.find(e => e.id === empId);
-  const hol = new Set(getLegalHolidaysFor(emp, year).map(h => h.date));
-  let h = 0;
-  for (const k in state.schedule) {
-    if (+k.slice(0, 4) !== year || k >= dk) continue;
-    const dow = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)).getDay();
-    if (dow === 0 || dow === 6 || hol.has(k)) h += workedHoursOnDay(empId, k);
-  }
-  return h;
+  const { m, d } = dedlPrefixState(empId, dk);
+  return m.weekendHol - (d ? d.weekendHol : 0);
 }
 
 // Cu 5 sau 6 dispeceri, fără absențe/fixări, se folosește un ciclu determinist
@@ -2121,8 +2181,10 @@ function monthComplete(y, m) {
 // NU regenerează lunile complete și NU șterge nimic — doar umple lunile lipsă/parțiale.
 // Echilibrarea rămâne continuă din 1 ianuarie (dayContext.yearHours + weekendHolidayShifts),
 // deci semestrul II compensează diferențele din primul semestru.
-function generateSixMonths() {
-  if (!state.employees.length) { setStatus('Adaugă cel puțin un dispecer.', 'warn'); return; }
+let _sixMonthsBusy = false;
+
+function planSixMonths() {
+  if (!state.employees.length) { setStatus('Adaugă cel puțin un dispecer.', 'warn'); return null; }
   const y = state.currentYear;
   const s1 = [1, 2, 3, 4, 5, 6], s2 = [7, 8, 9, 10, 11, 12];
   const todo = months => months.filter(m => !monthComplete(y, m));
@@ -2133,7 +2195,7 @@ function generateSixMonths() {
   if (!months.length) { months = todo(s2); semester = 2; }
   if (!months.length) {
     setStatus('Semestrele I și II din ' + y + ' sunt deja generate. Modificările în lunile complete se fac manual sau cu „Curăță" + „Generare" pe luna dorită.', 'info');
-    return;
+    return null;
   }
   const semMonths = semester === 1 ? s1 : s2;
   const frozenMonths = done(semMonths);
@@ -2157,7 +2219,30 @@ function generateSixMonths() {
     }
   }
   msg += ' Continui?';
-  if (!confirm(msg)) return;
+  if (!confirm(msg)) return null;
+  return { y, months, semester, frozenMonths, partialMonths, names };
+}
+
+function finishSixMonths(plan, gaps, y0, m0) {
+  // gata cu generarea: ascunde butoanele pas-cu-pas (ca după „Curăță")
+  state.genDay = 0; state.genStats = null; state.genYear = 0; state.genMonth = 0; state.genDim = 0;
+  genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
+  document.getElementById('sel-year').value = y0;
+  document.getElementById('sel-month').value = m0;
+  state.currentYear = y0; state.currentMonth = m0;
+  resetModeCaches();
+  updateButtons();
+  render();
+  setStatus('Semestrul ' + (plan.semester === 1 ? 'I' : 'II') + ' ' + plan.y + ': completate ' + plan.names(plan.months) + '.'
+    + (plan.frozenMonths.length ? ' ' + plan.names(plan.frozenMonths) + ' au rămas neatinse.' : '')
+    + ' Echilibrarea continuă din ianuarie.'
+    + (gaps.length ? ' ⚠️ Ture neacoperite în: ' + gaps.join(', ') + '.' : ''), gaps.length ? 'warn' : 'success');
+}
+
+function generateSixMonths() {
+  const plan = planSixMonths();
+  if (!plan) return;
+  const { y, months, frozenMonths, partialMonths, names } = plan;
   if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('6-luni');
   if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(true);
 
@@ -2165,6 +2250,8 @@ function generateSixMonths() {
   window.confirm = () => true;               // fără întrebarea „Continuați generarea?" la fiecare lună
   const gaps = [];
   const y0 = state.currentYear, m0 = state.currentMonth;
+  beginDeferredRender();
+  beginBulkGeneration();
   try {
     for (const m of months) {
       document.getElementById('sel-year').value = y;
@@ -2181,25 +2268,70 @@ function generateSixMonths() {
         startGeneration();
         generateAll();                         // lună goală: generare completă, rapid
       }
+      globalThis.saveState();                  // o singură salvare pe lună (nu la fiecare zi)
       const g = coverageGaps(y, m).length;
       if (g) gaps.push(getMonthName(m) + ' (' + g + ' zile)');
     }
   } finally {
+    endBulkGeneration();
+    endDeferredRender();
     window.confirm = realConfirm;
     if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(false);
   }
-  // gata cu generarea: ascunde butoanele pas-cu-pas (ca după „Curăță")
-  state.genDay = 0; state.genStats = null; state.genYear = 0; state.genMonth = 0; state.genDim = 0;
-  genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
-  document.getElementById('sel-year').value = y0;
-  document.getElementById('sel-month').value = m0;
-  state.currentYear = y0; state.currentMonth = m0;
-  updateButtons();
-  render();
-  setStatus('Semestrul ' + (semester === 1 ? 'I' : 'II') + ' ' + y + ': completate ' + names(months) + '.'
-    + (frozenMonths.length ? ' ' + names(frozenMonths) + ' au rămas neatinse.' : '')
-    + ' Echilibrarea continuă din ianuarie.'
-    + (gaps.length ? ' ⚠️ Ture neacoperite în: ' + gaps.join(', ') + '.' : ''), gaps.length ? 'warn' : 'success');
+  finishSixMonths(plan, gaps, y0, m0);
+}
+
+// Varianta pentru butonul din interfață: aceeași generare, dar pe bucăți mici, cu cedarea
+// controlului către browser între bucăți și mesaj de progres — pagina rămâne responsivă.
+async function generateSixMonthsAsync() {
+  if (_sixMonthsBusy) return;
+  const plan = planSixMonths();
+  if (!plan) return;
+  _sixMonthsBusy = true;
+  const { y, months, frozenMonths, partialMonths, names } = plan;
+  if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('6-luni');
+  if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(true);
+
+  const realConfirm = window.confirm;
+  window.confirm = () => true;
+  const gaps = [];
+  const y0 = state.currentYear, m0 = state.currentMonth;
+  beginDeferredRender();
+  beginBulkGeneration();
+  try {
+    for (const m of months) {
+      document.getElementById('sel-year').value = y;
+      document.getElementById('sel-month').value = m;
+      state.currentYear = y; state.currentMonth = m;
+      const prefix = monthKey(y, m) + '-';
+      const hasData = Object.keys(state.schedule).some(k => k.startsWith(prefix));
+      const missing = missingDaysInMonth(y, m);
+      const monthLabel = getMonthName(m) + ' ' + y;
+      const onProgress = (cur, total, label) => setStatus('Se generează ' + (label || monthLabel) + '… ziua ' + cur + '/' + total, 'info');
+      setStatus('Se generează ' + monthLabel + '…', 'info');
+      if (!missing.length) {
+        markMonthGenerated(y, m);
+      } else if (hasData) {
+        await generateMissingDaysChunked(y, m, { chunkDays: 5, onProgress, label: monthLabel });
+      } else {
+        startGeneration();
+        await generateAllChunked({ chunkDays: 5, onProgress, label: monthLabel });
+      }
+      globalThis.saveState();
+      const g = coverageGaps(y, m).length;
+      if (g) gaps.push(getMonthName(m) + ' (' + g + ' zile)');
+      await yieldToEventLoop();
+    }
+  } catch (e) {
+    console.warn('generateSixMonthsAsync:', e);
+  } finally {
+    endBulkGeneration();
+    endDeferredRender();
+    window.confirm = realConfirm;
+    if (typeof versionsSetSkipAuto === 'function') versionsSetSkipAuto(false);
+    _sixMonthsBusy = false;
+  }
+  finishSixMonths(plan, gaps, y0, m0);
 }
 
 // Fișierele din aplicația Exploatare (electricieni urban/rural, ture T1A/T2A/8/INST) au alt
@@ -2314,6 +2446,7 @@ export {
   renderGapList,
   monthComplete,
   generateSixMonths,
+  generateSixMonthsAsync,
   looksLikeOtherModule,
   orgLabel,
   orgOn,

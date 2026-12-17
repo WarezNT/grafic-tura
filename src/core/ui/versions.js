@@ -407,6 +407,7 @@ export function restoreVersion(id) {
   document.getElementById('sel-year').value = state.currentYear;
   document.getElementById('sel-month').value = state.currentMonth;
   globalThis.adoptState(state);
+  if (typeof globalThis.resetModeCaches === 'function') globalThis.resetModeCaches();
   globalThis.saveState();
   closeVersionsModal();
   globalThis.render();
