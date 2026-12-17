@@ -58,8 +58,10 @@ fiindcă valorile 1–19 au acum alt înțeles. „Alte ore” stau separat în 
 | 19 | SSM | 6 | Examinare SSM (lucrat) |
 
 \* T4 are 0h în celula proprie. Dacă ziua următoare are cod 4, T1 din ziua precedentă primește
-8h de noapte în ziua de start; weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua
-cu codul 4. La granița de lună, T1 din ultima zi își păstrează noaptea în luna respectivă.
+noaptea de 8h, împărțită pe zile calendaristice: 2h în ziua de start (22–24) + 6h în ziua cu
+codul 4 (00–06); totalul T1+T4 = 6h în ziua de start + 6h a doua zi. Weekendul/sărbătoarea se
+împart la fel (2h + 6h, adică 6h + 6h cu cele 4h de T1). La granița de lună, cele 6h de după
+miezul nopții se numără în luna următoare (ca la T4 din Dispecer).
 
 T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T3, T4).
 T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
@@ -134,10 +136,14 @@ Statisticile și Excel au coloane separate:
 - **Predare/preluare** și **Ture sărbători** numără doar turele T1–T8, nu activitățile de 6h.
 
 Consemnul (C1/C2/C3) se socotește **separat** și nu intră în aceste coloane, în Lucrate/normă/±
-sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii. Pentru T1+T4,
-orele de weekend/sărbătoare se împart 2h în ziua de start + 6h în ziua cu codul 4; totalul
-de 8h de noapte rămâne în ziua de start. C3 se împarte 2h + 6h pe zile calendaristice.
-Se mai calculează **SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.
+sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii (noapte +
+weekend/sărbătoare). Pentru T1+T4, orele de weekend/sărbătoare se împart 2h în ziua de start +
+6h în ziua cu codul 4 (4h T1 + 2h noapte = 6h în ziua de start); totalul de 8h de noapte rămâne
+în ziua de start. Dacă o zi este și sâmbătă/duminică și sărbătoare legală, orele se socotesc
+o singură dată la **Sărb. h** (prioritate sărbătoarea), nu și la Weekend — SLE nu se dublează.
+C3 se împarte 2h + 6h pe zile calendaristice. Se mai calculează
+**SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.
+Coloana „🎉 Sărb. h" folosește orele efectiv lucrate pe zile (T4: 2h + 6h), nu numărul de ture × 6.
 
 ## Normă
 

@@ -230,10 +230,24 @@ V2026.10.4 — decizia cine lucrează în sărbători o ia cine face graficul, d
 
 Ce rămâne:
 - cardurile arată `🎉 Sărb.: N lună · M an` (`holidayShiftsCount` pe lună, `holidayShiftsYear` de la
-  1 ianuarie până la sfârșitul lunii afișate);
-- Statistici: coloanele „🎉 Sărb." (lună) și „🎉 Sărb. an";
+  1 ianuarie până la sfârșitul lunii afișate) — numărul de ture;
+- Statistici: coloanele „🎉 Sărb." (lună) și „🎉 Sărb. an" (ture) plus pontajul special
+  „🌙 Noapte", „📅 Weekend", „🎉 Sărb. h" și „SLE";
 - `rebalanceCoverage` (§12) alege după ore acumulate în an, apoi id — fără criteriu de sărbători;
-- Excel: coloana „Sărb." (lună) și chenar auriu pe zilele de sărbătoare, ca înainte.
+- Excel: coloana „Sărb." (lună, ture), coloanele de pontaj special și chenar auriu pe zilele de
+  sărbătoare, ca înainte.
+
+### Pontaj special (ore efective, pe zile calendaristice)
+- **T1+T4** (12h) se împarte 6h în ziua de start (4h T1 + 2h T4 22–24) + 6h a doua zi (00–06);
+  **T4 singur** (8h) se împarte 2h + 6h. La granița de lună, cele 6h trec în luna următoare
+  (`t4SplitAdjust`), deci totalul lunar = suma orelor pe zile.
+- **🌙 Noapte** = orele din 22:00–06:00 (2h + 6h pentru fiecare T4/T1+T4); **📅 Weekend** = orele
+  efectiv lucrate sâmbătă/duminică; **🎉 Sărb. h** = orele efectiv lucrate în sărbători legale;
+  **SLE = 2 × ore weekend + ore sărbători legale**.
+- Dacă o sărbătoare legală cade sâmbăta/duminica, orele se socotesc o singură dată la
+  **Sărb. h** (prioritate sărbătoarea), nu și la Weekend — fără dublare în SLE.
+- Coloanele „🎉 Sărb." / „🎉 Sărb. an" rămân numărul de ture (nu se înmulțesc cu 6h);
+  orele din „🎉 Sărb. h" sunt luate din orele efective, cu T4 împărțit pe zile.
 
 Istoric: în V2026.10.3 raționalizarea ținea 4 persoane/sărbătoare cu spread ore 10–16h/an (vs 0h
 fără); scoasă la cerere, fiindcă utilizatorul preferă control manual.

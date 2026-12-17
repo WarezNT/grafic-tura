@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.19';
+const APP_VERSION = 'V2026.12.20';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -758,6 +758,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.20': {
+    title: 'Sărbători legale fără dublare în weekend',
+    items: [
+      { icon: '🎉', text: 'Când o zi de sărbătoare legală cade sâmbăta sau duminica, orele se socotesc o singură dată la Sărb. h/SL (prioritate sărbătoarea), nu și la Weekend — SLE nu se mai dublează.' },
+      { icon: '🌙', text: 'T4 care traversează zilele se împarte pe zile calendaristice: 2h în ziua de start și 6h în ziua următoare (inclusiv la granița de lună), iar partea din ziua de sărbătoare intră la Sărb. h din orele efectiv lucrate.' }
+    ]
+  },
   'V2026.12.19': {
     title: 'Teme selectabile pentru interfață',
     items: [
@@ -1030,11 +1037,17 @@ function t1NightCredit(empId, dk) {
   return ((state.schedule[dk] || {})[String(empId)] || 0) === 1 && t1HasNightWith(empId, dk, 1);
 }
 
-// Ore lunare: fiecare T1 urmat de codul 4 primește 8h de noapte în ziua de start.
+// Ore lunare, pe zile calendaristice: fiecare T1 urmat de codul 4 dă 6h în ziua de start
+// (4h T1 + 2h noapte 22–24) + 6h a doua zi (00–06, marcată de codul 4). La granița de lună,
+// cele 6h de după miezul nopții se numără în luna următoare (ca la T4 din Dispecer).
 function t1NightAdjust(empId, y, m, hours) {
   const dim = daysInMonth(y, m);
   let add = 0;
-  for (let d = 1; d <= dim; d++) if (t1NightCredit(empId, dateKey(y, m, d))) add += 8;
+  for (let d = 1; d <= dim; d++) {
+    const dk = dateKey(y, m, d);
+    if (t1NightCredit(empId, dk)) add += 2;
+    if (((state.schedule[dk] || {})[String(empId)] || 0) === 4 && getShift(prevDateKeyOf(dk), empId) === 1) add += 6;
+  }
   return hours + add;
 }
 
@@ -1206,9 +1219,12 @@ function specialHours(empId, y, m) {
   for (let d = 1; d <= dim; d++) {
     const dk = dateKey(y, m, d);
     const nh = nightHoursOnDay(empId, dk);
+    const wh = workedHoursOnDay(empId, dk);
     night += nh;
-    if (isWeekendKey(dk)) { weekend += workedHoursOnDay(empId, dk); nightWeekend += nh; }
-    if (MODE.isHolidayFor(empId, dk)) { holiday += workedHoursOnDay(empId, dk); nightHoliday += nh; }
+    // Sărbătoarea legală are prioritate față de weekend (ca în VBA): orele unei zile
+    // care este și sâmbătă/duminică și sărbătoare se socotesc o singură dată, la SL/SLE.
+    if (MODE.isHolidayFor(empId, dk)) { holiday += wh; nightHoliday += nh; }
+    else if (isWeekendKey(dk)) { weekend += wh; nightWeekend += nh; }
   }
   return { night, weekend, holiday, nightWeekend, nightHoliday };
 }
@@ -1230,8 +1246,10 @@ function hoursToDate(empId, dk) {
   let h = 0;
   for (const k in state.schedule) {
     if (k > dk || +k.slice(0, 4) !== y) continue;
-    h += SHIFT_HOURS[state.schedule[k][String(empId)]] || 0;
-    if (t1NightCredit(empId, k)) h += 8;
+    const v = state.schedule[k][String(empId)] || 0;
+    h += SHIFT_HOURS[v] || 0;
+    if (t1NightCredit(empId, k)) h += 2;
+    if (v === 4 && getShift(prevDateKeyOf(k), empId) === 1) h += 6;
   }
   return h;
 }
@@ -1424,7 +1442,8 @@ function ytdTotals(empId) {
     months.add(mm);
     const v = state.schedule[dk][String(empId)] || 0;
     hours += SHIFT_HOURS[v] || 0;
-    if (t1NightCredit(empId, dk)) hours += 8;
+    if (t1NightCredit(empId, dk)) hours += 2;
+    if (v === 4 && getShift(prevDateKeyOf(dk), empId) === 1) hours += 6;
     if (MODE.normLeaveValues.includes(v)) coDays++;
   }
   // „Alte ore” dintr-o lună fără grafic intră și ea în totalurile pe an (altfel cardul lunii

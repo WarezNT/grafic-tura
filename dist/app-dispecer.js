@@ -456,7 +456,7 @@
             <span class="shift-pill pill-a" style="padding:3px 10px;font-size:12px">A — Autorizare anuală (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 singur rămâne doar pentru introducere manuală (ziua de după T4 rămâne „L”, dar are dedesubt marcajul „T4” — tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare.<strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 singur rămâne doar pentru introducere manuală (ziua de după T4 rămâne „L”, dar are dedesubt marcajul „T4” — tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h); dacă sărbătoarea cade sâmbăta/duminica, orele se socotesc o singură dată la sărbătoare, nu și la weekend.</p>
         </div>
       </div>
 
@@ -563,9 +563,10 @@
         <div class="help-section">
           <div class="help-section-title">🗂️ Carduri și statistici (sub tabel)</div>
           <ul class="help-list">
-            <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu CO scăzut), câte ture de fiecare tip (T1–T4, CO, CM, IL, EMP, Z, A) și „🎉 Sărb.” (în lună · în an).</li>
-            <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, sărbători (lună și an), ore, normă și diferența (±).</li>
-            <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an și diferența (±). Norma anului scade automat CO/CM.</li>
+            <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu CO scăzut), câte ture de fiecare tip (T1–T4, CO, CM, IL, EMP, Z, A), orele de noapte / weekend / sărbători legale, SLE = 2 × ore weekend + ore sărbători legale și „🎉 Sărb.” (numărul de ture în lună · în an).</li>
+            <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, sărbători (lună și an), ore, normă, diferența (±) și coloanele de pontaj 🌙 Noapte / 📅 Weekend / 🎉 Sărb. h / SLE.</li>
+            <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbători/SLE. Norma anului scade automat CO/CM.</li>
+            <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi); nu se calculează ca număr de ture × 6. Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
           </ul>
           <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
         </div>
@@ -593,7 +594,7 @@
         </div>
         <div class="help-section">
           <div class="help-section-title">📊 Export Excel</div>
-          <p><em>📊 Excel</em> generează un fișier <strong>.xlsx</strong> (A3, peisaj) cu logo, antet (formația și entitatea), ture colorate, totaluri de ore, chenar auriu pe zilele de sărbătoare, legendă și semnăturile active — oglinda variantei printate.</p>
+          <p><em>📊 Excel</em> generează un fișier <strong>.xlsx</strong> (A3, peisaj) cu logo, antet (formația și entitatea), ture colorate, totaluri de ore, coloanele de pontaj <strong>🌙 Noapte</strong>, <strong>📅 Weekend</strong>, <strong>🎉 Sărb. h</strong> și <strong>SLE</strong>, chenar auriu pe zilele de sărbătoare, legendă și semnăturile active — oglinda variantei printate.</p>
           <p><em>Necesită internet</em> (biblioteca ExcelJS se încarcă din CDN). Dacă ești offline, apare un avertisment la deschiderea aplicației; restul funcțiilor merg normal.</p>
         </div>
         <div class="help-section">
@@ -679,7 +680,7 @@
   var STORAGE_KEY2 = "graficTura_dispecer";
   var VERSION_KEY2 = "graficTura_dispecer_version";
   var ORG_KEY2 = "graficTura_dispecer_org";
-  var APP_VERSION2 = "V2026.12.13";
+  var APP_VERSION2 = "V2026.12.14";
   var DB_NAME2 = "GraficTuraDispecerDB";
   var MODE2 = {
     id: "dispecer",
@@ -861,6 +862,15 @@
     adjustMonthHours(empId, y, m, hours) {
       return t4SplitAdjust(empId, y, m, hours);
     },
+    decorateStats(st, empId) {
+      const sp = specialHours(empId, state.currentYear, state.currentMonth);
+      st.nightHours = sp.night;
+      st.weekendHours = sp.weekend;
+      st.holidayHours = sp.holiday;
+      st.nightWeekendHours = sp.nightWeekend;
+      st.nightHolidayHours = sp.nightHoliday;
+      st.sleHours = 2 * sp.weekend + sp.holiday;
+    },
     table: {
       // Etichetă compactă doar în celule/dropdown; legenda și statisticile păstrează „T1+T4”.
       shiftLabels: ["L", "T1+4", "T2", "T3", "T4", "CO", "CM", "IL", "EMP", "Z", "A"],
@@ -904,6 +914,10 @@
         for (let i = 7; i <= 10; i++) {
           if (st.counts[i]) pills.push('<span class="shift-pill ' + pillCls[i] + '">' + SHIFT_NAMES2[i] + " ×" + st.counts[i] + "</span>");
         }
+        if (st.nightHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-night-bg);color:var(--dedl-pill-night-text)" data-tooltip="Ore lucrate în intervalul de noapte 22:00–06:00, pe zile calendaristice (2h în ziua de start + 6h a doua zi)">🌙 Noapte ' + st.nightHours + "h</span>");
+        if (st.weekendHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-weekend-bg);color:var(--dedl-pill-weekend-text)" data-tooltip="Ore lucrate efectiv sâmbătă/duminică; sărbătoarea legală are prioritate, fără dublare">📅 Weekend ' + st.weekendHours + "h</span>");
+        if (st.holidayHours) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ore lucrate efectiv în sărbători legale (T4 se împarte 2h în ziua de start + 6h a doua zi; fără dublare cu weekendul)">🎉 Sărb. ' + st.holidayHours + "h</span>");
+        if (st.sleHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-sle-bg);color:var(--dedl-pill-sle-text)" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale (ore efective, fără dublare)">SLE ' + st.sleHours + "h</span>");
         const holYear = holidayShiftsYear(emp.id, state.currentYear, state.currentMonth);
         if (holCount || holYear) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ture lucrate în sărbători legale: în luna afișată și de la 1 ianuarie până la sfârșitul ei">🎉 Sărb.: ' + holCount + " lună · " + holYear + " an</span>");
         return pills;
@@ -920,10 +934,10 @@
         return '<div style="font-size:11px;color:var(--text-muted);margin:-3px 0 6px;cursor:help" data-tooltip="Ore lucrate de la ' + deLa + " până la sfârșitul lunii afișate, față de norma aceleiași perioade minus CO/CM (6h pe zi lucrătoare). Anul întreg are " + ytdNormYear(emp) + 'h de normă; fiecare zi de CO sau CM scade 6h.">' + scope + ": <strong>" + t.hours + "h</strong> / " + t.norm + "h (" + pct + "%)" + (t.coDays ? " · CO/CM " + t.coDays + " z" : "") + "</div>";
       },
       statsTable(expected) {
-        let html = '<table class="stat-table"><thead><tr><th style="text-align:left">Nume Prenume</th><th title="Tura 1 (06:00–10:00)">T1+T4</th><th title="Tura 2 (10:00–16:00)">T2</th><th title="Tura 3 (16:00–22:00)">T3</th><th title="Tura 4 (22:00–06:00)">T4</th><th title="Concediu Odihnă">CO</th><th title="Concediu Medical">CM</th><th title="Instruire lunară (6h)">IL</th><th title="Examinare medicală periodică (6h)">EMP</th><th title="Program de zi 08–14 (6h)">Z</th><th title="Autorizare anuală (6h)">A</th><th title="Ture lucrate în zile de sărbătoare legală, în luna curentă">🎉 Sărb.</th><th title="Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate">🎉 Sărb. an</th><th title="Ore lucrate efectiv">Lucrate</th><th title="Normă lunară">Normă</th><th title="Diferență față de normă">±</th></tr></thead><tbody>';
+        let html = '<table class="stat-table"><thead><tr><th style="text-align:left">Nume Prenume</th><th title="Tura 1 (06:00–10:00)">T1+T4</th><th title="Tura 2 (10:00–16:00)">T2</th><th title="Tura 3 (16:00–22:00)">T3</th><th title="Tura 4 (22:00–06:00)">T4</th><th title="Concediu Odihnă">CO</th><th title="Concediu Medical">CM</th><th title="Instruire lunară (6h)">IL</th><th title="Examinare medicală periodică (6h)">EMP</th><th title="Program de zi 08–14 (6h)">Z</th><th title="Autorizare anuală (6h)">A</th><th title="Ture lucrate în zile de sărbătoare legală, în luna curentă">🎉 Sărb.</th><th title="Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate">🎉 Sărb. an</th><th title="Ore lucrate efectiv">Lucrate</th><th title="Normă lunară">Normă</th><th title="Diferență față de normă">±</th><th title="Ore de noapte din ture (22:00–06:00, pe zile calendaristice)">🌙 Noapte</th><th title="Ore lucrate efectiv sâmbătă/duminică (sărbătoarea legală are prioritate, fără dublare)">📅 Weekend</th><th title="Ore lucrate efectiv în sărbători legale (T4 împărțit pe zile calendaristice)">🎉 Sărb. h</th><th title="SLE = 2 × ore weekend + ore sărbători legale">SLE</th></tr></thead><tbody>';
         state.employees.forEach((emp) => {
           const { st, effExpected, diffStr, rowCls, hoursCls, holCount } = statRowInfo(emp, expected);
-          html += '<tr class="' + rowCls + '"><td>' + esc(emp.name) + "</td><td>" + (st.counts[1] || "—") + "</td><td>" + (st.counts[2] || "—") + "</td><td>" + (st.counts[3] || "—") + "</td><td>" + (st.counts[4] || "—") + "</td><td>" + (st.co || "—") + "</td><td>" + (st.cm || "—") + "</td><td>" + (st.counts[7] || "—") + "</td><td>" + (st.counts[8] || "—") + "</td><td>" + (st.counts[9] || "—") + "</td><td>" + (st.counts[10] || "—") + "</td><td" + (holCount ? ' style="color:var(--holiday-text);font-weight:700"' : "") + ">" + (holCount || "—") + '</td><td style="color:var(--text-muted)">' + (holidayShiftsYear(emp.id, state.currentYear, state.currentMonth) || "—") + '</td><td class="' + hoursCls + '">' + st.hours + 'h</td><td style="color:var(--text-muted)">' + (effExpected !== null ? effExpected + "h" : "—") + '</td><td class="' + hoursCls + '">' + diffStr + "</td></tr>";
+          html += '<tr class="' + rowCls + '"><td>' + esc(emp.name) + "</td><td>" + (st.counts[1] || "—") + "</td><td>" + (st.counts[2] || "—") + "</td><td>" + (st.counts[3] || "—") + "</td><td>" + (st.counts[4] || "—") + "</td><td>" + (st.co || "—") + "</td><td>" + (st.cm || "—") + "</td><td>" + (st.counts[7] || "—") + "</td><td>" + (st.counts[8] || "—") + "</td><td>" + (st.counts[9] || "—") + "</td><td>" + (st.counts[10] || "—") + "</td><td" + (holCount ? ' style="color:var(--holiday-text);font-weight:700"' : "") + ">" + (holCount || "—") + '</td><td style="color:var(--text-muted)">' + (holidayShiftsYear(emp.id, state.currentYear, state.currentMonth) || "—") + '</td><td class="' + hoursCls + '">' + st.hours + 'h</td><td style="color:var(--text-muted)">' + (effExpected !== null ? effExpected + "h" : "—") + '</td><td class="' + hoursCls + '">' + diffStr + '</td><td style="color:var(--dedl-stat-night-text);font-weight:700">' + (st.nightHours || "—") + '</td><td style="color:var(--dedl-stat-weekend-text);font-weight:700">' + (st.weekendHours || "—") + '</td><td style="color:var(--holiday-text);font-weight:700">' + (st.holidayHours || "—") + '</td><td style="color:var(--dedl-stat-sle-text);font-weight:700">' + (st.sleHours || "—") + "</td></tr>";
         });
         return html + "</tbody></table>";
       },
@@ -950,17 +964,18 @@
         }
         if (!months.size) return "";
         const holTitle = "Ture lucrate în sărbători legale de la 1 ianuarie până la sfârșitul lunii afișate";
-        let html = '<table class="stat-table"><thead><tr><th style="text-align:left">Nume Prenume</th><th title="Tura 1 (06:00–10:00) — total în an">T1+T4</th><th title="Tura 2 (10:00–16:00) — total în an">T2</th><th title="Tura 3 (16:00–22:00) — total în an">T3</th><th title="Tura 4 (22:00–06:00) — total în an">T4</th><th title="Concediu Odihnă — total în an">CO</th><th title="Concediu Medical — total în an">CM</th><th title="Instruire lunară (6h) — total în an">IL</th><th title="Examinare medicală periodică (6h) — total în an">EMP</th><th title="Program de zi 08–14 (6h) — total în an">Z</th><th title="Autorizare anuală (6h) — total în an">A</th><th title="' + holTitle + '">🎉 Sărb. an</th><th title="Ore lucrate efectiv în an, până la sfârșitul lunii afișate">Lucrate an</th><th title="Norma anului până la luna afișată, minus CO/CM (6h pe zi lucrătoare)">Normă an</th><th title="Diferență față de normă, pe an">±</th></tr></thead><tbody>';
+        let html = '<table class="stat-table"><thead><tr><th style="text-align:left">Nume Prenume</th><th title="Tura 1 (06:00–10:00) — total în an">T1+T4</th><th title="Tura 2 (10:00–16:00) — total în an">T2</th><th title="Tura 3 (16:00–22:00) — total în an">T3</th><th title="Tura 4 (22:00–06:00) — total în an">T4</th><th title="Concediu Odihnă — total în an">CO</th><th title="Concediu Medical — total în an">CM</th><th title="Instruire lunară (6h) — total în an">IL</th><th title="Examinare medicală periodică (6h) — total în an">EMP</th><th title="Program de zi 08–14 (6h) — total în an">Z</th><th title="Autorizare anuală (6h) — total în an">A</th><th title="' + holTitle + '">🎉 Sărb. an</th><th title="Ore lucrate efectiv în an, până la sfârșitul lunii afișate">Lucrate an</th><th title="Norma anului până la luna afișată, minus CO/CM (6h pe zi lucrătoare)">Normă an</th><th title="Diferență față de normă, pe an">±</th><th title="Ore de noapte în an din ture (fără dublare)">🌙 Noapte an</th><th title="Ore de weekend în an din ture (sărbătoarea legală are prioritate, fără dublare)">📅 Weekend an</th><th title="Ore de sărbătoare în an din ture (ore efective, fără dublare)">🎉 Sărb. h an</th><th title="SLE în an = 2 × ore weekend + ore sărbători legale (fără dublare)">SLE an</th></tr></thead><tbody>';
         emps.forEach((emp) => {
           const c = counts[emp.id];
           const t = ytdTotals(emp.id);
+          const sp = specialHoursYear(emp.id, y, m);
           const verdict = classifyHours(t.hours, t.norm);
           const rowCls = verdict === "over" || verdict === "under" ? "stat-row-bad" : verdict === "warn" ? "stat-row-warn" : "stat-row-ok";
           const hoursCls = verdict === "over" || verdict === "under" ? "stat-hours-bad" : verdict === "warn" ? "stat-hours-warn" : "stat-hours-ok";
           const diff = t.hours - t.norm;
           const diffStr = diff === 0 ? "=" : diff > 0 ? "+" + diff + "h" : diff + "h";
           const hol = holidayShiftsYear(emp.id, y, m);
-          html += '<tr class="' + rowCls + '"><td>' + esc(emp.name) + "</td>" + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => "<td>" + (c[i] || "—") + "</td>").join("") + "<td" + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : "") + ">" + (hol || "—") + '</td><td class="' + hoursCls + '">' + t.hours + 'h</td><td style="color:var(--text-muted)">' + t.norm + 'h</td><td class="' + hoursCls + '">' + diffStr + "</td></tr>";
+          html += '<tr class="' + rowCls + '"><td>' + esc(emp.name) + "</td>" + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => "<td>" + (c[i] || "—") + "</td>").join("") + "<td" + (hol ? ' style="color:var(--holiday-text);font-weight:700"' : "") + ">" + (hol || "—") + '</td><td class="' + hoursCls + '">' + t.hours + 'h</td><td style="color:var(--text-muted)">' + t.norm + 'h</td><td class="' + hoursCls + '">' + diffStr + '</td><td style="color:var(--dedl-stat-night-text);font-weight:700">' + (sp.night || "—") + '</td><td style="color:var(--dedl-stat-weekend-text);font-weight:700">' + (sp.weekend || "—") + '</td><td style="color:var(--holiday-text);font-weight:700">' + (sp.holiday || "—") + '</td><td style="color:var(--dedl-stat-sle-text);font-weight:700">' + (2 * sp.weekend + sp.holiday || "—") + "</td></tr>";
         });
         return html + "</tbody></table>";
       }
@@ -980,6 +995,15 @@
       weekendToL: [5, 6],
       extraCells() {
         return [];
+      },
+      extraTotalHeaders: ["🌙 Noapte", "📅 Weekend", "🎉 Sărb. h", "SLE"],
+      extraTotalCells(emp, st) {
+        return [
+          { value: st.nightHours || 0, fg: "2C3E50", bg: "EAF0F6" },
+          { value: st.weekendHours || 0, fg: "4A2C2C", bg: "F7EDED" },
+          { value: st.holidayHours || 0, fg: "8A6510", bg: "FDF3D0" },
+          { value: st.sleHours || 0, fg: "5B2C6F", bg: "F4ECF7" }
+        ];
       },
       dayText: (emp, dk, sv) => shiftLabel(sv) + (prevDayIsT4(emp.id, dk) ? "\nT4" : ""),
       cellNote: (emp, dk) => prevDayIsT4(emp.id, dk) ? T4_SPILL_TIP : "",
@@ -1109,6 +1133,14 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.14": {
+      title: "Pontaj special: orele de noapte, weekend și sărbători legale",
+      items: [
+        { icon: "🌙", text: "Turele care trec de miezul nopții se împart pe zile calendaristice: T1+T4 dă 6h în ziua de start (4h T1 + 2h T4) + 6h a doua zi, iar T4 singur 2h + 6h." },
+        { icon: "🎉", text: "Orele lucrate efectiv în sărbători legale apar acum în statistici, carduri și Excel (SL), împreună cu orele de weekend, noapte și SLE = 2 × weekend + sărbători; sărbătoarea are prioritate față de weekend, fără dublare." },
+        { icon: "📊", text: "Coloanele „Sărb.” și „Sărb. an” rămân numărul de ture din sărbători; orele din „Sărb. h” sunt orele efectiv lucrate, nu ture × 6." }
+      ]
+    },
     "V2026.12.13": {
       title: "Teme selectabile pentru interfață",
       items: [
@@ -1358,6 +1390,60 @@
     if (hasT4(at(y, m, dim))) adj -= T4_SPILL_H;
     if (hasT4(at(prev.getFullYear(), prev.getMonth() + 1, pdim))) adj += T4_SPILL_H;
     return hours + adj;
+  }
+  function prevDateKeyOf(dk) {
+    const d = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) - 1);
+    return dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function isWeekendKey(dk) {
+    const dow = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10)).getDay();
+    return dow === 0 || dow === 6;
+  }
+  function workedHoursOnDay(empId, dk) {
+    let h = 0;
+    const v = (state.schedule[dk] || {})[String(empId)] || 0;
+    if (v === 1) h += 6;
+    else if (v === 4) h += 2;
+    else if (v === 2 || v === 3 || v === 7 || v === 8 || v === 9 || v === 10) h += 6;
+    const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
+    if (hasT4(pv)) h += 6;
+    return h;
+  }
+  function nightHoursOnDay(empId, dk) {
+    let h = 0;
+    const v = (state.schedule[dk] || {})[String(empId)] || 0;
+    if (hasT4(v)) h += 2;
+    const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
+    if (hasT4(pv)) h += 6;
+    return h;
+  }
+  function specialHours(empId, y, m) {
+    const dim = daysInMonth(y, m);
+    let night = 0, weekend = 0, holiday = 0, nightWeekend = 0, nightHoliday = 0;
+    for (let d = 1; d <= dim; d++) {
+      const dk = dateKey(y, m, d);
+      const nh = nightHoursOnDay(empId, dk);
+      const wh = workedHoursOnDay(empId, dk);
+      night += nh;
+      if (MODE2.isHolidayFor(empId, dk)) {
+        holiday += wh;
+        nightHoliday += nh;
+      } else if (isWeekendKey(dk)) {
+        weekend += wh;
+        nightWeekend += nh;
+      }
+    }
+    return { night, weekend, holiday, nightWeekend, nightHoliday };
+  }
+  function specialHoursYear(empId, y, uptoMonth) {
+    const total = { night: 0, weekend: 0, holiday: 0 };
+    for (let m = 1; m <= uptoMonth; m++) {
+      const sh = specialHours(empId, y, m);
+      total.night += sh.night;
+      total.weekend += sh.weekend;
+      total.holiday += sh.holiday;
+    }
+    return total;
   }
   function ytdNormYear(emp) {
     let t = 0;
@@ -4309,7 +4395,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 162;
+  var COMMIT_COUNT = 163;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
