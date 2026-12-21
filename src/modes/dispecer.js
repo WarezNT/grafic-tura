@@ -11,7 +11,7 @@ export const VERSION_KEY = 'graficTura_dispecer_version';
 
 export const ORG_KEY = 'graficTura_dispecer_org';
 
-export const APP_VERSION = 'V2026.12.18';
+export const APP_VERSION = 'V2026.12.19';
 
 export const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -490,6 +490,14 @@ export const MODE = {
 };
 
 export const CHANGELOG = {
+  'V2026.12.19': {
+    title: 'Fairness DED pe sărbători, weekend și T1+T4',
+    items: [
+      { icon: '⚖️', text: 'Acoperirea rămâne prioritatea absolută; echitatea se aplică apoi pe praguri ponderate: sărbători legale (12h) → weekend (12h) → număr T1+T4 → ore totale (24h), cu o poartă de toleranță pe orele totale care împiedică un criteriu rar să suprasolicite pe cineva.' },
+      { icon: '🎉', text: 'Orele sunt cele efectiv lucrate pe zile calendaristice: T1+T4 dă 6h în ziua de start + 6h a doua zi, T4 singur 2h + 6h, iar sărbătoarea legală are prioritate față de weekend (fără dublare).' },
+      { icon: '🛡️', text: 'Regula weekendului liber legat rămâne preferință la începerea blocurilor; redistribuirea automată după CO/CM folosește aceleași criterii de fairness după acoperire.' }
+    ]
+  },
   'V2026.12.18': {
     title: 'Din Z nu se poate trece în T3',
     items: [
@@ -806,15 +814,19 @@ function isWeekendKey(dk) {
 // Orele efectiv lucrate într-o zi calendaristică (fără CO/CM): T1+T4 (12h) se împart
 // 6h în ziua de start (4h T1 + 2h T4 22–24) + 6h a doua zi (00–06); T4 singur 2h + 6h.
 // Restul turelor și activităților manuale de 6h intră cu orele lor reale în ziua proprie.
-function workedHoursOnDay(empId, dk) {
+function workedHoursForValue(empId, dk, v) {
   let h = 0;
-  const v = (state.schedule[dk] || {})[String(empId)] || 0;
-  if (v === 1) h += 6;          // T1+T4: 4h T1 + 2h T4 (22:00–24:00)
-  else if (v === 4) h += 2;     // T4: 22:00–24:00
+  if (v === 1) h += 6;           // T1+T4: 4h T1 + 2h T4 (22:00–24:00)
+  else if (v === 4) h += 2;      // T4: 22:00–24:00
   else if (v === 2 || v === 3 || v === 7 || v === 8 || v === 9 || v === 10) h += 6;
   const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
-  if (hasT4(pv)) h += 6;        // 00:00–06:00 din T4 început ieri
+  if (hasT4(pv)) h += 6;         // 00:00–06:00 din T4 început ieri
   return h;
+}
+
+function workedHoursOnDay(empId, dk) {
+  const v = (state.schedule[dk] || {})[String(empId)] || 0;
+  return workedHoursForValue(empId, dk, v);
 }
 
 function nightHoursOnDay(empId, dk) {
@@ -896,8 +908,8 @@ export const WEEKEND_HIDE = [5, 6]; // CO/CM nu se oferă în dropdown pe S/D (s
 // termină T4), apoi o zi liberă ÎNTREAGĂ. Ziua cu 6h NU e zi liberă (vezi isWorkedDay: nu contează ca weekend
 // liber), deci un bloc nou nu începe imediat după ea — altfel seria ajungea la 5–24 de zile lucrate la rând.
 // În fiecare zi începe exact un bloc nou (T3), deci T1, T2, T3 și T4 au CEL MULT UN dispecer pe zi (T1 și T4
-// la aceeași persoană), iar ceilalți sunt liberi. Cine începe blocul se alege echitabil (ore în an, apoi
-// weekenduri + sărbători), nu un ciclu fix.
+// la aceeași persoană), iar ceilalți sunt liberi. Cine începe blocul se alege echitabil pe praguri
+// ponderate (sărbători 12h → weekend 12h → T1+T4 → ore totale 24h), nu un ciclu fix.
 export const MIN_CYCLE_LEN = 4; // 4 dispeceri = acoperire completă a zilei (3 lucrează + 1 liber)
 // 5 = minimul pentru acoperire completă ȘI zi liberă întreagă după T4 (ciclu: T3, T2, T1+T4, dimineața de 6h, liber).
 // Sub 5 acoperirea rămâne prioritară (fallback în assignDispecerShifts + notă în renderGapList).
@@ -988,7 +1000,7 @@ function ensureDispPrefixBefore(target) {
   if (!c || c.year !== year || c.avg !== avg || target < c.next) {
     c = _dispPrefixCache = { year, avg, next: year + '-01-01', emps: new Map(), holSets: new Map() };
     for (const e of state.employees) {
-      c.emps.set(String(e.id), { hours: 0, weekendShifts: 0 });
+      c.emps.set(String(e.id), { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 });
       c.holSets.set(String(e.id), _dispHolidaySet(e, year));
     }
   }
@@ -1001,7 +1013,7 @@ function ensureDispPrefixBefore(target) {
       const id = String(e.id);
       let m = c.emps.get(id);
       if (!m) {
-        m = { hours: 0, weekendShifts: 0 };
+        m = { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 };
         c.emps.set(id, m);
         c.holSets.set(id, _dispHolidaySet(e, year));
       }
@@ -1011,6 +1023,13 @@ function ensureDispPrefixBefore(target) {
         if (!isW && !(c.holSets.get(id) && c.holSets.get(id).has(dk))) m.hours += avg;
       }
       if (v >= 1 && v <= 4 && (isW || (c.holSets.get(id) && c.holSets.get(id).has(dk)))) m.weekendShifts++;
+      // Ore efective pe zi calendaristică pentru fairness: sărbătoarea legală are prioritate
+      // față de weekend, iar T1+T4 dă 6h în ziua de start + 6h a doua zi (prin workedHoursOnDay).
+      const wh = workedHoursOnDay(e.id, dk);
+      const holSet = c.holSets.get(id);
+      if (holSet && holSet.has(dk)) m.holidayHours += wh;
+      else if (isW) m.weekendHours += wh;
+      if (v === 1) m.t1t4Count++;
     }
     c.next = _dispNextDk(dk);
   }
@@ -1022,7 +1041,7 @@ function dispPrefixData(empId, dk) {
   const id = String(empId);
   let m = c.emps.get(id);
   if (!m) {
-    m = { hours: 0, weekendShifts: 0 };
+    m = { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 };
     c.emps.set(id, m);
     const emp = state.employees.find(e => e.id === empId);
     c.holSets.set(id, _dispHolidaySet(emp, c.year));
@@ -1036,8 +1055,11 @@ export function weekendHolidayShifts(empId, dk) {
 }
 
 // 1) continuă blocurile în curs (ieri T3 → azi T2 ș.a.m.d.); 2) alege, dintre cei odihniți, cine începe
-// un bloc nou azi (T3): cel mai puțin încărcat în an (ore cu credit CO/CM), apoi cu cele mai puține
-// weekenduri/sărbători, apoi id-ul. Nu începe un bloc cine are CO/CM în următoarele 2 zile (l-ar rupe).
+// un bloc nou azi (T3). Fairness pe praguri ponderate (bucket-uri), din prefixul zilelor anterioare:
+// sărbători legale /12h (7) > weekend /12h (6) > număr T1+T4 (4) > total ore /24h (2), apoi id.
+// Poarta de ore totale (toleranță un bloc = BLOCK_HOURS) împiedică un criteriu rar să încarce la infinit.
+// Weekendul liber legat rămâne preferință (dacă există candidat sigur, se alege dintre aceia).
+// Nu începe un bloc cine are CO/CM în următoarele 2 zile (l-ar rupe).
 export function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   const ctx = dayContext(year, month, day);
   const prev = state.schedule[ctx.prevKey] || {};
@@ -1083,11 +1105,10 @@ export function assignDispecerShifts(emps, dk, assigned, year, month, day) {
   const rested = pool.filter(e => !leaveSoon(e));
   if (rested.length) pool = rested;
   if (!pool.length) return;
-  const hrs = {}, we = {};
-  pool.forEach(e => { hrs[e.id] = ctx.yearHours(e); we[e.id] = weekendHolidayShifts(e.id, dk); });
-  // Orele contează doar la nivel de bloc (24h): cine e cu cel mult un bloc peste cel mai puțin încărcat
-  // rămâne în joc, iar între ei decid weekendurile/sărbătorile. Altfel diferențe mici de ore ar impune o
-  // ordine fixă (coadă), care la 7 dispeceri se blochează pe aceleași zile ale săptămânii.
+  // Poarta de ore totale (toleranță un bloc = BLOCK_HOURS): un criteriu rar (sărbători/weekend)
+  // nu poate încărca la infinit un angajat în zilele normale, unde acele ore nu se acumulează.
+  const hrs = {};
+  pool.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
   const minH = Math.min(...pool.map(e => hrs[e.id]));
   let near = pool.filter(e => hrs[e.id] <= minH + BLOCK_HOURS);
   // Weekend liber legat (sâmbătă + duminică) cel puțin o dată pe lună, „pe cât posibil": nu începe blocul
@@ -1098,7 +1119,17 @@ export function assignDispecerShifts(emps, dk, assigned, year, month, day) {
     const anySafe = pool.filter(e => !weekendUnsafe(e, year, month, day));
     if (anySafe.length) near = anySafe;
   }
-  near.sort((a, b) => we[a.id] - we[b.id] || hrs[a.id] - hrs[b.id] || a.id - b.id);
+  const fb = {};
+  near.forEach(e => {
+    const p = dispPrefixData(e.id, dk);
+    // Scor ponderat pe buckete: sărbători 12h > weekend 12h > T1+T4 (număr) > ore totale 24h.
+    // Ponderile păstrează ordinea priorităților, dar un criteriu rar nu blochează la infinit restul.
+    const hb = Math.floor(p.holidayHours / 12);
+    const wb = Math.floor(p.weekendHours / 12);
+    const tb = Math.floor(p.hours / 24);
+    fb[e.id] = { score: 7 * hb + 6 * wb + 4 * p.t1t4Count + 2 * tb };
+  });
+  near.sort((a, b) => fb[a.id].score - fb[b.id].score || a.id - b.id);
   today[String(near[0].id)] = 3;
   assigned.push(near[0].id);
 }
@@ -1206,9 +1237,14 @@ export function dayContext(year, month, day) {
 // Redistribuire automată: când CO/CM (sau prea puțini dispeceri) lasă o tură T1–T4 fără nimeni
 // într-o zi, se caută cea mai bună reasignare a turelor zilei. Fiecare tură are cel mult UN dispecer.
 // Se evaluează TOATE variantele legale (cel mult 4 ture × câțiva dispeceri) și se alege, în ordine:
-//   1. cât mai multe ture T1–T4 acoperite;
-//   2. orele acumulate în an cât mai uniforme între dispeceri (suma pătratelor orelor, după azi);
-//   3. cât mai puține schimbări față de alocarea inițială a zilei.
+//   1. cât mai multe ture T1–T4 acoperite (prioritatea absolută);
+//   2. fairness ponderat pe praguri: sărbători legale 12h (7) > weekend 12h (6, fără dublarea
+//      zilelor-sărbătoare) > T1+T4 (4) > ore totale 24h (2), ca sumă de pătrate pe angajați;
+//   3. orele brute acumulate în an cât mai uniforme (sumă de pătrate);
+//   4. cât mai puține schimbări față de alocarea inițială a zilei.
+// Prefixul de dinainte de ziua curentă se ia din cache; pentru ziua curentă se adaugă doar partea
+// calendaristică de azi a valorii finale (T1+T4 = 6h azi, T4 = 2h azi, restul 6h; spill-ul de 6h
+// de mâine se numără în ziua următoare, în prefixul ei).
 // Un dispecer poate prelua o tură doar dacă respectă odihna minimă (11h) față de ziua anterioară și
 // seria lui (zile lucrate înainte + restul blocului) nu depășește zilele consecutive. CO/CM nu se ating. Ce nu se poate acoperi legal rămâne gol
 // (afișat ca avertisment sub tabel — se corectează manual din dropdown).
@@ -1221,13 +1257,18 @@ export function rebalanceCoverage(dk, year, month, day) {
   // Turele fixate manual ramân pe loc: nu intra in redistribuire si nu li se dubleaza slotul.
   const pins = (state.pinned && state.pinned[dk]) || {};
   const isPinned = e => String(e.id) in pins;
-  const pinnedCovers = t => emps.some(e => isPinned(e) && pins[String(e.id)] === t);
   const slotsOf = v => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
+  const pinnedCovers = t => emps.some(e => isPinned(e) && slotsOf(pins[String(e.id)]).includes(t));
   // T1+T4 acopera T1 si T4: daca oricare slot e fixat manual, nu se mai aloca altcuiva.
   const slotTakenByPin = t => slotsOf(t).some(s => emps.some(e => isPinned(e) && slotsOf(pins[String(e.id)]).includes(s)));
   const avail = emps.filter(e => val(e) < 5 && !isPinned(e));
-  const hrs = {};
-  avail.forEach(e => { hrs[e.id] = ctx.yearHours(e); });
+  const hrs = {}, fair = {};
+  avail.forEach(e => {
+    hrs[e.id] = ctx.yearHours(e);
+    // Prefixul de dinainte de dk și statutul de sărbătoare sunt invariante în timpul evaluării.
+    fair[e.id] = { base: dispPrefixData(e.id, dk), isHol: MODE.isHolidayFor(e.id, dk) };
+  });
+  const weekendDay = isWeekendKey(dk);
   const prevDay = state.schedule[ctx.prevKey] || {};
   const can = {}; // can[e.id][t]: poate `e` lucra tura t azi? (tura lui curentă — întotdeauna)
   avail.forEach(e => {
@@ -1253,15 +1294,38 @@ export function rebalanceCoverage(dk, year, month, day) {
       const h = holderOf[t];
       if (!pick[t] && h && !taken.has(h.id)) { final[h.id] = t; taken.add(h.id); }
     }
-    const covered = COVER_SLOTS.filter(t => pinnedCovers(t) || avail.some(e => final[e.id] === t)).length;
-    let sq = 0, changes = 0;
+    // Acoperirea se numără pe cele 4 sloturi fizice: valoarea 1 (T1+T4) acoperă T1 ȘI T4,
+    // valoarea 4 acoperă T4; altfel un schimb 1→2 părăsea două sloturi goale la același scor.
+    const covered = [1, 2, 3, 4].filter(t => pinnedCovers(t) || avail.some(e => SLOT_VALUES[t].includes(final[e.id]))).length;
+    let holSq = 0, wkSq = 0, t14Sq = 0, tbSq = 0, sq = 0, changes = 0;
     avail.forEach(e => {
-      const h = hrs[e.id] + (SHIFT_HOURS[final[e.id]] || 0);
+      const { base, isHol } = fair[e.id];
+      const v = final[e.id];
+      const todayH = workedHoursForValue(e.id, dk, v);
+      const finalHoliday = base.holidayHours + (isHol ? todayH : 0);
+      const finalWeekend = base.weekendHours + (!isHol && weekendDay ? todayH : 0);
+      const finalT14 = base.t1t4Count + (v === 1 ? 1 : 0);
+      const hb = Math.floor(finalHoliday / 12), wb = Math.floor(finalWeekend / 12);
+      holSq += hb * hb;
+      wkSq += wb * wb;
+      t14Sq += finalT14 * finalT14;
+      const h = hrs[e.id] + (SHIFT_HOURS[v] || 0);
+      const tb = Math.floor(h / 24);
+      tbSq += tb * tb;
       sq += h * h;
-      if (final[e.id] !== val(e)) changes++;
+      if (v !== val(e)) changes++;
     });
-    const key = [COVER_SLOTS.length - covered, sq, changes];
-    if (!best || key[0] < best.key[0] || (key[0] === best.key[0] && (key[1] < best.key[1] || (key[1] === best.key[1] && key[2] < best.key[2])))) {
+    // Scor ponderat pe praguri (aceleași priorități ca la generare: 7 sărbători, 6 weekend,
+    // 4 T1+T4, 2 ore totale), apoi orele brute și stabilitatea.
+    const fairScore = 7 * holSq + 6 * wkSq + 4 * t14Sq + 2 * tbSq;
+    const key = [4 - covered, fairScore, sq, changes];
+    let better = !best;
+    if (best) {
+      for (let i = 0; i < key.length; i++) {
+        if (key[i] !== best.key[i]) { better = key[i] < best.key[i]; break; }
+      }
+    }
+    if (better) {
       best = { key, final: Object.assign({}, final) };
     }
   };
@@ -1416,7 +1480,7 @@ export function monthComplete(y, m) {
 
 // Completează semestrele calendaristice ale anului afișat: I (ian–iun), apoi II (iul–dec).
 // NU regenerează lunile complete și NU șterge nimic — doar umple lunile lipsă/parțiale.
-// Echilibrarea rămâne continuă din 1 ianuarie (dayContext.yearHours + weekendHolidayShifts),
+// Echilibrarea rămâne continuă din 1 ianuarie (prefix cache: sărbători/weekend/T1+T4/ore totale),
 // deci semestrul II compensează diferențele din primul semestru.
 let _sixMonthsBusy = false;
 

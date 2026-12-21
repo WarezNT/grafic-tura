@@ -68,10 +68,17 @@ ale săptămânii (măsurat 2026: ture în weekend 104/52/0/0/52/104/104, T4 mer
 
 Pentru ziua d, pornind de la tura reală de IERI a fiecărui dispecer (`BLOCK_NEXT`):
 1. **Continuă blocurile în curs**: ieri T3 → azi T2; T2 → T1; T1 → T4; T4 → L.
-2. **Alege cine începe T3 azi** dintre cei odihniți (ieri nu T4/bloc, nu în CO/CM, fără CO/CM în următoarele 3 zile, ca să
-   nu rupă blocul): ore în an cu credit CO/CM (`ctx.yearHours`) la nivel de bloc (toleranță 24h, `BLOCK_HOURS`), apoi
-   **cele mai puține weekenduri+sărbători** lucrate în an (`weekendHolidayShifts`), apoi ore, apoi id.
-   Toleranța de 24h e esențială: fără ea, diferențe mici de ore impun o coadă fixă care la 7 dispeceri se blochează iar pe zilele săptămânii.
+2. **Alege cine începe T3 azi** dintre cei odihniți (ieri nu T4/bloc, nu în CO/CM, fără CO/CM în următoarele 2 zile, ca să
+   nu rupă blocul). **Prioritatea e acoperirea și regulile**: candidații trebuie să păstreze T1+T4, T2 și T3 în fiecare zi,
+   un singur om pe tură, odihna de 11h, maximum 4 zile consecutive, blocarea Z→T3 și CO/CM existente; doar între
+   candidații legali se aplică echitatea. Dacă nu rămâne niciun candidat legal, tura rămâne goală și avertismentul ⚠️
+   rămâne (excepțiile de acoperire la sub 5 dispeceri / concedii suprapuse rămân cele din §11).
+   Echitatea se aplică prin **scor ponderat pe praguri** (detalii în „Fairness DED" mai jos), între candidații din
+   fereastra de ore totale (toleranță un bloc = 24h): ore în sărbători legale `floor(ore / 12h)` după calendarul
+   angajatului (pondere 7) + ore de weekend fără zilele de sărbătoare legală `floor(ore / 12h)` (pondere 6) +
+   numărul de ture T1+T4 din an până azi (pondere 4) + ore totale din an cu credit CO/CM `floor(ore / 24h)` (pondere 2),
+   apoi id. Candidatul care și-ar pierde ultimul weekend liber posibil este evitat cât timp există o alternativă
+   (preferința „weekend liber legat"); dacă nu există, apare avertismentul existent.
    **Ziua de ieri trebuie să fie complet liberă**: cine a lucrat 00:00–06:00 (dimineața de după T4) e exclus, ca seria
    să nu sară de 4 zile. Dacă nu rămâne nimeni (sub 5 dispeceri, concedii suprapuse), acoperirea are prioritate și se
    acceptă și continuarea imediată — vezi nota din §11.
@@ -81,6 +88,35 @@ Pentru ziua d, pornind de la tura reală de IERI a fiecărui dispecer (`BLOCK_NE
 
 Blocul garantează prin construcție: T1→T4, odihnă ≥ 11h, max 4 zile la rând, cel puțin o zi liberă după T4, o singură persoană pe tură.
 Schimbarea numărului de dispeceri la mijloc de an nu cere nicio recalculare (starea e în `state.schedule`, nu într-o formulă).
+
+### Fairness DED (V2026.12.19)
+
+Ordinea e mai întâi **acoperirea și regulile**, apoi echitatea, apoi stabilitatea. La generare se folosește scorul
+liniar ponderat pe praguri în fereastra de 24h; la `rebalanceCoverage` (§12) aceleași ponderi se aplică pe sume de
+pătrate ale pragurilor, fără fereastra de 24h:
+
+1. **Acoperire și reguli** — se păstrează toate turele zilei (T1+T4, T2, T3), un singur dispecer pe tură, odihna 11h,
+   maximum 4 zile consecutive, blocarea Z→T3 și CO/CM existente. Echitatea se aplică **doar** între candidații legali;
+   dacă nu rămâne niciunul, tura rămâne neacoperită și avertismentul ⚠️ rămâne.
+2. **Scor ponderat pe praguri** (bucket-uri), în fereastra de ore totale ≤ `min + 24h`:
+   1. **Sărbători legale** — `floor(ore lucrate în zile de sărbătoare legală / 12h)`, pondere **7**, cu calendarul
+      de sărbători al fiecărui angajat (Paște ortodox/catolic);
+   2. **Weekend** — `floor(ore lucrate sâmbătă/duminică ce NU sunt sărbătoare legală / 12h)`, pondere **6**;
+   3. **T1+T4** — numărul de ture T1+T4 din an până azi, pondere **4**;
+   4. **Ore totale** — `floor(ore totale din an / 24h)` (orele existente, cu creditul CO/CM), pondere **2**;
+   5. **id** — departajare stabilă.
+   Scorul total = `7·hb + 6·wb + 4·t1t4 + 2·tb`; se alege candidatul cu scorul cel mai mic. Ponderile păstrează
+   ordinea priorităților, iar fereastra pe ore totale împiedică un criteriu rar (sărbători/weekend) să suprasolicite
+   un angajat în zilele normale (unde acele ore nu se acumulează).
+3. **Orele sunt pe zile calendaristice reale**: T1+T4 = 6h în ziua de start + 6h a doua zi; T4 singur = 2h + 6h;
+   continuările se socotesc în ziua lor reală. O zi care e și weekend și sărbătoare legală intră **doar** la sărbători
+   (fără dublă numărare), la fel ca în statistici.
+4. **Weekend liber legat** rămâne preferință/restricție: candidatul care și-ar pierde ultimul weekend liber este evitat
+   cât timp există alternativă; dacă nu există, rămâne avertismentul existent.
+5. **`rebalanceCoverage`** folosește aceleași ponderi: cât mai multe ture acoperite, apoi echitatea
+   `7·sărbători² + 6·weekend² + 4·(T1+T4)² + 2·oreTotale²` (pe praguri / număr, sumă pe angajați), apoi orele brute
+   și cât mai puține schimbări.
+6. **DEDL nu este schimbat** de această modificare DED — logica proprie DEDL rămâne neatinsă.
 
 Testat headless (2026-10-30, an întreg 2026 generat lună cu lună, fără concedii, `..\Tools\harness\audit-disp.mjs`):
 ture de weekend per dispecer — n=5: 62–63 (spread 1) · n=6: 48–57 (9) · n=7: 42–48 (6) · n=8: 30–45 (15);
@@ -92,6 +128,8 @@ dimineața de 6h) la n ≥ 5.
 > erau persoane diferite (4 oameni/zi). Nu „repara" algoritmul ca să iasă cifrele vechi.
 > **V2026.10.12** (ziua liberă după T4): înainte de fix, seriile ajungeau la 8/12/16/24 de zile la rând (n=8/7/6/5) și
 > spread-ul anual era 42/72/60/30h — cauza și cifrele în §11.
+> **V2026.12.19** (Fairness DED): cifrele de mai sus sunt măsurate înainte de schimbarea criteriilor de echitate
+> (sărbători → weekend → T1+T4 → ore totale); se re-măsoară cu harness-ul, nu se păstrează ca referință pentru noul cod.
 
 ## 5. Norma (Dispecer) — V2026.10.13
 
@@ -192,8 +230,10 @@ valorile de tură 3/4 au alt sens acolo (T1A/T2A) și ar strica graficul.
 
 Rulează la fiecare zi generată, DUPĂ ciclul fix, doar dacă o tură T1–T4 e goală. Evaluează TOATE
 reasignările legale ale zilei (≤ 4 ture × dispecerii disponibili; căutare exhaustivă, câteva mii de
-variante) și alege, în ordine: (1) cât mai multe ture acoperite; (2) suma pătratelor orelor din an
-(`ctx.yearHours`, cu credit CO/CM) după azi cât mai mică = ore uniforme; (3) cât mai puține schimbări.
+variante) și alege, în ordine: (1) cât mai multe ture acoperite; (2) echitatea — aceleași criterii ca la
+generare (§4 „Fairness DED"), cu scor ponderat pe praguri: `7·sărbători² + 6·weekend² + 4·(T1+T4)² +
+2·oreTotale²` (praguri 12h/12h/24h, sumă pe angajați); (3) orele brute cât mai uniforme; (4) cât mai
+puține schimbări.
 
 Un dispecer poate prelua o tură t doar dacă: nu e în CO/CM; are ≥ 11h odihnă față de tura de IERI (reală)
 și (ziua următoare e continuarea blocului, care respectă mereu odihna) — `ctx.restOk`; iar seria de zile consecutive
@@ -226,15 +266,18 @@ nu există variantă legală în ziua respectivă (se corectează manual).
 
 ## 13. Sărbători legale: contor informativ (decizie manuală)
 
-Echilibrarea automată din sărbători (V2026.10.3: raționalizare + comutator) a fost **scoasă** în
-V2026.10.4 — decizia cine lucrează în sărbători o ia cine face graficul, din dropdown.
+Echilibrarea automată dedicată din sărbători (V2026.10.3: raționalizare + comutator) a fost **scoasă** în
+V2026.10.4 — decizia cine lucrează în sărbători o ia cine face graficul, din dropdown. Din V2026.12.19, orele
+lucrate în sărbători legale sunt primul criteriu de echitate în Fairness DED (§4), fără o cotă fixă și fără
+să blocheze acoperirea.
 
 Ce rămâne:
 - cardurile arată `🎉 Sărb.: N lună · M an` (`holidayShiftsCount` pe lună, `holidayShiftsYear` de la
   1 ianuarie până la sfârșitul lunii afișate) — numărul de ture;
 - Statistici: coloanele „🎉 Sărb." (lună) și „🎉 Sărb. an" (ture) plus pontajul special
   „🌙 Noapte", „📅 Weekend", „🎉 Sărb. h" și „SLE";
-- `rebalanceCoverage` (§12) alege după ore acumulate în an, apoi id — fără criteriu de sărbători;
+- `rebalanceCoverage` (§12) folosește din V2026.12.19 aceleași criterii de echitate ca generarea
+  (sărbători legale → weekend → T1+T4 → ore totale), cu sărbătorile primele;
 - Excel: coloana „Sărb." (lună, ture), coloanele de pontaj special și chenar auriu pe zilele de
   sărbătoare, ca înainte.
 

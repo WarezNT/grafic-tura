@@ -112,7 +112,7 @@
     "add": "c9a7a5ae",
     "edit": "32c8a41b",
     "changelog": "b53af91e",
-    "help": "e2fda42f"
+    "help": "f7ce3adc"
   },
   "d-n7-nov:xlsx": "b9751d22",
   "d-n7-nov-co:xlsx": "331a9d50",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "7ae30c2b",
-    "len": 110831
+    "hash": "d0d7f430",
+    "len": 112846
   }
 }

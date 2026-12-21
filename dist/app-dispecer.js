@@ -336,7 +336,7 @@
             <div class="help-feat"><span class="help-feat-ico">🕐</span><div><div class="help-feat-t">Ture T1 / T2 / T3 / T4</div><div class="help-feat-d">T1 (06–10) și T4 (22–06) merg împreună: T1+T4 (12h); T2 (10–16); T3 (16–22).</div></div></div>
             <div class="help-feat"><span class="help-feat-ico">🔄</span><div><div class="help-feat-t">Blocuri automate</div><div class="help-feat-d">Fiecare dispecer: T3→T2→T1+T4, apoi zile libere.</div></div></div>
             <div class="help-feat"><span class="help-feat-ico">1️⃣</span><div><div class="help-feat-t">Un dispecer pe tură</div><div class="help-feat-d">Niciodată doi pe aceeași tură; ceilalți sunt liberi.</div></div></div>
-            <div class="help-feat"><span class="help-feat-ico">⚖️</span><div><div class="help-feat-t">Alegere echitabilă</div><div class="help-feat-d">Cine începe un bloc se alege după ore, weekenduri și sărbători.</div></div></div>
+            <div class="help-feat"><span class="help-feat-ico">⚖️</span><div><div class="help-feat-t">Alegere echitabilă</div><div class="help-feat-d">Întâi acoperirea și regulile, apoi echitatea: sărbători, weekenduri, T1+T4 și ore.</div></div></div>
             <div class="help-feat"><span class="help-feat-ico">🏖️</span><div><div class="help-feat-t">CO / CM</div><div class="help-feat-d">Păstrate la regenerare; turele rămase goale se redistribuie automat.</div></div></div>
             <div class="help-feat"><span class="help-feat-ico">📊</span><div><div class="help-feat-t">Statistici</div><div class="help-feat-d">Ore, ture și sărbători pe dispecer, comparate cu norma.</div></div></div>
             <div class="help-feat"><span class="help-feat-ico">💾</span><div><div class="help-feat-t">Salvare &amp; backup</div><div class="help-feat-d">Automat în browser + backup JSON portabil.</div></div></div>
@@ -424,7 +424,7 @@
             <li><strong>Lunile complete rămân neatinse.</strong> În martie, ianuarie și februarie (și martie, dacă e completă) nu se schimbă.</li>
             <li>Pentru modificări într-o lună completă: editezi manual celulele sau faci <em>Curăță</em> pe lună + <em>Generare</em>.</li>
             <li>Dacă adaugi un dispecer după ce semestrul e generat, lunile vechi rămân înghețate; noul dispecer apare doar în lunile generate de acum înainte (sau după <em>Curăță</em> + <em>Generare</em> pe luna dorită).</li>
-            <li><strong>Echilibrarea continuă din ianuarie</strong> (ore + weekenduri/sărbători), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
+            <li><strong>Echilibrarea continuă din ianuarie</strong> (sărbători legale → weekend → T1+T4 → ore totale), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
             <li><strong>Generarea rulează pe bucăți</strong>, cu mesaj de progres, și cedează controlul browserului între bucăți — pagina rămâne responsivă.</li>
           </ul>
         </div>
@@ -433,7 +433,10 @@
           <ul class="help-list">
             <li>Un <strong>bloc</strong> înseamnă <strong>T3 → T2 → T1+T4</strong> (3 zile la rând), plus dimineața de 6h în care se termină T4 (00:00–06:00), iar apoi o <strong>zi liberă întreagă</strong>. Un bloc nou începe abia după ziua liberă — altfel s-ar lucra 5 sau mai multe zile la rând.</li>
             <li>În <strong>fiecare zi începe exact un bloc nou</strong> (tura T3). Așa, fiecare tură are un singur dispecer în fiecare zi, iar ceilalți sunt liberi.</li>
-            <li><strong>Cine începe</strong> blocul se alege din cei odihniți, echitabil: cu cele mai puține ore în an (cu report între luni), apoi cu cele mai puține weekenduri/sărbători lucrate. De aceea nu lucrezi „mereu aceleași zile ale săptămânii”.</li>
+            <li><strong>Cine începe</strong> blocul se alege dintre candidații legali (care păstrează acoperirea și regulile), echitabil, printr-un <strong>scor ponderat pe praguri</strong>: <strong>ore în sărbători legale</strong> (după calendarul fiecăruia, prag 12h, pondere 7) → <strong>ore de weekend</strong> (sâmbătă/duminică, fără zilele de sărbătoare, prag 12h, pondere 6) → <strong>număr ture T1+T4</strong> din an (pondere 4) → <strong>ore totale</strong> (cu credit CO/CM, prag 24h, pondere 2), apoi id. Se compară doar candidații din fereastra de ore totale (toleranță un bloc 24h), ca un criteriu rar să nu suprasolicite pe cineva în zilele normale. De aceea nu lucrezi „mereu aceleași zile ale săptămânii”.</li>
+            <li><strong>Orele de sărbători și de weekend</strong> se iau pe zile calendaristice reale: T1+T4 = 6h în ziua de start + 6h a doua zi, T4 singur = 2h + 6h, iar o zi care e și weekend și sărbătoare legală intră doar la sărbători, fără dublare, ca în statistici.</li>
+            <li><strong>Weekendul liber legat</strong> rămâne preferință: candidatul care și-ar pierde ultimul weekend liber este evitat cât timp există o alternativă legală; dacă nu există, apare avertismentul obișnuit.</li>
+            <li>Dacă nu rămâne niciun candidat legal, tura rămâne neacoperită și apare avertismentul ⚠️.</li>
             <li>Nu începe un bloc cine are CO/CM în următoarele 2 zile (l-ar rupe).</li>
           </ul>
           <p>Exemplu: cu 7 dispeceri lucrează 3 pe zi (T1+T4, T2, T3), iar 4 sunt liberi; fiecare face un bloc la aproximativ 7 zile. Cu 5 dispeceri ciclul e de 5 zile: T3, T2, T1+T4, dimineața de 6h, liber.</p>
@@ -457,7 +460,7 @@
             <span class="shift-pill pill-a" style="padding:3px 10px;font-size:12px">A — Autorizare anuală (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 singur rămâne doar pentru introducere manuală (ziua de după T4 rămâne „L”, dar are dedesubt marcajul „T4” — tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 singur rămâne doar pentru introducere manuală (ziua de după T4 rămâne „L”, dar are dedesubt marcajul „T4” — tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
         </div>
       </div>
 
@@ -469,13 +472,13 @@
             <li><strong>Cel mult un dispecer pe tură</strong> într-o zi; restul sunt liberi.</li>
             <li><strong>Bloc T3→T2→T1+T4</strong>; T1 și T4 sunt la aceeași persoană, în aceeași zi de start. După T1+T4 urmează dimineața de 6h (00:00–06:00) și apoi o zi liberă întreagă.</li>
             <li><strong>Odihnă minimă 11h</strong> între două ture consecutive și maximum <strong>4 zile lucrate la rând</strong>. Dacă o tură fixată manual lasă o odihnă sub 11h, perechea apare ca avertisment sub tabel („fixat manual”).</li>
-            <li><strong>Acoperire 24h</strong> — în fiecare zi există câte un dispecer pe T1+T4, T2 și T3 (cu cel puțin 4 dispeceri și fără concedii suprapuse).</li>
-            <li><strong>Echitate</strong> — cine începe un bloc se alege după orele din an, apoi după weekenduri și sărbători lucrate; nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
+            <li><strong>Acoperire 24h</strong> — în fiecare zi există câte un dispecer pe T1+T4, T2 și T3 (cu cel puțin 4 dispeceri și fără concedii suprapuse). Acoperirea și regulile au prioritate; doar dintre candidații care le păstrează se aplică echitatea. Dacă nu rămâne nimeni legal, tura rămâne goală cu avertisment ⚠️.</li>
+            <li><strong>Echitate</strong> — între candidații legali (și în fereastra de 24h pe ore totale), cine începe un bloc se alege prin scor ponderat pe praguri: ore în sărbători legale (prag 12h, pondere 7) → ore de weekend fără sărbători (prag 12h, pondere 6) → număr de ture T1+T4 (pondere 4) → ore totale cu credit CO/CM (prag 24h, pondere 2) → id. Nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
             <li><strong>Continuitate</strong> — blocurile curg peste granița dintre luni (fără resetare).</li>
             <li><strong>CO / CM / IL / EMP / Z / A existente</strong> se păstrează la generare și regenerare.</li>
             <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
-            <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
-            <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, orele din an cât mai uniforme, cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
+            <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil când există o alternativă legală. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
+            <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, echitatea (aceleași praguri ponderate ca la generare: sărbători legale 7 → weekend 6 → număr T1+T4 4 → ore totale 2), apoi orele brute și cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -493,7 +496,7 @@
             <li>Cu 4 dispeceri sau mai puțin nu se poate acoperi 24h/zi <em>și</em> păstra o zi liberă întreagă după T4 (ar fi nevoie de 5): acoperirea are prioritate, deci unele serii de zile lucrate depășesc 4. Sub tabel apare o notă care explică asta.</li>
             <li>Când nu se poate acoperi o tură fără să se încalce odihna minimă sau seria de maximum 4 zile (de ex. concedii suprapuse), ziua rămâne cu tura goală — apare un avertisment ⚠️ sub tabel și o corectezi manual din dropdown.</li>
             <li>Dacă introduci manual doi dispeceri pe aceeași tură, apare avertismentul „Ture cu mai mulți dispeceri”.</li>
-            <li>Sărbătorile legale nu influențează alocarea; pe carduri și în Statistici vezi câte ture de sărbătoare a lucrat fiecare (în lună și în an), ca să poți decide manual.</li>
+            <li>Sărbătorile legale nu blochează acoperirea (dispeceratul lucrează 24/7), dar orele lucrate în ele sunt primul criteriu de echitate la alegerea blocului; pe carduri și în Statistici vezi câte ture de sărbătoare a lucrat fiecare (în lună și în an), ca să poți decide manual.</li>
             <li>Regulile se aplică doar generării automate; la editare manuală ai libertate deplină.</li>
           </ul>
         </div>
@@ -544,9 +547,9 @@
         </div>
         <div class="help-section">
           <div class="help-section-title">🎉 Sărbători legale</div>
-          <p>Sărbătorile legale din România sunt calculate automat pentru orice an și marcate pe coloane. Ele <strong>nu influențează</strong> alocarea (dispeceratul lucrează 24/7).</p>
+          <p>Sărbătorile legale din România sunt calculate automat pentru orice an și marcate pe coloane. Ele <strong>nu schimbă acoperirea</strong> (dispeceratul lucrează 24/7), dar orele lucrate în ele intră ca prim criteriu de echitate la alocare.</p>
           <p><strong>🎉 Sărbători</strong> din bara de jos deschide pagina comună de setări: poți dezactiva o zi de bază, adăuga/edita zile noi apărute în cursul anului și reseta anul la lista de bază. Setările sunt comune pentru toate modulele.</p>
-          <p>Fiecare dispecer are în modalul de adăugare/editare câmpul <strong>Calendar Paște</strong> (Ortodox sau Catolic). Pentru cel catolic se înlocuiesc doar zilele mobile de Paște, iar norma și statisticile de sărbători folosesc calendarul lui.</p> Pe carduri apare <em>„🎉 Sărb.: N lună · M an”</em>, iar în Statistici coloanele „🎉 Sărb.” și „🎉 Sărb. an” — le folosești ca să decizi manual cine lucrează în sărbători.</p>
+          <p>Fiecare dispecer are în modalul de adăugare/editare câmpul <strong>Calendar Paște</strong> (Ortodox sau Catolic). Pentru cel catolic se înlocuiesc doar zilele mobile de Paște, iar norma, statisticile de sărbători și echitatea pe sărbători folosesc calendarul lui.</p> Pe carduri apare <em>„🎉 Sărb.: N lună · M an”</em>, iar în Statistici coloanele „🎉 Sărb.” și „🎉 Sărb. an” — le folosești ca să decizi manual cine lucrează în sărbători.</p>
         </div>
       </div>
 
@@ -568,7 +571,7 @@
             <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu CO scăzut), câte ture de fiecare tip (T1–T4, CO, CM, IL, EMP, Z, A), orele de noapte / weekend / sărbători legale (defalcate fără suprapunere), SLE = 2 × ore weekend + ore sărbători legale și „🎉 Sărb.” (numărul de ture în lună · în an).</li>
             <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, sărbători (lună și an), ore, normă, diferența (±) și coloanele de pontaj 🌙 Noapte / 📅 Weekend / 🎉 Sărb. h / SLE.</li>
             <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbători/SLE. Norma anului scade automat CO/CM.</li>
-            <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
+            <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Aceleași ore pe zile calendaristice, fără dublare, stau și la baza criteriilor de echitate (sărbători, weekend). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
           </ul>
           <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
         </div>
@@ -683,7 +686,7 @@
   var STORAGE_KEY2 = "graficTura_dispecer";
   var VERSION_KEY2 = "graficTura_dispecer_version";
   var ORG_KEY2 = "graficTura_dispecer_org";
-  var APP_VERSION2 = "V2026.12.18";
+  var APP_VERSION2 = "V2026.12.19";
   var DB_NAME2 = "GraficTuraDispecerDB";
   var MODE2 = {
     id: "dispecer",
@@ -1157,6 +1160,14 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.19": {
+      title: "Fairness DED pe sărbători, weekend și T1+T4",
+      items: [
+        { icon: "⚖️", text: "Acoperirea rămâne prioritatea absolută; echitatea se aplică apoi pe praguri ponderate: sărbători legale (12h) → weekend (12h) → număr T1+T4 → ore totale (24h), cu o poartă de toleranță pe orele totale care împiedică un criteriu rar să suprasolicite pe cineva." },
+        { icon: "🎉", text: "Orele sunt cele efectiv lucrate pe zile calendaristice: T1+T4 dă 6h în ziua de start + 6h a doua zi, T4 singur 2h + 6h, iar sărbătoarea legală are prioritate față de weekend (fără dublare)." },
+        { icon: "🛡️", text: "Regula weekendului liber legat rămâne preferință la începerea blocurilor; redistribuirea automată după CO/CM folosește aceleași criterii de fairness după acoperire." }
+      ]
+    },
     "V2026.12.18": {
       title: "Din Z nu se poate trece în T3",
       items: [
@@ -1451,15 +1462,18 @@
     const dow = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10)).getDay();
     return dow === 0 || dow === 6;
   }
-  function workedHoursOnDay(empId, dk) {
+  function workedHoursForValue(empId, dk, v) {
     let h = 0;
-    const v = (state.schedule[dk] || {})[String(empId)] || 0;
     if (v === 1) h += 6;
     else if (v === 4) h += 2;
     else if (v === 2 || v === 3 || v === 7 || v === 8 || v === 9 || v === 10) h += 6;
     const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
     if (hasT4(pv)) h += 6;
     return h;
+  }
+  function workedHoursOnDay(empId, dk) {
+    const v = (state.schedule[dk] || {})[String(empId)] || 0;
+    return workedHoursForValue(empId, dk, v);
   }
   function nightHoursOnDay(empId, dk) {
     let h = 0;
@@ -1603,7 +1617,7 @@
     if (!c || c.year !== year || c.avg !== avg || target < c.next) {
       c = _dispPrefixCache = { year, avg, next: year + "-01-01", emps: /* @__PURE__ */ new Map(), holSets: /* @__PURE__ */ new Map() };
       for (const e of state.employees) {
-        c.emps.set(String(e.id), { hours: 0, weekendShifts: 0 });
+        c.emps.set(String(e.id), { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 });
         c.holSets.set(String(e.id), _dispHolidaySet(e, year));
       }
     }
@@ -1616,7 +1630,7 @@
         const id = String(e.id);
         let m = c.emps.get(id);
         if (!m) {
-          m = { hours: 0, weekendShifts: 0 };
+          m = { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 };
           c.emps.set(id, m);
           c.holSets.set(id, _dispHolidaySet(e, year));
         }
@@ -1626,6 +1640,11 @@
           if (!isW && !(c.holSets.get(id) && c.holSets.get(id).has(dk))) m.hours += avg;
         }
         if (v >= 1 && v <= 4 && (isW || c.holSets.get(id) && c.holSets.get(id).has(dk))) m.weekendShifts++;
+        const wh = workedHoursOnDay(e.id, dk);
+        const holSet = c.holSets.get(id);
+        if (holSet && holSet.has(dk)) m.holidayHours += wh;
+        else if (isW) m.weekendHours += wh;
+        if (v === 1) m.t1t4Count++;
       }
       c.next = _dispNextDk(dk);
     }
@@ -1636,7 +1655,7 @@
     const id = String(empId);
     let m = c.emps.get(id);
     if (!m) {
-      m = { hours: 0, weekendShifts: 0 };
+      m = { hours: 0, weekendShifts: 0, holidayHours: 0, weekendHours: 0, t1t4Count: 0 };
       c.emps.set(id, m);
       const emp = state.employees.find((e) => e.id === empId);
       c.holSets.set(id, _dispHolidaySet(emp, c.year));
@@ -1683,10 +1702,9 @@
     const rested = pool.filter((e) => !leaveSoon(e));
     if (rested.length) pool = rested;
     if (!pool.length) return;
-    const hrs = {}, we = {};
+    const hrs = {};
     pool.forEach((e) => {
       hrs[e.id] = ctx.yearHours(e);
-      we[e.id] = weekendHolidayShifts(e.id, dk);
     });
     const minH = Math.min(...pool.map((e) => hrs[e.id]));
     let near = pool.filter((e) => hrs[e.id] <= minH + BLOCK_HOURS);
@@ -1696,7 +1714,15 @@
       const anySafe = pool.filter((e) => !weekendUnsafe(e, year, month, day));
       if (anySafe.length) near = anySafe;
     }
-    near.sort((a, b) => we[a.id] - we[b.id] || hrs[a.id] - hrs[b.id] || a.id - b.id);
+    const fb = {};
+    near.forEach((e) => {
+      const p = dispPrefixData(e.id, dk);
+      const hb = Math.floor(p.holidayHours / 12);
+      const wb = Math.floor(p.weekendHours / 12);
+      const tb = Math.floor(p.hours / 24);
+      fb[e.id] = { score: 7 * hb + 6 * wb + 4 * p.t1t4Count + 2 * tb };
+    });
+    near.sort((a, b) => fb[a.id].score - fb[b.id].score || a.id - b.id);
     today[String(near[0].id)] = 3;
     assigned.push(near[0].id);
   }
@@ -1793,14 +1819,16 @@
     const ctx = dayContext(year, month, day);
     const pins = state.pinned && state.pinned[dk] || {};
     const isPinned = (e) => String(e.id) in pins;
-    const pinnedCovers = (t) => emps.some((e) => isPinned(e) && pins[String(e.id)] === t);
     const slotsOf = (v) => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
+    const pinnedCovers = (t) => emps.some((e) => isPinned(e) && slotsOf(pins[String(e.id)]).includes(t));
     const slotTakenByPin = (t) => slotsOf(t).some((s) => emps.some((e) => isPinned(e) && slotsOf(pins[String(e.id)]).includes(s)));
     const avail = emps.filter((e) => val(e) < 5 && !isPinned(e));
-    const hrs = {};
+    const hrs = {}, fair = {};
     avail.forEach((e) => {
       hrs[e.id] = ctx.yearHours(e);
+      fair[e.id] = { base: dispPrefixData(e.id, dk), isHol: MODE2.isHolidayFor(e.id, dk) };
     });
+    const weekendDay = isWeekendKey(dk);
     const prevDay2 = state.schedule[ctx.prevKey] || {};
     const can = {};
     avail.forEach((e) => {
@@ -1839,15 +1867,37 @@
           taken.add(h.id);
         }
       }
-      const covered = COVER_SLOTS.filter((t) => pinnedCovers(t) || avail.some((e) => final[e.id] === t)).length;
-      let sq = 0, changes = 0;
+      const covered = [1, 2, 3, 4].filter((t) => pinnedCovers(t) || avail.some((e) => SLOT_VALUES[t].includes(final[e.id]))).length;
+      let holSq = 0, wkSq = 0, t14Sq = 0, tbSq = 0, sq = 0, changes = 0;
       avail.forEach((e) => {
-        const h = hrs[e.id] + (SHIFT_HOURS2[final[e.id]] || 0);
+        const { base, isHol } = fair[e.id];
+        const v = final[e.id];
+        const todayH = workedHoursForValue(e.id, dk, v);
+        const finalHoliday = base.holidayHours + (isHol ? todayH : 0);
+        const finalWeekend = base.weekendHours + (!isHol && weekendDay ? todayH : 0);
+        const finalT14 = base.t1t4Count + (v === 1 ? 1 : 0);
+        const hb = Math.floor(finalHoliday / 12), wb = Math.floor(finalWeekend / 12);
+        holSq += hb * hb;
+        wkSq += wb * wb;
+        t14Sq += finalT14 * finalT14;
+        const h = hrs[e.id] + (SHIFT_HOURS2[v] || 0);
+        const tb = Math.floor(h / 24);
+        tbSq += tb * tb;
         sq += h * h;
-        if (final[e.id] !== val(e)) changes++;
+        if (v !== val(e)) changes++;
       });
-      const key = [COVER_SLOTS.length - covered, sq, changes];
-      if (!best || key[0] < best.key[0] || key[0] === best.key[0] && (key[1] < best.key[1] || key[1] === best.key[1] && key[2] < best.key[2])) {
+      const fairScore = 7 * holSq + 6 * wkSq + 4 * t14Sq + 2 * tbSq;
+      const key = [4 - covered, fairScore, sq, changes];
+      let better = !best;
+      if (best) {
+        for (let i = 0; i < key.length; i++) {
+          if (key[i] !== best.key[i]) {
+            better = key[i] < best.key[i];
+            break;
+          }
+        }
+      }
+      if (better) {
         best = { key, final: Object.assign({}, final) };
       }
     };
@@ -4572,7 +4622,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 167;
+  var COMMIT_COUNT = 168;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
