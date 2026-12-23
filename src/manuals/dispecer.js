@@ -55,7 +55,7 @@ const manual = {
           <div class="help-section-title">💡 Bune de știut</div>
           <ul class="help-list">
             <li>Tot ce faci se <strong>salvează automat</strong> în browser. Fă periodic un backup JSON.</li>
-            <li>Datele Dispecer sunt <strong>separate</strong> de cele din modul Electricieni (Exploatare).</li>
+            <li>Datele sunt <strong>separate</strong> între cele trei pagini/moduri — Exploatare (Electricieni), Dispecer clasic (DED) și Dispecer DEDL: fiecare are graficul, dispecerii și setările organizației ei; singurele setări comune sunt sărbătorile legale.</li>
             <li>Aplicația funcționează și <strong>offline</strong>; doar exportul Excel are nevoie de internet.</li>
           </ul>
         </div>
@@ -67,7 +67,7 @@ const manual = {
           <div class="help-section-title">⚙️ Setări organizație</div>
           <p>La prima utilizare apare automat un dialog; îl poți redeschide oricând cu butonul <em>⚙️</em>. Câmpuri: <strong>Entitate</strong> (implicit Delgaz Grid S.A), <strong>Formația/Unitatea</strong>, <strong>Șef FOL EM</strong>, <strong>Responsabil Tehnic</strong>, <strong>Județ</strong> (pentru Șef CORE) și <strong>Aprobat Șef CORE</strong>. <strong>Denumirea fiecărui câmp se poate edita</strong> (ex. „Șef dispecerat” în loc de „Șef FOL EM”), iar <strong>bifa</strong> din stânga lui îl activează / dezactivează — un câmp dezactivat nu mai apare în antet, la print și în Excel.</p>
           <p>Datele apar în subtitlul paginii, titlul filei de browser, semnăturile de la print și exportul Excel. Sunt salvate separat de grafic și <strong>nu se șterg</strong> la import de fișiere sau la actualizarea aplicației.</p>
-          <p><strong>Setările sunt ținute separat pentru cele două aplicații:</strong> ce completezi aici (Dispecer) nu apare în graficul de Exploatare și invers — fiecare are formația, semnăturile și entitatea ei.</p>
+          <p><strong>Setările organizației sunt ținute separat pentru fiecare dintre cele trei module/pagini</strong> — Exploatare, Dispecer clasic (DED) și Dispecer DEDL: ce completezi aici (Dispecer clasic) nu apare în graficul de Exploatare sau al Dispecerului DEDL și invers — fiecare are formația, semnăturile și entitatea ei.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">👤 Dispeceri</div>
@@ -109,7 +109,7 @@ const manual = {
           <ul class="help-list">
             <li><strong>Semestrul I</strong> = ianuarie–iunie; <strong>Semestrul II</strong> = iulie–decembrie. Butonul nu mai pornește de la luna afișată.</li>
             <li>Completează întâi lunile lipsă sau parțiale din semestrul I; când acesta e complet, trece la semestrul II. La o lună parțială se completează <strong>doar zilele lipsă</strong>; restul zilelor rămân neatinse.</li>
-            <li><strong>Lunile complete rămân neatinse.</strong> În martie, ianuarie și februarie (și martie, dacă e completă) nu se schimbă.</li>
+            <li><strong>Lunile complete rămân neatinse.</strong> În lunile deja complete (ex. ianuarie, februarie, martie) nu se schimbă.</li>
             <li>Pentru modificări într-o lună completă: editezi manual celulele sau faci <em>Curăță</em> pe lună + <em>Generare</em>.</li>
             <li>Dacă adaugi un dispecer după ce semestrul e generat, lunile vechi rămân înghețate; noul dispecer apare doar în lunile generate de acum înainte (sau după <em>Curăță</em> + <em>Generare</em> pe luna dorită).</li>
             <li><strong>Echilibrarea continuă din ianuarie</strong> (sărbători legale → weekend → T1+T4 → ore totale), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
@@ -150,7 +150,7 @@ const manual = {
             <span class="shift-pill pill-a" style="padding:3px 10px;font-size:12px">A — Autorizare anuală (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 de continuare (valoarea 4 imediat după T1+T4) are 0h proprii în ziua sa — se socotesc doar cele 6h din spill-ul de ieri — nu dă spill în ziua următoare și nu se numără ca tură T4 nouă. T4 ales manual fără T1+T4 în ziua anterioară (T4 autonom) are 8h: 2h în ziua de start + 6h a doua zi; ziua de după rămâne „L”, dar are dedesubt marcajul „T4” (tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 de continuare (valoarea 4 imediat după T1+T4) are 0h proprii în ziua sa — se socotesc doar cele 6h din spill-ul de ieri — nu dă spill în ziua următoare și nu se numără ca tură T4 nouă. T4 ales manual fără T1+T4 în ziua anterioară (T4 autonom) are 8h: 2h în ziua de start + 6h a doua zi; ziua de după rămâne „L”, dar are dedesubt marcajul „T4” (tura continuă până la 06:00; explicația apare la hover pe celulă, în tooltip/title, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
         </div>
       </div>
 
@@ -178,7 +178,7 @@ const manual = {
           <ul class="help-list">
             <li><strong>Norma lunară</strong> = zilele lucrătoare (luni–vineri, fără sărbătorile legale) × <strong>6h</strong> — tura standard. Octombrie 2026 (22 zile) = 132h, ianuarie 2026 (18 zile, 5 sărbători) = 108h, anul 2026 = 1500h. T1+T4 (12h) contează două ture.</li>
             <li><strong>CO/CM reduc norma</strong> cu 6h pe zi lucrătoare, ca să nu apară „sub normă” pentru zilele de concediu.</li>
-            <li><strong>CO/CM nu se contorizează în weekend</strong> — se afișează ca L, dar valoarea rămâne memorată.</li>
+            <li><strong>CO/CM nu se contorizează în weekend</strong> — se afișează ca L, dar valoarea rămâne memorată în date, se explică la hover pe celulă (tooltip/title) și se păstrează la generare.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -198,8 +198,8 @@ const manual = {
       <div id="help-disp-edit" class="help-tab-panel" style="display:none">
         <div class="help-section">
           <div class="help-section-title">✏️ Editare pe celulă</div>
-          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1+T4, T2, T3, T4, CO, CM, IL, EMP, Z, A</strong>. Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
-          <p>În weekend (S/D), CO și CM nu sunt oferite (IL, EMP, Z și A da). Dacă o celulă de weekend are deja CO/CM din date mai vechi, se afișează ca L.</p>
+          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1+4, T2, T3, T4, CO, CM, IL, EMP, Z, A</strong> (T1+T4 apare compact ca „T1+4” în celule/dropdown; legenda și statisticile păstrează „T1+T4”). Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
+          <p>În weekend (S/D), CO și CM nu sunt oferite în dropdown (IL, EMP, Z și A da). Dacă o celulă de weekend are CO/CM — din date mai vechi, din aplicarea pe interval (CO/CM acoperă și weekendul) sau păstrat la regenerare — valoarea rămâne în date și se afișează ca L, cu explicația la hover pe celulă (tooltip/title).</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca CO/CM. La fixare aplicația verifică regulile — un singur dispecer pe tură, odihnă minimă 11h, max. 4 zile lucrate la rând și restul blocului T3→T2→T1+T4 — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
         </div>
@@ -217,12 +217,13 @@ const manual = {
         </div>
         <div class="help-section">
           <div class="help-section-title">🏖️ CO / CM pe interval</div>
-          <p>Click pe numele dispecerului → secțiunea <em>„CO / CM pe interval”</em>: alegi data de început, data de sfârșit și tipul (CO sau CM), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
+          <p>Click pe numele dispecerului → secțiunea <em>„CO / CM pe interval”</em>: alegi data de început, data de sfârșit și tipul (CO, CM, IL, EMP, Z sau A), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
           <ul class="help-list">
             <li>Suprascrie ce era setat înainte în acele zile.</li>
-            <li>CO/CM acoperă și weekendul (afișat ca L, fără să consume normă).</li>
+            <li>CO/CM acoperă și weekendul (afișat ca L, fără să consume normă; valoarea rămâne în date și se explică la hover pe celulă); IL/EMP/Z/A sar peste sâmbete și duminici, ca la selecția manuală.</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
+            <li>Dacă intervalul ar înlocui un T1+T4, T4 de continuare, perechea lor ori o tură fixată manual (📌), primești un avertisment detaliat și confirmarea înainte de aplicare.</li>
             <li>La aplicare, T4 de continuare rămas orfan în ziua următoare se curăță automat.</li>
           </ul>
         </div>
@@ -269,7 +270,7 @@ const manual = {
             <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbători/SLE. Norma anului scade automat CO/CM.</li>
             <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi; T4 de continuare are 0h proprii și nu dă spill a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Aceleași ore pe zile calendaristice, fără dublare, stau și la baza criteriilor de echitate (sărbători, weekend). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
           </ul>
-          <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
+          <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor. La Print/PDF, cardurile și tabelele de statistici (luna și anul) sunt afișate automat, chiar dacă erau pliate, iar butoanele de pliere/displiere nu se printează.</p>
         </div>
       </div>
 
@@ -300,7 +301,7 @@ const manual = {
         </div>
         <div class="help-section">
           <div class="help-section-title">🖨️ Print / PDF</div>
-          <p><em>🖨️ Print / PDF</em> deschide dialogul de printare (sau Ctrl+P). <strong>Setări recomandate: A3, Peisaj (Landscape).</strong> Documentul conține antetul cu logo și organizația, graficul colorat, semnăturile active, legenda, sărbătorile și statisticile; numerele de pagină apar automat. Elementele de editare (butoane, dropdown-uri) nu se printează. Pentru PDF alege „Salvare ca PDF” ca imprimantă.</p>
+          <p><em>🖨️ Print / PDF</em> deschide dialogul de printare (sau Ctrl+P). <strong>Setări recomandate: A3, Peisaj (Landscape).</strong> Documentul conține antetul cu logo și organizația, graficul colorat, semnăturile active, legenda, sărbătorile și statisticile: la Print/PDF cardurile și tabelele de statistici (luna și anul) sunt afișate automat, chiar dacă erau pliate, iar butoanele de pliere/displiere nu se printează. Numerele de pagină apar automat. Elementele de editare (butoane, dropdown-uri) nu se printează. Pentru PDF alege „Salvare ca PDF” ca imprimantă.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🆕 Versiune și „Ce e nou”</div>

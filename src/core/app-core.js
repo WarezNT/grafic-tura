@@ -43,7 +43,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-export const COMMIT_COUNT = 169;
+export const COMMIT_COUNT = 170;
 
 export const DB_VERSION = 1;
 
@@ -192,6 +192,28 @@ export function modeNormLeaveValues() {
 export function modeSnapshotLeaveValues() {
   return Array.isArray(MODE.snapshotLeaveValues) ? MODE.snapshotLeaveValues : [5, 6];
 }
+
+// genCOCM / state.preservedCOCM (concediile păstrate pentru generare) vine și din fișiere/backup:
+// se păstrează doar date valide, angajați existenți și valori de concediu cunoscute pentru mod.
+export function sanitizePreservedCOCM(raw, employees) {
+  const out = {};
+  const allowed = modeSnapshotLeaveValues();
+  const ids = new Set((employees || []).map(e => String(e.id)));
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const dk in raw) {
+    if (!isValidDateKey(dk)) continue;
+    const day = raw[dk];
+    if (!day || typeof day !== 'object' || Array.isArray(day)) continue;
+    const clean = {};
+    for (const eid in day) {
+      if (!ids.has(String(eid))) continue;
+      const n = Number(day[eid]);
+      if (Number.isInteger(n) && allowed.includes(n)) clean[String(eid)] = n;
+    }
+    if (Object.keys(clean).length) out[dk] = clean;
+  }
+  return out;
+}
 export function modeWeekendExtendValues() {
   return Array.isArray(MODE.weekendExtendValues) ? MODE.weekendExtendValues : [5, 6];
 }
@@ -257,31 +279,36 @@ export function nextMonth() {
 // Variabilele gen* sunt deținute de src/core/state/runtime.js și expuse ca accesorii
 // globale în dist/domain.js (get/set); nu le mai declara aici.
 
+// genDay = următoarea zi de generat (1..genDim+1; genDim+1 = luna e completă).
+// Butonul „← Ziua N” regenerează ultima zi deja generată (N = genDay-1, sau genDim când e completă).
+function isGenerationComplete() {
+  if (genDay > genDim) return true;
+  if (genDay === genDim && state.schedule) {
+    const lastDayData = state.schedule[dateKey(genYear, genMonth, genDim)];
+    return !!lastDayData && Object.keys(lastDayData).length >= state.employees.length;
+  }
+  return false;
+}
+
 export function updateButtons() {
   const nextBtn = document.getElementById('btn-next-day');
   const prevBtn = document.getElementById('btn-prev-day');
   const allBtn = document.getElementById('btn-generate-all');
   if (!genStats || genDay === 0) { nextBtn.style.display = 'none'; prevBtn.style.display = 'none'; allBtn.style.display = 'none'; return; }
-  if (genDay > genDim) {
-    nextBtn.style.display = 'none'; allBtn.style.display = 'none';
-    prevBtn.style.display = genDim > 1 ? 'inline-block' : 'none';
-    prevBtn.textContent = '← Ziua ' + (genDim - 1);
-    return;
-  }
-  const lastDayData = state.schedule && state.schedule[dateKey(genYear, genMonth, genDim)];
-  const completed = genDay >= genDim && lastDayData && Object.keys(lastDayData).length >= state.employees.length;
+  const completed = isGenerationComplete();
+  const prevNum = completed ? genDim : genDay - 1;
   if (completed) {
     nextBtn.style.display = 'none'; allBtn.style.display = 'none';
-    prevBtn.style.display = genDim > 1 ? 'inline-block' : 'none';
-    prevBtn.textContent = '← Ziua ' + (genDim - 1);
+    prevBtn.style.display = prevNum >= 1 ? 'inline-block' : 'none';
+    prevBtn.textContent = '← Ziua ' + prevNum;
   } else {
     nextBtn.style.display = 'inline-block';
-    allBtn.style.display = genDay < genDim ? 'inline-block' : 'none';
+    allBtn.style.display = genDay <= genDim ? 'inline-block' : 'none';
     const remain = genDim - genDay + 1;
     allBtn.textContent = 'Generare grafic totală (' + remain + ') →';
     nextBtn.textContent = 'Ziua ' + genDay + ' →';
-    prevBtn.style.display = genDay > 1 ? 'inline-block' : 'none';
-    prevBtn.textContent = '← Ziua ' + (genDay - 1);
+    prevBtn.style.display = prevNum >= 1 ? 'inline-block' : 'none';
+    prevBtn.textContent = '← Ziua ' + prevNum;
   }
 }
 
@@ -441,6 +468,7 @@ export function toggleSummarySection(id) {
   const open = el.style.display !== 'none';
   el.style.display = open ? 'none' : '';
   btn.textContent = open ? '▶' : '▼';
+  if (btn) btn.setAttribute('aria-expanded', String(open ? 'false' : 'true'));
   if (id === 'sum-cards') summaryCardsOpen = !open;
   if (id === 'sum-table') summaryTableOpen = !open;
   if (id === 'sum-year') summaryYearOpen = !open;
@@ -794,7 +822,11 @@ export function saveModalEmployee() {
   if (!name) { setStatus('Numele nu poate fi gol.', 'warn'); return; }
   const form = MODE.readEditForm();
   const emp = state.employees.find(e => e.id === modalEmpId);
-  if (emp) { emp.name = name; MODE.applyEditForm(emp, form); globalThis.saveState(); }
+  if (emp) {
+    emp.name = name; MODE.applyEditForm(emp, form);
+    resetModeCaches();   // calendarul de sărbători / orele suplimentare pot schimba cache-urile de generare
+    globalThis.saveState();
+  }
   closeModal();
   render();
   setStatus(MODE.words.Employee + ' actualizat.', 'success');
@@ -827,6 +859,19 @@ export function deleteModalEmployee() {
       if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
     }
   }
+  // Concediile snapshotate pentru generare nu trebuie să readucă angajatul șters (genCOCM / preservedCOCM).
+  const pruneEmpMap = obj => {
+    if (!obj || typeof obj !== 'object') return;
+    for (const dk in obj) {
+      const day = obj[dk];
+      if (!day || typeof day !== 'object') continue;
+      delete day[String(modalEmpId)];
+      if (!Object.keys(day).length) delete obj[dk];
+    }
+  };
+  pruneEmpMap(genCOCM);
+  if (state.preservedCOCM && state.preservedCOCM !== genCOCM) pruneEmpMap(state.preservedCOCM);
+  resetModeCaches();
   closeModal();
   globalThis.saveState();
   render();
@@ -838,8 +883,24 @@ export function clearSchedule() {
   const prefix = y + '-' + pad(m);
   const keysToDelete = Object.keys(state.schedule).filter(k => k.startsWith(prefix + '-'));
   const consemnKeys = state.consemn ? Object.keys(state.consemn).filter(k => k.startsWith(prefix + '-')) : [];
-  if (keysToDelete.length === 0 && consemnKeys.length === 0) { unmarkMonthGenerated(y, m); return; }
   const mn = ['','Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'][m];
+  let deletable = 0;
+  keysToDelete.forEach(k => {
+    const day = state.schedule[k];
+    const pins = (state.pinned && state.pinned[k]) || {};
+    for (const eid in day) {
+      if (!MODE.keepOnClear.includes(day[eid]) && !(eid in pins)) deletable++;
+    }
+  });
+  if (deletable === 0 && consemnKeys.length === 0) {
+    unmarkMonthGenerated(y, m);
+    state.genDay = 0; state.genStats = null; state.genYear = 0; state.genMonth = 0; state.genDim = 0;
+    genDay = 0; genStats = null; genYear = 0; genMonth = 0; genDim = 0;
+    updateButtons();
+    render();
+    setStatus(keysToDelete.length ? 'Nu sunt ture generate de șters — rămân doar absențele și turele fixate manual.' : 'Nu sunt ture generate de șters în ' + mn + ' ' + y + '.', 'info');
+    return;
+  }
   if (!confirm('Ștergeți turele generate pentru ' + mn + ' ' + y + '? (' + MODE.words.keptLong + ' introduse și turele fixate manual se păstrează.)')) return;
   if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('curatare');
   keysToDelete.forEach(k => {
@@ -882,8 +943,8 @@ export function applyLeaveInterval() {
   const end = new Date(to + 'T00:00:00');
   const empForLeave = state.employees.find(e => e.id === modalEmpId) || null;
   const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
-  const changedKeys = [];
-  let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
+  const candidateKeys = [];
+  let skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     // Tipurile din MODE.leaveSkipWeekend (ex. INST) nu sunt permise în weekend (aceeași regulă ca la
     // selecția manuală pe celulă) — se sare peste acele zile, fără să atingă ce era deja acolo.
@@ -894,27 +955,55 @@ export function applyLeaveInterval() {
     // Tipurile din MODE.leaveSkipHoliday (ex. DEDL: Instruire/EMP/SSM) nu se planifică nici în
     // zilele de sărbătoare legală ale angajatului.
     if (skipHoliday.includes(type) && empForLeave && isHolidayForEmployee(empForLeave, dk)) { skippedHoliday++; continue; }
-    // Din Z nu se poate trece direct în T3: dacă ziua următoare are deja T3, Z nu se aplică.
-    if (MODE.leaveTypes[type] === 'Z') {
-      const nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    candidateKeys.push(dk);
+  }
+  // Din Z nu se poate trece direct în T3. Verificăm față de valoarea FINALĂ a zilei următoare:
+  // dacă și ziua următoare primește Z în același interval, ea nu mai rămâne T3.
+  const targetSet = new Set(candidateKeys);
+  if (MODE.leaveTypes[type] === 'Z') {
+    for (let i = candidateKeys.length - 1; i >= 0; i--) {
+      const dk = candidateKeys[i];
+      const nd = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) + 1);
       const nextDk = dateKey(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
-      if (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0) === 3) { skippedRule++; continue; }
+      const nextVal = targetSet.has(nextDk)
+        ? type
+        : (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0));
+      if (nextVal === 3) { skippedRule++; targetSet.delete(dk); }
     }
+  }
+  const targets = candidateKeys.filter(dk => targetSet.has(dk));
+  const eidLeave = String(modalEmpId);
+  const leaveWarnings = [];
+  targets.forEach(dk => {
+    if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], eidLeave)) {
+      leaveWarnings.push('Ziua ' + dk + ': tura fixată manual (' + (SHIFT_NAMES[state.pinned[dk][eidLeave]] || state.pinned[dk][eidLeave]) + ') va fi înlocuită.');
+    }
+  });
+  if (typeof MODE.validateLeaveInterval === 'function' && targets.length) {
+    try {
+      const extra = MODE.validateLeaveInterval(modalEmpId, targets) || [];
+      extra.forEach(w => leaveWarnings.push(w));
+    } catch (e) { console.warn('validateLeaveInterval:', e); }
+  }
+  if (leaveWarnings.length && !confirm('Atenție — aplicarea pe interval:\n• ' + leaveWarnings.join('\n• ') + '\n\nContinui?')) return;
+  const changedKeys = [];
+  let count = 0;
+  targets.forEach(dk => {
     if (!state.schedule[dk]) state.schedule[dk] = {};
-    state.schedule[dk][String(modalEmpId)] = type;
+    state.schedule[dk][eidLeave] = type;
     changedKeys.push(dk);
     // Valoarea celulei a fost schimbată manual: marcajul de fixare vechi nu mai este valabil.
-    if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(modalEmpId))) {
-      delete state.pinned[dk][String(modalEmpId)];
+    if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], eidLeave)) {
+      delete state.pinned[dk][eidLeave];
       if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
     }
     // Concediile/instruirea înlocuiesc și rândul secundar (ex. Consemn) — nu poți fi în CO/CM și consemn.
     if (state.consemn && MODE.leaveTypes[type] && state.consemn[dk]) {
-      delete state.consemn[dk][String(modalEmpId)];
+      delete state.consemn[dk][eidLeave];
       if (!Object.keys(state.consemn[dk]).length) delete state.consemn[dk];
     }
     count++;
-  }
+  });
   // Cârlig de mod: după aplicarea concediului pe interval, modulele pot repara perechile
   // dependente de ziua anterioară (ex. T1→T4 din ziua următoare).
   if (typeof MODE.afterLeaveInterval === 'function') {
@@ -1149,15 +1238,20 @@ export function startGeneration() {
     if (!confirm('Continuați generarea din următoarea zi liberă? (Zilele deja generate se păstrează.)')) return;
   }
   if (typeof versionAutoSnapshot === 'function') versionAutoSnapshot('generare');
-  // Purifică genCOCM pentru luna generată: o intrare care nu mai corespunde graficului curent
-  // (valoarea a fost schimbată manual în L/tură, sau ziua nu mai există) nu trebuie reînviată.
-  const monthPrefix = year + '-' + pad(month);
+  // Purifică genCOCM (date invalide, angajați inexistenți) și apoi pentru luna generată: o intrare
+  // care nu mai corespunde graficului curent (angajat șters/lipsă din zi, valoare schimbată manual
+  // în L/tură, sau ziua nu mai există) nu trebuie reînviată.
+  const empIdsCOCM = new Set(state.employees.map(e => String(e.id)));
+  const cleanCOCM = sanitizePreservedCOCM(genCOCM, state.employees);
+  for (const dk in genCOCM) delete genCOCM[dk];
+  for (const dk in cleanCOCM) genCOCM[dk] = cleanCOCM[dk];
+  const monthPrefix = year + '-' + pad(month) + '-';
   for (const dk in genCOCM) {
     if (!dk.startsWith(monthPrefix)) continue;
     const day = state.schedule[dk];
     if (!day) { delete genCOCM[dk]; continue; }
     for (const eid in genCOCM[dk]) {
-      if (Object.prototype.hasOwnProperty.call(day, eid) &&
+      if (!empIdsCOCM.has(eid) || !Object.prototype.hasOwnProperty.call(day, eid) ||
           !modeSnapshotLeaveValues().includes(day[eid])) delete genCOCM[dk][eid];
     }
     if (!Object.keys(genCOCM[dk]).length) delete genCOCM[dk];
@@ -1228,7 +1322,8 @@ export function startGeneration() {
     markMonthGenerated(year, month);
     setStatus('Toate zilele sunt deja generate.', 'info');
   } else {
-    setStatus('Generare pornită. Ziua ' + firstEmpty + '/' + genDim + '. Apasă „Ziua următoare" sau „Generare grafic totală"', 'info');
+    const remain = genDim - firstEmpty + 1;
+    setStatus('Generare pornită. Ziua ' + firstEmpty + '/' + genDim + '. Apasă „Ziua ' + firstEmpty + ' →" sau „Generare grafic totală (' + remain + ') →"', 'info');
   }
   render();
 }
@@ -1279,10 +1374,10 @@ export function generateNextDay() {
   if (genDay < 1 || genDay > genDim) return;
   const day = genDay;
   if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, day);   // vezi nota din MODE
-  generateDay(genDay);
+  generateDay(day);
   genDay++;
   if (genDay > genDim) {
-    genDay = genDim;
+    genDay = genDim + 1;
     markMonthGenerated(genYear, genMonth);
     updateButtons();
     setStatus('Grafic generat complet pentru ' + getMonthName(genMonth) + ' ' + genYear + '.', 'success');
@@ -1308,7 +1403,7 @@ export function generateAll() {
   } finally {
     endBulkGeneration();
   }
-  genDay = genDim;
+  genDay = genDim + 1;
   markMonthGenerated(genYear, genMonth);
   updateButtons();
   setStatus('Generare grafic totală completă: zilele ' + from + '–' + genDim + ' generate.', 'success');
@@ -1340,7 +1435,7 @@ export async function generateAllChunked(opts = {}) {
   } finally {
     endBulkGeneration();
   }
-  genDay = genDim;
+  genDay = genDim + 1;
   markMonthGenerated(genYear, genMonth);
   updateButtons();
   setStatus('Generare grafic totală completă: zilele ' + from + '–' + genDim + ' generate.', 'success');
@@ -1436,11 +1531,14 @@ export async function generateMissingDaysChunked(year, month, opts = {}) {
 
 export function prevDay() {
   if (genDay <= 1) return;
-  genDay--;
-  if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, genDay);
-  generateDay(genDay);
+  const completed = isGenerationComplete();
+  const day = completed ? genDim : genDay - 1;
+  if (day < 1) return;
+  if (completed && genDay <= genDim) genDay = genDim + 1;   // stare veche: luna completă, genDay = ultima zi
+  if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, day);
+  generateDay(day);
   updateButtons();
-  setStatus('Regenerată ziua ' + genDay + '/' + genDim + '.', 'info');
+  setStatus('Regenerată ziua ' + day + '/' + genDim + '.', 'info');
   render();
 }
 
@@ -1508,7 +1606,8 @@ export function renderTableSubRow(emp, sec, T, holidayByDay, y, m, dim) {
     const opts = SR.options(emp, dk, ctx) || [];
     const cls = SR.cellClass ? SR.cellClass(emp, dk, sv, ctx) : '';
     const subTip = SR.cellTip ? SR.cellTip(emp, dk, sv, ctx) : '';
-    html += '<td class="' + cls + '"' + (subTip ? ' title="' + escAttr(subTip) + '"' : '') + '><select data-change="' + (SR.action || 'subrow-change') + '" data-dk="' + dk + '" data-emp-id="' + eid + '">';
+    const selLabel = emp.name + ' — ' + dk + (SR.action === 'consemn-change' ? ' — consemn' : '');
+    html += '<td class="' + cls + '"' + (subTip ? ' title="' + escAttr(subTip) + '"' : '') + '><select aria-label="' + escAttr(selLabel) + '" data-change="' + (SR.action || 'subrow-change') + '" data-dk="' + dk + '" data-emp-id="' + eid + '">';
     for (const o of opts) {
       html += '<option value="' + o.v + '"' + (o.v === sv ? ' selected' : '') + '>' + esc(o.label) + '</option>';
     }
@@ -1543,16 +1642,16 @@ export function renderTable() {
   const monthHolidays = displayHolidays(y).filter(h => h.date.startsWith(prefix));
   const holidayByDay = new Map(monthHolidays.map(h => [parseInt(h.date.slice(-2), 10), h.name]));
 
-  let hhtml = '<tr><th style="min-width:180px;white-space:nowrap">Nume Prenume</th>' + (T.extraHeader || '');
+  let hhtml = '<tr><th scope="col" style="min-width:180px;white-space:nowrap">Nume Prenume</th>' + (T.extraHeader || '');
   for (let d = 1; d <= dim; d++) {
     const dow = new Date(y, m - 1, d).getDay();
     const dayName = ['D','L','M','M','J','V','S'][dow];
     const holidayName = holidayByDay.get(d);
     const cls = ['day-col', dow === 0 || dow === 6 ? 'th-weekend' : '', holidayName ? 'th-holiday' : ''].filter(Boolean).join(' ');
     const tip = holidayName ? ' data-tooltip="' + escAttr(holidayName) + '"' : '';
-    hhtml += '<th class="' + cls + '"' + tip + '>' + d + '<br><small>' + dayName + '</small></th>';
+    hhtml += '<th scope="col" class="' + cls + '"' + tip + '>' + d + '<br><small>' + dayName + '</small></th>';
   }
-  hhtml += '<th style="min-width:48px;width:48px">Lucrate</th><th style="min-width:36px;width:36px;line-height:1.2">' + (T.leaveHeader || 'CO<br>CM') + '</th><th style="min-width:44px;width:44px">Normă</th></tr>';
+  hhtml += '<th scope="col" style="min-width:48px;width:48px">Lucrate</th><th scope="col" style="min-width:36px;width:36px;line-height:1.2">' + (T.leaveHeader || 'CO<br>CM') + '</th><th scope="col" style="min-width:44px;width:44px">Normă</th></tr>';
   thead.innerHTML = hhtml;
 
   renderLegend(monthHolidays, y, m);
@@ -1584,9 +1683,13 @@ export function renderTable() {
         const displayV = (weekend && T.weekendDisplayL.includes(v)) ? 0 : v;
         const isPinned = !!(state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(emp.id)));
         const tdCls = ['shift-' + displayV, weekend ? 'td-weekend' : '', holidayByDay.get(d) ? 'td-holiday' : '', isPinned ? 'pinned-cell' : ''].filter(Boolean).join(' ');
-        // sfat opțional pe celulă (MODE.table.cellTip), afișat la hover — fără text vizibil în celulă
-        const cellTip = T.cellTip ? T.cellTip(emp, dk, v) : '';
-        bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr(cellTip) + '"' : '') + '><select data-change="shift-change" data-dk="' + dk + '" data-emp-id="' + (Number(emp.id) || 0) + '">';
+        // sfat opțional pe celulă (MODE.table.cellTip), afișat la hover — fără text vizibil în celulă.
+        // Marcajul 📌 are pointer-events:none, deci explicația fixării se pune pe title-ul celulei.
+        const tipParts = [];
+        if (T.cellTip) { const tip = T.cellTip(emp, dk, v); if (tip) tipParts.push(tip); }
+        if (isPinned) tipParts.push(PIN_TIP);
+        const cellTip = tipParts.join(' · ');
+        bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr(cellTip) + '"' : '') + '><select aria-label="' + escAttr(emp.name + ' — ' + dk) + '" data-change="shift-change" data-dk="' + dk + '" data-emp-id="' + (Number(emp.id) || 0) + '">';
         const shiftOrder = Array.isArray(T.shiftOrder) ? T.shiftOrder : labels.map((_, i) => i);
         const holidayForEmp = isHolidayForEmployee(emp, dk);
         for (const si of shiftOrder) {
@@ -1663,7 +1766,7 @@ export function renderSummary() {
   // Secțiunea Carduri
   const cardsOpen = summaryCardsOpen;
   html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-cards">'
-    + '<button id="sum-cards-btn" style="' + btnStyle + '">' + (cardsOpen ? '▼' : '▶') + '</button>'
+    + '<button id="sum-cards-btn" aria-expanded="' + (cardsOpen ? 'true' : 'false') + '" aria-controls="sum-cards" style="' + btnStyle + '">' + (cardsOpen ? '▼' : '▶') + '</button>'
     + '<span style="font-size:14px;font-weight:700;color:var(--heading)">Carduri ' + MODE.words.employeesPl + '</span>'
     + '</div>';
   html += '<div id="sum-cards" style="display:' + (cardsOpen ? '' : 'none') + '">';
@@ -1690,7 +1793,7 @@ export function renderSummary() {
   // Tabel statistici detaliate (coloanele sunt specifice modului)
   const tableOpen = summaryTableOpen;
   html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-table">'
-    + '<button id="sum-table-btn" style="' + btnStyle + '">' + (tableOpen ? '▼' : '▶') + '</button>'
+    + '<button id="sum-table-btn" aria-expanded="' + (tableOpen ? 'true' : 'false') + '" aria-controls="sum-table" style="' + btnStyle + '">' + (tableOpen ? '▼' : '▶') + '</button>'
     + '<span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — ' + mn + ' ' + state.currentYear + '</span>'
     + '</div>';
   html += '<div id="sum-table" style="display:' + (tableOpen ? '' : 'none') + '">';
@@ -1705,7 +1808,7 @@ export function renderSummary() {
       const yearOpen = summaryYearOpen;
       const scope = state.currentMonth === 1 ? mn.slice(0, 3) : 'Ian–' + mn.slice(0, 3);
       html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-year">'
-        + '<button id="sum-year-btn" style="' + btnStyle + '">' + (yearOpen ? '▼' : '▶') + '</button>'
+        + '<button id="sum-year-btn" aria-expanded="' + (yearOpen ? 'true' : 'false') + '" aria-controls="sum-year" style="' + btnStyle + '">' + (yearOpen ? '▼' : '▶') + '</button>'
         + '<span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — anul ' + state.currentYear + ' (' + scope + ')</span>'
         + '</div>';
       html += '<div id="sum-year" style="display:' + (yearOpen ? '' : 'none') + '">' + yearHtml + '</div>';
@@ -1876,7 +1979,7 @@ export function exportExcel() {
         const cc=ws.getCell(R,colCOCM+1); cc.value=leaveHours(st); cc.font=fnt('6C3483',false,9); cc.fill=fill('F5EEF8'); cc.alignment=aln('center','middle');
         const holCount1 = holidayShiftsCount(emp.id, y, m);
         const hcc=ws.getCell(R,colHoliday+1); hcc.value=holCount1||0; hcc.font=fnt(holCount1?'8A6510':'AAAAAA', !!holCount1, 9); hcc.fill=fill(holCount1?'FDF3D0':'F8F9FB'); hcc.alignment=aln('center','middle');
-        const nc=ws.getCell(R,colNorma+1); nc.value=empExpected!==null?empExpected:'-'; nc.font=fnt('7F8C8D',false,9); nc.fill=fill('F8F9FB'); nc.alignment=aln('center','middle');
+        const nc=ws.getCell(R,colNorma+1); nc.value=effExpected!==null?effExpected:'-'; nc.font=fnt('7F8C8D',false,9); nc.fill=fill('F8F9FB'); nc.alignment=aln('center','middle');
         if (X.extraTotalCells) {
           X.extraTotalCells(emp, st).forEach((spec, i) => {
             const ex = ws.getCell(R, colExtraTotal0 + i + 1);
@@ -2055,10 +2158,17 @@ export function sanitizeSchedule(schedule) {
 // al modului iteră peste ei), apoi migrarea specifică modului, apoi graficul. Întoarce câte valori
 // au fost aruncate, ca apelantul să poată spune ce s-a întâmplat.
 export function adoptState(s) {
-  return globalThis.GT.adopt.adoptState(s, {
+  const dropped = globalThis.GT.adopt.adoptState(s, {
     ...validationDeps(),
     migrateState: s => migrateState(s)
   });
+  s.preservedCOCM = sanitizePreservedCOCM(s.preservedCOCM, s.employees);
+  try {
+    if (globalThis.GT && globalThis.GT.runtime && typeof globalThis.GT.runtime.setGenCOCM === 'function') {
+      globalThis.GT.runtime.setGenCOCM(s.preservedCOCM);
+    }
+  } catch (e) {}
+  return dropped;
 }
 
 export function applyJSON(text) {
@@ -2107,10 +2217,13 @@ export function applyJSON(text) {
       for (const dk in clean.schedule) {
         state.schedule[dk] = clean.schedule[dk];
       }
-      // Merge COCM for this month
-      for (const dk in data.preservedCOCM) {
-        if (dk.startsWith(prefix)) genCOCM[dk] = data.preservedCOCM[dk];
+      // Lunar: înlocuiește COCM-ul snapshotat pentru luna asta (nu păstra valori vechi/nesanitizate).
+      for (const dk in genCOCM) { if (dk.startsWith(prefix)) delete genCOCM[dk]; }
+      const fileCOCM = sanitizePreservedCOCM(data.preservedCOCM, state.employees.concat(fileEmps || []));
+      for (const dk in fileCOCM) {
+        if (dk.startsWith(prefix)) genCOCM[dk] = fileCOCM[dk];
       }
+      state.preservedCOCM = genCOCM;
       // Fixarile manuale ale lunii se inlocuiesc (fisier nou) sau raman goale (fisier vechi).
       if (!state.pinned) state.pinned = {};
       for (const dk in state.pinned) { if (dk.startsWith(prefix)) delete state.pinned[dk]; }
@@ -2293,7 +2406,11 @@ const ACTION_HANDLERS = {
   'open-versions-modal': () => globalThis.openVersionsModal(),
   'open-help': () => globalThis.openHelp(),
   'close-help': () => globalThis.closeHelp(),
-  'show-changelog': () => globalThis.showChangelog(),
+  'show-changelog': (el, e) => {
+    if (e && e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (e && e.type === 'keydown') e.preventDefault();
+    globalThis.showChangelog();
+  },
   'close-changelog': () => globalThis.closeChangelog(),
   'apply-leave-interval': () => globalThis.applyLeaveInterval(),
   'delete-confirm-step': () => globalThis.deleteConfirmStep(),

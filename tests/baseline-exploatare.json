@@ -1,9 +1,9 @@
 {
   "e-t12-sep": {
     "sched": "ed3db309",
-    "head": "fa237432",
-    "body": "2578a50e",
-    "sum": "6f76f36",
+    "head": "68fae5c6",
+    "body": "f31ef250",
+    "sum": "a095bd4c",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -12,9 +12,9 @@
   },
   "e-full-oct": {
     "sched": "54002181",
-    "head": "e7e03063",
-    "body": "d05ae485",
-    "sum": "dfc7e59f",
+    "head": "aa2da052",
+    "body": "9166c9b5",
+    "sum": "9db52245",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -23,9 +23,9 @@
   },
   "e-rot8-sep": {
     "sched": "52385ad5",
-    "head": "fa237432",
-    "body": "fa0ec77d",
-    "sum": "5bfc8690",
+    "head": "68fae5c6",
+    "body": "bc1647d7",
+    "sum": "6316064e",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -34,9 +34,9 @@
   },
   "e-rot3-nov": {
     "sched": "77bda277",
-    "head": "612e0708",
-    "body": "93daeda1",
-    "sum": "58cd0095",
+    "head": "55832982",
+    "body": "528a67dd",
+    "sum": "ad8da405",
     "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -45,9 +45,9 @@
   },
   "e-mixed": {
     "sched": "f9549896",
-    "head": "612e0708",
-    "body": "64994516",
-    "sum": "8122eae4",
+    "head": "55832982",
+    "body": "cd91b0a8",
+    "sum": "b3cdf7c4",
     "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -56,9 +56,9 @@
   },
   "e-chain-rot3": {
     "sched": "4631a533",
-    "head": "612e0708",
-    "body": "e779260a",
-    "sum": "733a485f",
+    "head": "55832982",
+    "body": "4970196a",
+    "sum": "1bf618e7",
     "legend": "c0e922fa",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -67,9 +67,9 @@
   },
   "e-pinned": {
     "sched": "242ae329",
-    "head": "fa237432",
-    "body": "4f5d271a",
-    "sum": "846ccd88",
+    "head": "68fae5c6",
+    "body": "30b08d5c",
+    "sum": "c5c6b6ca",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -78,9 +78,9 @@
   },
   "e-pinned-clear": {
     "sched": "242ae329",
-    "head": "fa237432",
-    "body": "4f5d271a",
-    "sum": "846ccd88",
+    "head": "68fae5c6",
+    "body": "30b08d5c",
+    "sum": "c5c6b6ca",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -93,13 +93,13 @@
     "add": "5cf79d30",
     "edit": "5829c922",
     "changelog": "272dc747",
-    "help": "6380a67d"
+    "help": "b4c1d3eb"
   },
   "e-t12-sep2": {
     "sched": "ed3db309",
-    "head": "fa237432",
-    "body": "2578a50e",
-    "sum": "6f76f36",
+    "head": "68fae5c6",
+    "body": "f31ef250",
+    "sum": "a095bd4c",
     "legend": "6ce49de3",
     "hol": "811c9dc5",
     "gap": "811c9dc5",
@@ -130,22 +130,22 @@
     "cell": {
       "st": "93fe3c8d",
       "td": "c3cdcc21",
-      "sum": "9558fe01"
+      "sum": "ed4a2349"
     },
     "del": {
       "st": "85f16b4e",
       "msg": "7b2f79ab",
-      "tbl": "73fd634"
+      "tbl": "8debbe1e"
     },
     "clear": {
       "st": "32e61499",
       "msg": "8291a72"
     },
     "step": {
-      "st": "fbb9642a",
-      "msg": "68aa7625"
+      "st": "4b748531",
+      "msg": "d6a4cafd"
     },
-    "exportFull": "c458eef6",
+    "exportFull": "e0cfa8a7",
     "exportMonth": "a5675882",
     "importFull": {
       "st": "7bc1cb0f",
@@ -170,7 +170,7 @@
     }
   },
   "shell": {
-    "hash": "69504d2e",
-    "len": 85333
+    "hash": "6433c392",
+    "len": 86670
   }
 }

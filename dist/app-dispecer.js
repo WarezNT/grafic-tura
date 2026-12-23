@@ -368,7 +368,7 @@
           <div class="help-section-title">💡 Bune de știut</div>
           <ul class="help-list">
             <li>Tot ce faci se <strong>salvează automat</strong> în browser. Fă periodic un backup JSON.</li>
-            <li>Datele Dispecer sunt <strong>separate</strong> de cele din modul Electricieni (Exploatare).</li>
+            <li>Datele sunt <strong>separate</strong> între cele trei pagini/moduri — Exploatare (Electricieni), Dispecer clasic (DED) și Dispecer DEDL: fiecare are graficul, dispecerii și setările organizației ei; singurele setări comune sunt sărbătorile legale.</li>
             <li>Aplicația funcționează și <strong>offline</strong>; doar exportul Excel are nevoie de internet.</li>
           </ul>
         </div>
@@ -380,7 +380,7 @@
           <div class="help-section-title">⚙️ Setări organizație</div>
           <p>La prima utilizare apare automat un dialog; îl poți redeschide oricând cu butonul <em>⚙️</em>. Câmpuri: <strong>Entitate</strong> (implicit Delgaz Grid S.A), <strong>Formația/Unitatea</strong>, <strong>Șef FOL EM</strong>, <strong>Responsabil Tehnic</strong>, <strong>Județ</strong> (pentru Șef CORE) și <strong>Aprobat Șef CORE</strong>. <strong>Denumirea fiecărui câmp se poate edita</strong> (ex. „Șef dispecerat” în loc de „Șef FOL EM”), iar <strong>bifa</strong> din stânga lui îl activează / dezactivează — un câmp dezactivat nu mai apare în antet, la print și în Excel.</p>
           <p>Datele apar în subtitlul paginii, titlul filei de browser, semnăturile de la print și exportul Excel. Sunt salvate separat de grafic și <strong>nu se șterg</strong> la import de fișiere sau la actualizarea aplicației.</p>
-          <p><strong>Setările sunt ținute separat pentru cele două aplicații:</strong> ce completezi aici (Dispecer) nu apare în graficul de Exploatare și invers — fiecare are formația, semnăturile și entitatea ei.</p>
+          <p><strong>Setările organizației sunt ținute separat pentru fiecare dintre cele trei module/pagini</strong> — Exploatare, Dispecer clasic (DED) și Dispecer DEDL: ce completezi aici (Dispecer clasic) nu apare în graficul de Exploatare sau al Dispecerului DEDL și invers — fiecare are formația, semnăturile și entitatea ei.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">👤 Dispeceri</div>
@@ -422,7 +422,7 @@
           <ul class="help-list">
             <li><strong>Semestrul I</strong> = ianuarie–iunie; <strong>Semestrul II</strong> = iulie–decembrie. Butonul nu mai pornește de la luna afișată.</li>
             <li>Completează întâi lunile lipsă sau parțiale din semestrul I; când acesta e complet, trece la semestrul II. La o lună parțială se completează <strong>doar zilele lipsă</strong>; restul zilelor rămân neatinse.</li>
-            <li><strong>Lunile complete rămân neatinse.</strong> În martie, ianuarie și februarie (și martie, dacă e completă) nu se schimbă.</li>
+            <li><strong>Lunile complete rămân neatinse.</strong> În lunile deja complete (ex. ianuarie, februarie, martie) nu se schimbă.</li>
             <li>Pentru modificări într-o lună completă: editezi manual celulele sau faci <em>Curăță</em> pe lună + <em>Generare</em>.</li>
             <li>Dacă adaugi un dispecer după ce semestrul e generat, lunile vechi rămân înghețate; noul dispecer apare doar în lunile generate de acum înainte (sau după <em>Curăță</em> + <em>Generare</em> pe luna dorită).</li>
             <li><strong>Echilibrarea continuă din ianuarie</strong> (sărbători legale → weekend → T1+T4 → ore totale), deci semestrul II îi recuperează pe cei dezavantajați în primul semestru.</li>
@@ -463,7 +463,7 @@
             <span class="shift-pill pill-a" style="padding:3px 10px;font-size:12px">A — Autorizare anuală (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 de continuare (valoarea 4 imediat după T1+T4) are 0h proprii în ziua sa — se socotesc doar cele 6h din spill-ul de ieri — nu dă spill în ziua următoare și nu se numără ca tură T4 nouă. T4 ales manual fără T1+T4 în ziua anterioară (T4 autonom) are 8h: 2h în ziua de start + 6h a doua zi; ziua de după rămâne „L”, dar are dedesubt marcajul „T4” (tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 de continuare (valoarea 4 imediat după T1+T4) are 0h proprii în ziua sa — se socotesc doar cele 6h din spill-ul de ieri — nu dă spill în ziua următoare și nu se numără ca tură T4 nouă. T4 ales manual fără T1+T4 în ziua anterioară (T4 autonom) are 8h: 2h în ziua de start + 6h a doua zi; ziua de după rămâne „L”, dar are dedesubt marcajul „T4” (tura continuă până la 06:00; explicația apare la hover pe celulă, în tooltip/title, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
         </div>
       </div>
 
@@ -491,7 +491,7 @@
           <ul class="help-list">
             <li><strong>Norma lunară</strong> = zilele lucrătoare (luni–vineri, fără sărbătorile legale) × <strong>6h</strong> — tura standard. Octombrie 2026 (22 zile) = 132h, ianuarie 2026 (18 zile, 5 sărbători) = 108h, anul 2026 = 1500h. T1+T4 (12h) contează două ture.</li>
             <li><strong>CO/CM reduc norma</strong> cu 6h pe zi lucrătoare, ca să nu apară „sub normă” pentru zilele de concediu.</li>
-            <li><strong>CO/CM nu se contorizează în weekend</strong> — se afișează ca L, dar valoarea rămâne memorată.</li>
+            <li><strong>CO/CM nu se contorizează în weekend</strong> — se afișează ca L, dar valoarea rămâne memorată în date, se explică la hover pe celulă (tooltip/title) și se păstrează la generare.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -511,8 +511,8 @@
       <div id="help-disp-edit" class="help-tab-panel" style="display:none">
         <div class="help-section">
           <div class="help-section-title">✏️ Editare pe celulă</div>
-          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1+T4, T2, T3, T4, CO, CM, IL, EMP, Z, A</strong>. Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
-          <p>În weekend (S/D), CO și CM nu sunt oferite (IL, EMP, Z și A da). Dacă o celulă de weekend are deja CO/CM din date mai vechi, se afișează ca L.</p>
+          <p>Click pe orice celulă din tabel → dropdown cu turele disponibile: <strong>L, T1+4, T2, T3, T4, CO, CM, IL, EMP, Z, A</strong> (T1+T4 apare compact ca „T1+4” în celule/dropdown; legenda și statisticile păstrează „T1+T4”). Modificarea se salvează imediat; orele și statisticile se actualizează în timp real.</p>
+          <p>În weekend (S/D), CO și CM nu sunt oferite în dropdown (IL, EMP, Z și A da). Dacă o celulă de weekend are CO/CM — din date mai vechi, din aplicarea pe interval (CO/CM acoperă și weekendul) sau păstrat la regenerare — valoarea rămâne în date și se afișează ca L, cu explicația la hover pe celulă (tooltip/title).</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca CO/CM. La fixare aplicația verifică regulile — un singur dispecer pe tură, odihnă minimă 11h, max. 4 zile lucrate la rând și restul blocului T3→T2→T1+T4 — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
         </div>
@@ -530,12 +530,13 @@
         </div>
         <div class="help-section">
           <div class="help-section-title">🏖️ CO / CM pe interval</div>
-          <p>Click pe numele dispecerului → secțiunea <em>„CO / CM pe interval”</em>: alegi data de început, data de sfârșit și tipul (CO sau CM), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
+          <p>Click pe numele dispecerului → secțiunea <em>„CO / CM pe interval”</em>: alegi data de început, data de sfârșit și tipul (CO, CM, IL, EMP, Z sau A), apoi <em>Aplică</em>. Se setează dintr-odată toate zilele din interval. Apoi regenerează luna ca turele să se redistribuie.</p>
           <ul class="help-list">
             <li>Suprascrie ce era setat înainte în acele zile.</li>
-            <li>CO/CM acoperă și weekendul (afișat ca L, fără să consume normă).</li>
+            <li>CO/CM acoperă și weekendul (afișat ca L, fără să consume normă; valoarea rămâne în date și se explică la hover pe celulă); IL/EMP/Z/A sar peste sâmbete și duminici, ca la selecția manuală.</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
+            <li>Dacă intervalul ar înlocui un T1+T4, T4 de continuare, perechea lor ori o tură fixată manual (📌), primești un avertisment detaliat și confirmarea înainte de aplicare.</li>
             <li>La aplicare, T4 de continuare rămas orfan în ziua următoare se curăță automat.</li>
           </ul>
         </div>
@@ -582,7 +583,7 @@
             <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbători/SLE. Norma anului scade automat CO/CM.</li>
             <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi; T4 de continuare are 0h proprii și nu dă spill a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Aceleași ore pe zile calendaristice, fără dublare, stau și la baza criteriilor de echitate (sărbători, weekend). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
           </ul>
-          <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
+          <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor. La Print/PDF, cardurile și tabelele de statistici (luna și anul) sunt afișate automat, chiar dacă erau pliate, iar butoanele de pliere/displiere nu se printează.</p>
         </div>
       </div>
 
@@ -613,7 +614,7 @@
         </div>
         <div class="help-section">
           <div class="help-section-title">🖨️ Print / PDF</div>
-          <p><em>🖨️ Print / PDF</em> deschide dialogul de printare (sau Ctrl+P). <strong>Setări recomandate: A3, Peisaj (Landscape).</strong> Documentul conține antetul cu logo și organizația, graficul colorat, semnăturile active, legenda, sărbătorile și statisticile; numerele de pagină apar automat. Elementele de editare (butoane, dropdown-uri) nu se printează. Pentru PDF alege „Salvare ca PDF” ca imprimantă.</p>
+          <p><em>🖨️ Print / PDF</em> deschide dialogul de printare (sau Ctrl+P). <strong>Setări recomandate: A3, Peisaj (Landscape).</strong> Documentul conține antetul cu logo și organizația, graficul colorat, semnăturile active, legenda, sărbătorile și statisticile: la Print/PDF cardurile și tabelele de statistici (luna și anul) sunt afișate automat, chiar dacă erau pliate, iar butoanele de pliere/displiere nu se printează. Numerele de pagină apar automat. Elementele de editare (butoane, dropdown-uri) nu se printează. Pentru PDF alege „Salvare ca PDF” ca imprimantă.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🆕 Versiune și „Ce e nou”</div>
@@ -695,7 +696,7 @@
   var STORAGE_KEY2 = "graficTura_dispecer";
   var VERSION_KEY2 = "graficTura_dispecer_version";
   var ORG_KEY2 = "graficTura_dispecer_org";
-  var APP_VERSION2 = "V2026.12.20";
+  var APP_VERSION2 = "V2026.12.21";
   var DB_NAME2 = "GraficTuraDispecerDB";
   var MODE2 = {
     id: "dispecer",
@@ -793,6 +794,26 @@
         }
       }
       return true;
+    },
+    // Avertismente la aplicarea concediului pe interval (înainte de înlocuire, cu confirmare).
+    validateLeaveInterval(empId, targets) {
+      const out = [];
+      if (!Array.isArray(targets)) return out;
+      const eid = String(empId);
+      const set = new Set(targets);
+      targets.forEach((dk) => {
+        const v = valueOn(empId, dk);
+        if (v === 1) {
+          const nk = nextDateKeyOf(dk);
+          const nd = state.schedule[nk];
+          const pinned4 = state.pinned && state.pinned[nk] && state.pinned[nk][eid] === 4;
+          const clears = nd && nd[eid] === 4 && !pinned4 && !set.has(nk);
+          out.push("Ziua " + dk + ": T1+T4 se înlocuiește" + (clears ? ", iar T4 de continuare din " + nk + " se șterge automat." : "."));
+        } else if (v === 4 && valueOn(empId, prevDateKeyOf(dk)) === 1 && !set.has(prevDateKeyOf(dk))) {
+          out.push("Ziua " + dk + ": T4 de continuare se înlocuiește (T1+T4 din " + prevDateKeyOf(dk) + " rămâne fără celula T4).");
+        }
+      });
+      return out;
     },
     // Concediul pe interval suprascrie ziua: curăță continuarea T4 rămasă nepinată în ziua următoare.
     afterLeaveInterval(empId, changedKeys) {
@@ -1075,6 +1096,15 @@
         const eid = Number(emp.id) || 0;
         return '<td class="emp-name-cell" tabindex="0" role="button" aria-label="Editează ' + escAttr(emp.name) + '" data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">' + esc(emp.name) + "</td>";
       },
+      cellTip(emp, dk, v) {
+        if (v === 4) {
+          return isT4ContinuationAt(emp.id, dk, v) ? "T4 de continuare (după T1+T4 de ieri): 0h proprii azi; se socotesc 6h din spill-ul de ieri. Nu e tură T4 nouă." : "T4 autonom (22:00–06:00): 8h — 2h azi + 6h mâine.";
+        }
+        if (prevDayIsT4(emp.id, dk)) return T4_SPILL_TIP;
+        if ((v === 5 || v === 6) && isWeekendKey(dk)) return (SHIFT_NAMES2[v] || "CO/CM") + " setat pentru această zi (afișat L în weekend) — se păstrează la generare.";
+        if (v === 1) return "T1+T4: 12h — 6h azi (4h T1 + 2h T4 22–24) + 6h mâine (00–06).";
+        return "";
+      },
       // ziua de după T4: cele 6h de la 00:00 la 06:00 aparțin acestei zile calendaristice — se vede „T4” sub celulă.
       // Dacă celula are deja valoarea T4 (continuare automată sau T4 manual), nu mai dublăm marcajul.
       cellExtra(emp, dk) {
@@ -1148,9 +1178,12 @@
           if (mm > m) continue;
           months.add(mm);
           const day = state.schedule[dk];
+          const dow = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10)).getDay();
+          const isWeekend = dow === 0 || dow === 6;
           emps.forEach((e) => {
             const v = day[String(e.id)];
             if (Number.isInteger(v) && v >= 0 && v < SHIFT_NAMES2.length) {
+              if (isWeekend && (MODE2.weekendNoCount ? MODE2.weekendNoCount.includes(v) : v >= 5)) return;
               if (v === 4 && isT4ContinuationAt(e.id, dk, v)) return;
               counts[e.id][v]++;
             }
@@ -1311,7 +1344,7 @@
         <button data-action="export-full" data-tooltip="Exportă TOATE lunile salvate, toți dispecerii și toate setările — backup complet al aplicației">💿 Descarcă tot (backup complet) <span class="tb-dd-hint">JSON</span></button>
         <div class="tb-dd-sep"></div>
         <button data-action="load-json" data-tooltip="Deschide un fișier JSON exportat de aici — recunoaște automat dacă e o lună sau un backup complet">📂 Încarcă fișier (lună sau backup)</button>
-        <button data-action="choose-import-employees" data-tooltip="Adaugă electricieni dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
+        <button data-action="choose-import-employees" data-tooltip="Adaugă dispeceri dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
       devNote: ``,
       leaveInstOption: `          <option value="7">IL — Instruire lunară</option>
           <option value="8">EMP — Examinare medicală periodică</option>
@@ -1327,6 +1360,15 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.21": {
+      title: "Corecturi după audit: navigare, Excel, statistici și accesibilitate",
+      items: [
+        { icon: "🧭", text: "Navigarea „Ziua → / ← Ziua N”: după completare, „← Ziua 31” regenerează ultima zi, iar pasul înainte revine la ziua următoare; mesajul inițial indică butoanele reale." },
+        { icon: "📊", text: "Excel: coloana „Normă” folosește norma efectivă (scăzută cu CO/CM), la fel ca statisticile; tabelul anual exclude CO/CM din weekend ca statistica lunară; totalul anual corect la început de an." },
+        { icon: "🛠️", text: "Redistribuirea automată nu mai creează al doilea T4 când există un T4 autonom fixat; cache-urile se resetează la editarea angajatului; concediile snapshotate (genCOCM) sunt validate și curățate la ștergerea angajatului/import." },
+        { icon: "♿", text: "Concediul pe interval cere confirmare când înlocuiește ture fixate/T1+T4; „Curăță” dă mesaj corect când nu are ce șterge; tooltipuri pe celule (T4, CO/CM ascuns în weekend, 📌), etichete accesibile și statistici vizibile la print." }
+      ]
+    },
     "V2026.12.20": {
       title: "T1+T4 pune automat T4 în ziua următoare; reparații T4",
       items: [
@@ -1743,7 +1785,7 @@
         if (dow !== 0 && dow !== 6 && !isHolidayForEmployee(emp, dk)) coDays++;
       }
     }
-    if (receivesT4FromPrevDay(empId, y + "-01-01")) hours += T4_SPILL_H;
+    if (months.has(1) && receivesT4FromPrevDay(empId, y + "-01-01")) hours += T4_SPILL_H;
     if (spillsIntoTomorrow(empId, dateKey(y, m, daysInMonth(y, m)))) hours -= T4_SPILL_H;
     months.forEach((mm) => {
       norm += MODE2.expectedHoursFor(emp, y, mm) || 0;
@@ -2051,7 +2093,7 @@
     const isPinned = (e) => String(e.id) in pins;
     const pinCovers = (eid, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4 && valueOn(eid, prevDateKeyOf(dk)) !== 1;
     const pinnedCovers = (t) => emps.some((e) => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
-    const slotTakenByPin = (t) => emps.some((e) => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
+    const slotTakenByPin = (t) => t === 1 ? pinnedCovers(1) || pinnedCovers(4) : pinnedCovers(t);
     const avail = emps.filter((e) => (val(e) === 0 || val(e) >= 1 && val(e) <= 3) && !isPinned(e));
     const hrs = {}, fair = {};
     avail.forEach((e) => {
@@ -2069,7 +2111,8 @@
           can[e.id][t] = false;
           return;
         }
-        can[e.id][t] = val(e) === t || !slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t);
+        const blocked = slotTakenByPin(t);
+        can[e.id][t] = !blocked && (val(e) === t || ctx.restOk(e, t) && ctx.consecOk(e, t));
       });
     });
     const holderOf = {};
@@ -2652,7 +2695,7 @@
         <button class="btn btn-outline btn-sm" data-action="open-versions-modal" data-tooltip="Salvează, compară, publică final și restaurează versiuni ale graficului">🗂️ Versiuni</button>
       <span id="version-status" class="version-status version-status-draft" data-tooltip="Starea lunii afișate față de ultimul final publicat">Estimativ</span>
         <button class="btn btn-outline btn-sm" data-action="open-help" data-tooltip="Deschide manualul de utilizare cu instrucțiuni detaliate">📖 Manual</button>
-        <span class="version-badge no-print" id="app-version-badge" data-action="show-changelog" data-tooltip="Ce e nou în această versiune — click pentru detalii"></span>
+        <span class="version-badge no-print" id="app-version-badge" role="button" tabindex="0" data-action="show-changelog" data-keydown="show-changelog" data-tooltip="Ce e nou în această versiune — click pentru detalii"></span>
       <span class="version-badge no-print" id="commit-badge" data-tooltip="Numărul de commituri din istoricul aplicației — util ca reper de versiune"></span>
     </div>
   </div>
@@ -3502,6 +3545,7 @@
     prune(s.pinned);
     prune(s.consemn);
     prune(s.extraHours);
+    prune(s.preservedCOCM);
   }
   function adoptState(s, deps = {}) {
     const migrateState3 = deps.migrateState;
@@ -4274,6 +4318,7 @@
     sanitizeEmployees: () => sanitizeEmployees2,
     sanitizeGeneratedMonths: () => sanitizeGeneratedMonths2,
     sanitizePinned: () => sanitizePinned2,
+    sanitizePreservedCOCM: () => sanitizePreservedCOCM,
     sanitizeSchedule: () => sanitizeSchedule2,
     saveFileWithPicker: () => saveFileWithPicker,
     saveModalEmployee: () => saveModalEmployee,
@@ -4857,7 +4902,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 169;
+  var COMMIT_COUNT = 170;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -4971,6 +5016,25 @@
   function modeSnapshotLeaveValues() {
     return Array.isArray(MODE.snapshotLeaveValues) ? MODE.snapshotLeaveValues : [5, 6];
   }
+  function sanitizePreservedCOCM(raw, employees) {
+    const out = {};
+    const allowed = modeSnapshotLeaveValues();
+    const ids = new Set((employees || []).map((e) => String(e.id)));
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    for (const dk in raw) {
+      if (!isValidDateKey(dk)) continue;
+      const day = raw[dk];
+      if (!day || typeof day !== "object" || Array.isArray(day)) continue;
+      const clean = {};
+      for (const eid in day) {
+        if (!ids.has(String(eid))) continue;
+        const n = Number(day[eid]);
+        if (Number.isInteger(n) && allowed.includes(n)) clean[String(eid)] = n;
+      }
+      if (Object.keys(clean).length) out[dk] = clean;
+    }
+    return out;
+  }
   function modeWeekendExtendValues() {
     return Array.isArray(MODE.weekendExtendValues) ? MODE.weekendExtendValues : [5, 6];
   }
@@ -5029,6 +5093,14 @@
     document.getElementById("sel-year").value = y;
     render2();
   }
+  function isGenerationComplete() {
+    if (genDay > genDim) return true;
+    if (genDay === genDim && state.schedule) {
+      const lastDayData = state.schedule[dateKey(genYear, genMonth, genDim)];
+      return !!lastDayData && Object.keys(lastDayData).length >= state.employees.length;
+    }
+    return false;
+  }
   function updateButtons2() {
     const nextBtn = document.getElementById("btn-next-day");
     const prevBtn = document.getElementById("btn-prev-day");
@@ -5039,28 +5111,21 @@
       allBtn.style.display = "none";
       return;
     }
-    if (genDay > genDim) {
-      nextBtn.style.display = "none";
-      allBtn.style.display = "none";
-      prevBtn.style.display = genDim > 1 ? "inline-block" : "none";
-      prevBtn.textContent = "← Ziua " + (genDim - 1);
-      return;
-    }
-    const lastDayData = state.schedule && state.schedule[dateKey(genYear, genMonth, genDim)];
-    const completed = genDay >= genDim && lastDayData && Object.keys(lastDayData).length >= state.employees.length;
+    const completed = isGenerationComplete();
+    const prevNum = completed ? genDim : genDay - 1;
     if (completed) {
       nextBtn.style.display = "none";
       allBtn.style.display = "none";
-      prevBtn.style.display = genDim > 1 ? "inline-block" : "none";
-      prevBtn.textContent = "← Ziua " + (genDim - 1);
+      prevBtn.style.display = prevNum >= 1 ? "inline-block" : "none";
+      prevBtn.textContent = "← Ziua " + prevNum;
     } else {
       nextBtn.style.display = "inline-block";
-      allBtn.style.display = genDay < genDim ? "inline-block" : "none";
+      allBtn.style.display = genDay <= genDim ? "inline-block" : "none";
       const remain = genDim - genDay + 1;
       allBtn.textContent = "Generare grafic totală (" + remain + ") →";
       nextBtn.textContent = "Ziua " + genDay + " →";
-      prevBtn.style.display = genDay > 1 ? "inline-block" : "none";
-      prevBtn.textContent = "← Ziua " + (genDay - 1);
+      prevBtn.style.display = prevNum >= 1 ? "inline-block" : "none";
+      prevBtn.textContent = "← Ziua " + prevNum;
     }
   }
   var _deferredRenderDepth = 0;
@@ -5180,6 +5245,7 @@
     const open = el.style.display !== "none";
     el.style.display = open ? "none" : "";
     btn.textContent = open ? "▶" : "▼";
+    if (btn) btn.setAttribute("aria-expanded", String(open ? "false" : "true"));
     if (id === "sum-cards") summaryCardsOpen = !open;
     if (id === "sum-table") summaryTableOpen = !open;
     if (id === "sum-year") summaryYearOpen = !open;
@@ -5497,6 +5563,7 @@
     if (emp) {
       emp.name = name;
       MODE.applyEditForm(emp, form);
+      resetModeCaches2();
       globalThis.saveState();
     }
     closeModal();
@@ -5529,6 +5596,18 @@
         if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
       }
     }
+    const pruneEmpMap = (obj) => {
+      if (!obj || typeof obj !== "object") return;
+      for (const dk in obj) {
+        const day = obj[dk];
+        if (!day || typeof day !== "object") continue;
+        delete day[String(modalEmpId)];
+        if (!Object.keys(day).length) delete obj[dk];
+      }
+    };
+    pruneEmpMap(genCOCM);
+    if (state.preservedCOCM && state.preservedCOCM !== genCOCM) pruneEmpMap(state.preservedCOCM);
+    resetModeCaches2();
     closeModal();
     globalThis.saveState();
     render2();
@@ -5539,11 +5618,32 @@
     const prefix = y + "-" + pad(m);
     const keysToDelete = Object.keys(state.schedule).filter((k) => k.startsWith(prefix + "-"));
     const consemnKeys = state.consemn ? Object.keys(state.consemn).filter((k) => k.startsWith(prefix + "-")) : [];
-    if (keysToDelete.length === 0 && consemnKeys.length === 0) {
+    const mn = ["", "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"][m];
+    let deletable = 0;
+    keysToDelete.forEach((k) => {
+      const day = state.schedule[k];
+      const pins = state.pinned && state.pinned[k] || {};
+      for (const eid in day) {
+        if (!MODE.keepOnClear.includes(day[eid]) && !(eid in pins)) deletable++;
+      }
+    });
+    if (deletable === 0 && consemnKeys.length === 0) {
       unmarkMonthGenerated(y, m);
+      state.genDay = 0;
+      state.genStats = null;
+      state.genYear = 0;
+      state.genMonth = 0;
+      state.genDim = 0;
+      genDay = 0;
+      genStats = null;
+      genYear = 0;
+      genMonth = 0;
+      genDim = 0;
+      updateButtons2();
+      render2();
+      setStatus2(keysToDelete.length ? "Nu sunt ture generate de șters — rămân doar absențele și turele fixate manual." : "Nu sunt ture generate de șters în " + mn + " " + y + ".", "info");
       return;
     }
-    const mn = ["", "Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"][m];
     if (!confirm("Ștergeți turele generate pentru " + mn + " " + y + "? (" + MODE.words.keptLong + " introduse și turele fixate manual se păstrează.)")) return;
     if (typeof versionAutoSnapshot === "function") versionAutoSnapshot("curatare");
     keysToDelete.forEach((k) => {
@@ -5598,8 +5698,8 @@
     const end = /* @__PURE__ */ new Date(to + "T00:00:00");
     const empForLeave = state.employees.find((e) => e.id === modalEmpId) || null;
     const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
-    const changedKeys = [];
-    let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
+    const candidateKeys = [];
+    let skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       if (MODE.leaveSkipWeekend.includes(type) && (d.getDay() === 0 || d.getDay() === 6)) {
         skippedWeekend++;
@@ -5610,27 +5710,54 @@
         skippedHoliday++;
         continue;
       }
-      if (MODE.leaveTypes[type] === "Z") {
-        const nd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      candidateKeys.push(dk);
+    }
+    const targetSet = new Set(candidateKeys);
+    if (MODE.leaveTypes[type] === "Z") {
+      for (let i = candidateKeys.length - 1; i >= 0; i--) {
+        const dk = candidateKeys[i];
+        const nd = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) + 1);
         const nextDk = dateKey(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
-        if (((state.schedule[nextDk] || {})[String(modalEmpId)] || 0) === 3) {
+        const nextVal = targetSet.has(nextDk) ? type : (state.schedule[nextDk] || {})[String(modalEmpId)] || 0;
+        if (nextVal === 3) {
           skippedRule++;
-          continue;
+          targetSet.delete(dk);
         }
       }
+    }
+    const targets = candidateKeys.filter((dk) => targetSet.has(dk));
+    const eidLeave = String(modalEmpId);
+    const leaveWarnings = [];
+    targets.forEach((dk) => {
+      if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], eidLeave)) {
+        leaveWarnings.push("Ziua " + dk + ": tura fixată manual (" + (SHIFT_NAMES[state.pinned[dk][eidLeave]] || state.pinned[dk][eidLeave]) + ") va fi înlocuită.");
+      }
+    });
+    if (typeof MODE.validateLeaveInterval === "function" && targets.length) {
+      try {
+        const extra = MODE.validateLeaveInterval(modalEmpId, targets) || [];
+        extra.forEach((w) => leaveWarnings.push(w));
+      } catch (e) {
+        console.warn("validateLeaveInterval:", e);
+      }
+    }
+    if (leaveWarnings.length && !confirm("Atenție — aplicarea pe interval:\n• " + leaveWarnings.join("\n• ") + "\n\nContinui?")) return;
+    const changedKeys = [];
+    let count = 0;
+    targets.forEach((dk) => {
       if (!state.schedule[dk]) state.schedule[dk] = {};
-      state.schedule[dk][String(modalEmpId)] = type;
+      state.schedule[dk][eidLeave] = type;
       changedKeys.push(dk);
-      if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(modalEmpId))) {
-        delete state.pinned[dk][String(modalEmpId)];
+      if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], eidLeave)) {
+        delete state.pinned[dk][eidLeave];
         if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
       }
       if (state.consemn && MODE.leaveTypes[type] && state.consemn[dk]) {
-        delete state.consemn[dk][String(modalEmpId)];
+        delete state.consemn[dk][eidLeave];
         if (!Object.keys(state.consemn[dk]).length) delete state.consemn[dk];
       }
       count++;
-    }
+    });
     if (typeof MODE.afterLeaveInterval === "function") {
       try {
         MODE.afterLeaveInterval(modalEmpId, changedKeys);
@@ -5856,7 +5983,11 @@
       if (!confirm("Continuați generarea din următoarea zi liberă? (Zilele deja generate se păstrează.)")) return;
     }
     if (typeof versionAutoSnapshot === "function") versionAutoSnapshot("generare");
-    const monthPrefix = year + "-" + pad(month);
+    const empIdsCOCM = new Set(state.employees.map((e) => String(e.id)));
+    const cleanCOCM = sanitizePreservedCOCM(genCOCM, state.employees);
+    for (const dk in genCOCM) delete genCOCM[dk];
+    for (const dk in cleanCOCM) genCOCM[dk] = cleanCOCM[dk];
+    const monthPrefix = year + "-" + pad(month) + "-";
     for (const dk in genCOCM) {
       if (!dk.startsWith(monthPrefix)) continue;
       const day = state.schedule[dk];
@@ -5865,7 +5996,7 @@
         continue;
       }
       for (const eid in genCOCM[dk]) {
-        if (Object.prototype.hasOwnProperty.call(day, eid) && !modeSnapshotLeaveValues().includes(day[eid])) delete genCOCM[dk][eid];
+        if (!empIdsCOCM.has(eid) || !Object.prototype.hasOwnProperty.call(day, eid) || !modeSnapshotLeaveValues().includes(day[eid])) delete genCOCM[dk][eid];
       }
       if (!Object.keys(genCOCM[dk]).length) delete genCOCM[dk];
     }
@@ -5942,7 +6073,8 @@
       markMonthGenerated2(year, month);
       setStatus2("Toate zilele sunt deja generate.", "info");
     } else {
-      setStatus2("Generare pornită. Ziua " + firstEmpty + "/" + genDim + '. Apasă „Ziua următoare" sau „Generare grafic totală"', "info");
+      const remain = genDim - firstEmpty + 1;
+      setStatus2("Generare pornită. Ziua " + firstEmpty + "/" + genDim + ". Apasă „Ziua " + firstEmpty + ' →" sau „Generare grafic totală (' + remain + ') →"', "info");
     }
     render2();
   }
@@ -6001,10 +6133,10 @@
     if (genDay < 1 || genDay > genDim) return;
     const day = genDay;
     if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, day);
-    generateDay(genDay);
+    generateDay(day);
     genDay++;
     if (genDay > genDim) {
-      genDay = genDim;
+      genDay = genDim + 1;
       markMonthGenerated2(genYear, genMonth);
       updateButtons2();
       setStatus2("Grafic generat complet pentru " + getMonthName(genMonth) + " " + genYear + ".", "success");
@@ -6029,7 +6161,7 @@
     } finally {
       endBulkGeneration2();
     }
-    genDay = genDim;
+    genDay = genDim + 1;
     markMonthGenerated2(genYear, genMonth);
     updateButtons2();
     setStatus2("Generare grafic totală completă: zilele " + from + "–" + genDim + " generate.", "success");
@@ -6058,7 +6190,7 @@
     } finally {
       endBulkGeneration2();
     }
-    genDay = genDim;
+    genDay = genDim + 1;
     markMonthGenerated2(genYear, genMonth);
     updateButtons2();
     setStatus2("Generare grafic totală completă: zilele " + from + "–" + genDim + " generate.", "success");
@@ -6172,11 +6304,14 @@
   }
   function prevDay() {
     if (genDay <= 1) return;
-    genDay--;
-    if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, genDay);
-    generateDay(genDay);
+    const completed = isGenerationComplete();
+    const day = completed ? genDim : genDay - 1;
+    if (day < 1) return;
+    if (completed && genDay <= genDim) genDay = genDim + 1;
+    if (MODE.resyncGenStats) genStats = MODE.resyncGenStats(genYear, genMonth, day);
+    generateDay(day);
     updateButtons2();
-    setStatus2("Regenerată ziua " + genDay + "/" + genDim + ".", "info");
+    setStatus2("Regenerată ziua " + day + "/" + genDim + ".", "info");
     render2();
   }
   var _statsCache = null;
@@ -6240,7 +6375,8 @@
       const opts = SR.options(emp, dk, ctx) || [];
       const cls = SR.cellClass ? SR.cellClass(emp, dk, sv, ctx) : "";
       const subTip = SR.cellTip ? SR.cellTip(emp, dk, sv, ctx) : "";
-      html += '<td class="' + cls + '"' + (subTip ? ' title="' + escAttr2(subTip) + '"' : "") + '><select data-change="' + (SR.action || "subrow-change") + '" data-dk="' + dk + '" data-emp-id="' + eid + '">';
+      const selLabel = emp.name + " — " + dk + (SR.action === "consemn-change" ? " — consemn" : "");
+      html += '<td class="' + cls + '"' + (subTip ? ' title="' + escAttr2(subTip) + '"' : "") + '><select aria-label="' + escAttr2(selLabel) + '" data-change="' + (SR.action || "subrow-change") + '" data-dk="' + dk + '" data-emp-id="' + eid + '">';
       for (const o of opts) {
         html += '<option value="' + o.v + '"' + (o.v === sv ? " selected" : "") + ">" + esc2(o.label) + "</option>";
       }
@@ -6268,16 +6404,16 @@
     const prefix = y + "-" + pad(m);
     const monthHolidays = displayHolidays(y).filter((h) => h.date.startsWith(prefix));
     const holidayByDay = new Map(monthHolidays.map((h) => [parseInt(h.date.slice(-2), 10), h.name]));
-    let hhtml = '<tr><th style="min-width:180px;white-space:nowrap">Nume Prenume</th>' + (T.extraHeader || "");
+    let hhtml = '<tr><th scope="col" style="min-width:180px;white-space:nowrap">Nume Prenume</th>' + (T.extraHeader || "");
     for (let d = 1; d <= dim; d++) {
       const dow = new Date(y, m - 1, d).getDay();
       const dayName = ["D", "L", "M", "M", "J", "V", "S"][dow];
       const holidayName = holidayByDay.get(d);
       const cls = ["day-col", dow === 0 || dow === 6 ? "th-weekend" : "", holidayName ? "th-holiday" : ""].filter(Boolean).join(" ");
       const tip = holidayName ? ' data-tooltip="' + escAttr2(holidayName) + '"' : "";
-      hhtml += '<th class="' + cls + '"' + tip + ">" + d + "<br><small>" + dayName + "</small></th>";
+      hhtml += '<th scope="col" class="' + cls + '"' + tip + ">" + d + "<br><small>" + dayName + "</small></th>";
     }
-    hhtml += '<th style="min-width:48px;width:48px">Lucrate</th><th style="min-width:36px;width:36px;line-height:1.2">' + (T.leaveHeader || "CO<br>CM") + '</th><th style="min-width:44px;width:44px">Normă</th></tr>';
+    hhtml += '<th scope="col" style="min-width:48px;width:48px">Lucrate</th><th scope="col" style="min-width:36px;width:36px;line-height:1.2">' + (T.leaveHeader || "CO<br>CM") + '</th><th scope="col" style="min-width:44px;width:44px">Normă</th></tr>';
     thead.innerHTML = hhtml;
     renderLegend(monthHolidays, y, m);
     renderHolidayList(monthHolidays, y, m);
@@ -6306,8 +6442,14 @@
           const displayV = weekend && T.weekendDisplayL.includes(v) ? 0 : v;
           const isPinned = !!(state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(emp.id)));
           const tdCls = ["shift-" + displayV, weekend ? "td-weekend" : "", holidayByDay.get(d) ? "td-holiday" : "", isPinned ? "pinned-cell" : ""].filter(Boolean).join(" ");
-          const cellTip = T.cellTip ? T.cellTip(emp, dk, v) : "";
-          bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr2(cellTip) + '"' : "") + '><select data-change="shift-change" data-dk="' + dk + '" data-emp-id="' + (Number(emp.id) || 0) + '">';
+          const tipParts = [];
+          if (T.cellTip) {
+            const tip = T.cellTip(emp, dk, v);
+            if (tip) tipParts.push(tip);
+          }
+          if (isPinned) tipParts.push(PIN_TIP);
+          const cellTip = tipParts.join(" · ");
+          bhtml += '<td class="' + tdCls + '"' + (cellTip ? ' title="' + escAttr2(cellTip) + '"' : "") + '><select aria-label="' + escAttr2(emp.name + " — " + dk) + '" data-change="shift-change" data-dk="' + dk + '" data-emp-id="' + (Number(emp.id) || 0) + '">';
           const shiftOrder = Array.isArray(T.shiftOrder) ? T.shiftOrder : labels.map((_, i) => i);
           const holidayForEmp = isHolidayForEmployee2(emp, dk);
           for (const si of shiftOrder) {
@@ -6375,7 +6517,7 @@
     const btnStyle = "background:none;border:none;font-size:12px;cursor:pointer;color:var(--text-muted);padding:2px 6px;border-radius:4px;border:1px solid var(--border)";
     let html = MODE.summary.info(expected, mn);
     const cardsOpen = summaryCardsOpen;
-    html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-cards"><button id="sum-cards-btn" style="' + btnStyle + '">' + (cardsOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Carduri ' + MODE.words.employeesPl + "</span></div>";
+    html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-cards"><button id="sum-cards-btn" aria-expanded="' + (cardsOpen ? "true" : "false") + '" aria-controls="sum-cards" style="' + btnStyle + '">' + (cardsOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Carduri ' + MODE.words.employeesPl + "</span></div>";
     html += '<div id="sum-cards" style="display:' + (cardsOpen ? "" : "none") + '">';
     html += '<div class="summary-grid">';
     state.employees.forEach((emp) => {
@@ -6392,7 +6534,7 @@
     });
     html += "</div></div>";
     const tableOpen = summaryTableOpen;
-    html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-table"><button id="sum-table-btn" style="' + btnStyle + '">' + (tableOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — ' + mn + " " + state.currentYear + "</span></div>";
+    html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-table"><button id="sum-table-btn" aria-expanded="' + (tableOpen ? "true" : "false") + '" aria-controls="sum-table" style="' + btnStyle + '">' + (tableOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — ' + mn + " " + state.currentYear + "</span></div>";
     html += '<div id="sum-table" style="display:' + (tableOpen ? "" : "none") + '">';
     html += MODE.summary.statsTable(expected);
     html += "</div>";
@@ -6401,7 +6543,7 @@
       if (yearHtml) {
         const yearOpen = summaryYearOpen;
         const scope = state.currentMonth === 1 ? mn.slice(0, 3) : "Ian–" + mn.slice(0, 3);
-        html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-year"><button id="sum-year-btn" style="' + btnStyle + '">' + (yearOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — anul ' + state.currentYear + " (" + scope + ")</span></div>";
+        html += '<div style="' + sectionStyle + '" data-action="toggle-summary" data-summary="sum-year"><button id="sum-year-btn" aria-expanded="' + (yearOpen ? "true" : "false") + '" aria-controls="sum-year" style="' + btnStyle + '">' + (yearOpen ? "▼" : "▶") + '</button><span style="font-size:14px;font-weight:700;color:var(--heading)">Statistici ture — anul ' + state.currentYear + " (" + scope + ")</span></div>";
         html += '<div id="sum-year" style="display:' + (yearOpen ? "" : "none") + '">' + yearHtml + "</div>";
       }
     }
@@ -6613,7 +6755,7 @@
           hcc.fill = fill(holCount1 ? "FDF3D0" : "F8F9FB");
           hcc.alignment = aln("center", "middle");
           const nc = ws.getCell(R, colNorma + 1);
-          nc.value = empExpected !== null ? empExpected : "-";
+          nc.value = effExpected !== null ? effExpected : "-";
           nc.font = fnt("7F8C8D", false, 9);
           nc.fill = fill("F8F9FB");
           nc.alignment = aln("center", "middle");
@@ -6811,10 +6953,18 @@
     return globalThis.GT.domain.sanitizeSchedule(schedule, validationDeps());
   }
   function adoptState2(s) {
-    return globalThis.GT.adopt.adoptState(s, {
+    const dropped = globalThis.GT.adopt.adoptState(s, {
       ...validationDeps(),
       migrateState: (s2) => migrateState(s2)
     });
+    s.preservedCOCM = sanitizePreservedCOCM(s.preservedCOCM, s.employees);
+    try {
+      if (globalThis.GT && globalThis.GT.runtime && typeof globalThis.GT.runtime.setGenCOCM === "function") {
+        globalThis.GT.runtime.setGenCOCM(s.preservedCOCM);
+      }
+    } catch (e) {
+    }
+    return dropped;
   }
   function applyJSON(text) {
     resetModeCaches2();
@@ -6858,9 +7008,14 @@
         for (const dk in clean.schedule) {
           state.schedule[dk] = clean.schedule[dk];
         }
-        for (const dk in data.preservedCOCM) {
-          if (dk.startsWith(prefix)) genCOCM[dk] = data.preservedCOCM[dk];
+        for (const dk in genCOCM) {
+          if (dk.startsWith(prefix)) delete genCOCM[dk];
         }
+        const fileCOCM = sanitizePreservedCOCM(data.preservedCOCM, state.employees.concat(fileEmps || []));
+        for (const dk in fileCOCM) {
+          if (dk.startsWith(prefix)) genCOCM[dk] = fileCOCM[dk];
+        }
+        state.preservedCOCM = genCOCM;
         if (!state.pinned) state.pinned = {};
         for (const dk in state.pinned) {
           if (dk.startsWith(prefix)) delete state.pinned[dk];
@@ -7038,7 +7193,11 @@
     "open-versions-modal": () => globalThis.openVersionsModal(),
     "open-help": () => globalThis.openHelp(),
     "close-help": () => globalThis.closeHelp(),
-    "show-changelog": () => globalThis.showChangelog(),
+    "show-changelog": (el, e) => {
+      if (e && e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      if (e && e.type === "keydown") e.preventDefault();
+      globalThis.showChangelog();
+    },
     "close-changelog": () => globalThis.closeChangelog(),
     "apply-leave-interval": () => globalThis.applyLeaveInterval(),
     "delete-confirm-step": () => globalThis.deleteConfirmStep(),

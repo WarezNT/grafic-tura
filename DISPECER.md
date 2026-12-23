@@ -174,7 +174,9 @@ stă în `src/core/domain/holidays.js` (o folosește și Exploatarea, cu ×8h �
 
 ## 6. Interfață (Dispecer)
 
-- Antet: logo, titlu „Grafic dispecer", selector Modul, ⚙️ organizație, 🌙 mod întunecat.
+- Antet: logo, titlu „Grafic dispecer", selector Modul, ⚙️ organizație, selector Temă (12 variante
+  în 6 colecții — Clasic, Nord, Catppuccin, Gruvbox, Solarized și UniFi — fiecare cu variantă
+  luminoasă și întunecată, plus opțiunea `Automat`, care urmează setarea sistemului).
 - Bara de sus: navigare lună/an, etichetă informativă „Acoperire 24h automată", butoane
   `▶ Generare` / `▶▶ 6 luni` / `✕ Curăță` / `+ Dispecer`.
 - `▶▶ 6 luni`: completează semestrele calendaristice ale anului afișat — întâi I (ian–iun), apoi II
@@ -183,15 +185,18 @@ stă în `src/core/domain/holidays.js` (o folosește și Exploatarea, cu ×8h �
   zilelor rămânând neatinse. Echilibrarea continuă din ianuarie, ca semestrul II să compenseze
   diferențele din primul semestru. Marcajul `state.generatedMonths` ține lunile înghețate și după
   adăugarea unui angajat nou (acesta apare doar în lunile generate ulterior).
-- Tabel: un rând pe dispecer, o coloană pe zi, dropdown per celulă (`L, T1+T4, T2, T3, T4, IL, EMP, Z, A`;
-  `CO`/`CM` doar în zilele lucrătoare). Coloane finale: Lucrate, CO/CM, Normă.
+- Tabel: un rând pe dispecer, o coloană pe zi, dropdown per celulă (`L, T1+4, T2, T3, T4, IL, EMP, Z, A`;
+  `CO`/`CM` doar în zilele lucrătoare; `T1+T4` apare compact ca `T1+4` în celule/dropdown, iar legenda și
+  statisticile păstrează `T1+T4`). Coloane finale: Lucrate, CO/CM, Normă.
 - Sub tabel: legendă, sărbători legale, carduri + două tabele de statistici: „Statistici ture — <luna>”
   (T1–T4, CO, CM, ore) și „Statistici ture — anul …”, cu aceleași coloane însumate de la 1 ianuarie
-  până la luna afișată (doar lunile generate).
+  până la luna afișată (doar lunile generate). La Print/PDF, cardurile și ambele tabele de statistici
+  sunt afișate automat, chiar dacă erau pliate, iar butoanele de pliere/displiere nu se printează.
 - Ture fixate manual: celula aleasă din dropdown primește marcaj 📌 și se păstrează la generare/Curăță
   (ca CO/CM). `T1+T4` pune automat `T4` în ziua următoare; ștergerea/schimbarea `T1+T4` curăță `T4` de
-  continuare (și pinul lui) din ziua următoare, iar tabelul se re-randează imediat după editare. Dacă ziua
-  următoare are deja altă tură/absență, `T1+T4` se permite doar cu avertisment, fără plasarea automată a T4.
+  continuare (și pinul lui) din ziua următoare, iar tabelul se re-randează imediat după editare. Ștergerea
+  directă a lui `T4` de continuare scoate și `T1+T4` din ziua anterioară (cu avertisment și pinul aferent).
+  Dacă ziua următoare are deja altă tură/absență, `T1+T4` se permite doar cu avertisment, fără plasarea automată a T4.
   `MODE.validatePin` verifică la editare un singur om pe tură, odihna 11h, seriile și
   restul blocului; dacă ceva se încalcă, utilizatorul confirmă explicit. Conflictele rămase
   (odihnă <11h, dubluri, ture neacoperite) apar ca avertismente sub tabel, cu marcaj „fixat manual”.
@@ -218,7 +223,9 @@ Grupe Urban/Rural, ture T1A/T2A/8h/INST, „Forțat 8h”, echipaje, cele 6 modu
 
 - Aplicațiile sunt statice, fără server: paginile HTML sunt doar intrări, logica stă în
 `src/core/app-core.js` și `src/modes/*.js`.
-- Print/PDF folosește mereu tema deschisă (indiferent de dark mode) — la fel ca Exploatare.
+- Print/PDF folosește mereu tema deschisă (indiferent de tema aleasă, inclusiv `Automat`) — la fel ca
+  Exploatare. În plus, la print sunt forțate vizibile cardurile și ambele tabele de statistici
+  (`#sum-cards`, `#sum-table`, `#sum-year`), iar butoanele de pliere/displiere nu se printează.
 - Codurile speciale (AUT/EXM/PND/IN) din exemplul inițial NU au fost implementate (la cerere);
   pot fi adăugate ulterior ca CO/CM (manuale).
 
@@ -329,7 +336,8 @@ Ce rămâne:
   `decorateStats`, tabelele pe an, turele de sărbătoare) sau la acoperirea slotului T4.
 - `T4` autonom (ales manual, fără `T1+T4` în ziua anterioară) rămâne 8h: 2h în ziua de start + 6h a doua zi.
 - La editare, ștergerea/schimbarea `T1+T4` curăță `4` din `d+1` (și pinul lui); dacă `d+1` are deja altă
-  tură/absență, `T1+T4` se permite doar cu avertisment, iar `4` nu se plasează acolo. Tabelul se re-randează
+  tură/absență, `T1+T4` se permite doar cu avertisment, iar `4` nu se plasează acolo. Ștergerea directă a
+  lui `4` de continuare scoate și `T1+T4` din `d-1` (cu avertisment și pinul aferent). Tabelul se re-randează
   imediat după editare, deci marcajul/valoarea T4 se actualizează pe loc.
 - Generatorul scrie `4` în `d+1` după `1`, cu excepția zilelor cu concediu sau fixare (📌) la acea persoană.
 - „Curăță” păstrează `4` lângă `T1+T4` fixat (📌) și șterge continuările orfane; concediul pe interval

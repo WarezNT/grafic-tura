@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.25';
+const APP_VERSION = 'V2026.12.26';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -245,7 +245,7 @@ const MODE = {
     ['pill-t1', 'T1 &nbsp;06:00–10:00 (4h) + noaptea T4 (8h), dacă urmează codul 4'],
     ['pill-t2', 'T2 &nbsp;10:00–16:00 (6h)'],
     ['pill-t3', 'T3 &nbsp;16:00–22:00 (6h)'],
-    ['pill-t4', 'T4 &nbsp;22:00–06:00 (8h — se contorizează în ziua precedentă)'],
+    ['pill-t4', 'T4 &nbsp;22:00–06:00 (8h: 2h + 6h pe zile; codul 4 încheie noaptea lui T1)'],
     ['pill-t5', 'T5 &nbsp;06:00–10:00 (4h) — suplimentară, fără noapte'],
     ['pill-t6', 'T6 &nbsp;10:00–16:00 (6h) — suplimentară'],
     ['pill-t7', 'T7 &nbsp;16:00–22:00 (6h) — suplimentară'],
@@ -315,6 +315,7 @@ const MODE = {
     } else {
       clearNextPin4(eid);
     }
+    let c3Reallocated = false;
     if (v === 1 || v === 5) {
       const pd = prevDateKeyOf(dk);
       const pc = state.consemn && state.consemn[pd];
@@ -323,9 +324,14 @@ const MODE = {
         if (nm) pc[eid] = nm; else delete pc[eid];
         if (!Object.keys(pc).length) delete state.consemn[pd];
         pairChanged = true;
+        // C3-ul de ieri a fost scos pentru că azi persoana are T1/T5: realocă doar C3-ul lipsă
+        // (la fel ca după generare), ca să nu rămână ziua fără consemn.
+        c3Reallocated = fillConsemnC3(pd);
+        if (c3Reallocated) pairChanged = true;
       }
     }
     if (pairChanged) { try { globalThis.saveState(); } catch (e) {} }
+    if (c3Reallocated) setStatus('Consemnul C3 de ieri a fost realocat automat.', 'info');
     if (!state.consemn) return true;
     const cur = getConsemn(dk, empId);
     if (cur) {
@@ -337,6 +343,27 @@ const MODE = {
     }
     // Re-randează mereu: opțiunile din rândul de Consemn depind de tura normală abia schimbată.
     return true;
+  },
+  // Avertismente la aplicarea concediului pe interval (înainte de înlocuire, cu confirmare):
+  // scoaterea unui T4 sau a unui T1 cu T4 în ziua următoare schimbă orele perechii T1–T4.
+  validateLeaveInterval(empId, targets) {
+    const out = [];
+    if (!Array.isArray(targets)) return out;
+    const set = new Set(targets);
+    const eid = String(empId);
+    targets.forEach(dk => {
+      const v = (state.schedule[dk] || {})[eid] || 0;
+      const pk = prevDateKeyOf(dk), nk = nextDateKeyOf(dk);
+      const pv = (state.schedule[pk] || {})[eid] || 0;
+      const nv = (state.schedule[nk] || {})[eid] || 0;
+      if (v === 4 && pv === 1 && !set.has(pk)) {
+        out.push('Ziua ' + dk + ': T4 se înlocuiește — T1 din ' + pk + ' rămâne fără noapte (4h în loc de 12h).');
+      }
+      if (v === 1 && nv === 4 && !set.has(nk)) {
+        out.push('Ziua ' + dk + ': T1 se înlocuiește, iar T4 din ' + nk + ' se șterge automat.');
+      }
+    });
+    return out;
   },
   // Concediul pe interval suprascrie ziua: curăță T4 din ziua următoare (și pinul aferent),
   // ca să nu rămână un cod 4 fără T1 în ziua anterioară.
@@ -518,7 +545,7 @@ const MODE = {
       if (st.weekendHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-weekend-bg);color:var(--dedl-pill-weekend-text)" data-tooltip="Ore lucrate sâmbătă/duminică, inclusiv orele de noapte din weekend; o zi care e și sărbătoare legală intră la Sărb. h, nu și aici">📅 Weekend ' + st.weekendHours + 'h</span>');
       if (st.holidayHours) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ore lucrate în sărbători legale, inclusiv orele de noapte din sărbători; prioritate față de weekend">🎉 Sărb. ' + st.holidayHours + 'h</span>');
       if (st.sleHours) pills.push('<span class="shift-pill" style="background:var(--dedl-pill-sle-bg);color:var(--dedl-pill-sle-text)" data-tooltip="SLE = 2 × ore weekend + ore sărbători legale; orele sunt defalcate fără suprapunere (o zi care e și weekend și sărbătoare intră doar la Sărb. h)">SLE ' + st.sleHours + 'h</span>');
-      if (st.handoverHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Predare/preluare tură = 0,25h × numărul de ture">Predare ' + st.handoverHours + 'h</span>');
+      if (st.handoverHours) pills.push('<span class="shift-pill" style="background:var(--ctrl-bg);color:var(--text-muted)" data-tooltip="Predare/preluare tură = 0,25h × numărul de ture T1–T3 și T5–T8 (codul T4 e continuarea nopții lui T1, nu se adună separat)">Predare ' + st.handoverHours + 'h</span>');
       const holYear = holidayShiftsYear(emp.id, state.currentYear, state.currentMonth);
       if (holCount || holYear) pills.push('<span class="shift-pill" style="background:var(--holiday-bg);color:var(--holiday-text)" data-tooltip="Ture lucrate în sărbători legale: în luna afișată și de la 1 ianuarie până la sfârșitul ei">🎉 Ture sărb.: ' + holCount + ' lună · ' + holYear + ' an</span>');
       return pills;
@@ -558,7 +585,7 @@ const MODE = {
         + '<th title="Ore lucrate în ture sâmbătă/duminică (fără consemn)">📅 Weekend</th>'
         + '<th title="Ore lucrate în ture în sărbători legale (fără consemn)">🎉 Sărb. h</th>'
         + '<th title="SLE = 2 × ore weekend + ore sărbători legale (fără consemn, fără suprapunere)">SLE</th>'
-        + '<th title="Predare/preluare tură = 0,25h × numărul de ture">Predare</th>'
+        + '<th title="Predare/preluare tură = 0,25h × numărul de ture T1–T3 și T5–T8 (codul T4 e continuarea nopții lui T1)">Predare</th>'
         + '</tr></thead><tbody>';
       state.employees.forEach(emp => {
         const { st, effExpected, diffStr, rowCls, hoursCls, holCount } = statRowInfo(emp, expected);
@@ -634,7 +661,7 @@ const MODE = {
         + '<th title="Ore de weekend în an din ture (fără consemn)">📅 Weekend an</th>'
         + '<th title="Ore de sărbătoare în an din ture (fără consemn)">🎉 Sărb. h an</th>'
         + '<th title="SLE în an = 2 × ore weekend + ore sărbători (fără consemn, fără suprapunere)">SLE an</th>'
-        + '<th title="Predare/preluare în an = 0,25h × numărul de ture">Predare an</th>'
+        + '<th title="Predare/preluare în an = 0,25h × numărul de ture T1–T3 și T5–T8 (codul T4 e continuarea nopții lui T1)">Predare an</th>'
         + '</tr></thead><tbody>';
       emps.forEach(emp => {
         const c = counts[emp.id];
@@ -799,7 +826,7 @@ const MODE = {
         <button class="btn btn-outline btn-sm" id="btn-prev-day" data-action="prev-day" style="display:none" data-tooltip="Întoarce cu o zi înapoi, pentru a regenera ultima zi dacă rezultatul nu e satisfăcător">←</button>
         <button class="btn btn-outline btn-sm" id="btn-next-day" data-action="generate-next-day" style="display:none" data-tooltip="Generează doar ziua curentă și avansează — verificare pas cu pas">Ziua →</button>
         <button class="btn btn-success btn-sm" id="btn-generate-all" data-action="generate-all" style="display:none" data-tooltip="Generează dintr-odată toate zilele rămase din lună">Generare totală →</button>
-        <button class="btn btn-warning btn-sm" data-action="clear-schedule" data-tooltip="Șterge turele generate pentru luna curentă; CO, CM, IL, EMP, Z și A introduse se păstrează (dispecerii rămân)">✕ Curăță</button>
+        <button class="btn btn-warning btn-sm" data-action="clear-schedule" data-tooltip="Șterge turele generate pentru luna curentă; I, Z, N, B, C, O, ED, CFP, M, EMP și SSM introduse și turele fixate manual se păstrează (dispecerii rămân)">✕ Curăță</button>
         <button class="btn btn-success btn-sm" id="add-emp-btn" data-action="open-add-employee" data-tooltip="Adaugă un dispecer nou">+ Dispecer</button>
     </div>
   </div>
@@ -832,7 +859,7 @@ const MODE = {
         <button data-action="export-full" data-tooltip="Exportă TOATE lunile salvate, toți dispecerii și toate setările — backup complet al aplicației">💿 Descarcă tot (backup complet) <span class="tb-dd-hint">JSON</span></button>
         <div class="tb-dd-sep"></div>
         <button data-action="load-json" data-tooltip="Deschide un fișier JSON exportat de aici — recunoaște automat dacă e o lună sau un backup complet">📂 Încarcă fișier (lună sau backup)</button>
-        <button data-action="choose-import-employees" data-tooltip="Adaugă electricieni dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
+        <button data-action="choose-import-employees" data-tooltip="Adaugă dispeceri dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
     devNote: ``,
     leaveBaseOptions: ``,
     leaveInstOption: `          <option value="9">I — Instruire (6h)</option>
@@ -863,6 +890,15 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.26': {
+    title: 'Corecturi după audit: T1 la graniță de lună, fairness, consemn și UI',
+    items: [
+      { icon: '🌙', text: 'T1 pe ultima zi a lunii păstrează cele 6h de după miezul nopții și în luna următoare (statistici și total anual); la 1 ianuarie echitatea pornește de la 0h din anul curent.' },
+      { icon: '⚖️', text: 'Redistribuirea automată folosește aceeași bază de ore ca generatorul; schimbarea consemnului manual resetează cache-ul de echitate; T1/T5 după un C3 realocă automat C3-ul de ieri.' },
+      { icon: '⚠️', text: 'Concediul pe interval avertizează când scoate un T4 (T1 rămâne fără noapte); navigarea pe zile, Excel „Normă”, printul statisticilor, tooltipurile și etichetele accesibile au fost corectate.' },
+      { icon: '🧹', text: 'Concediile snapshotate (genCOCM/preservedCOCM) sunt validate și curățate la ștergerea angajatului/import; valorile invalide din backup nu mai ajung în grafic.' }
+    ]
+  },
   'V2026.12.25': {
     title: 'T4 se poate șterge direct; curățare pereche T1–T4 și pinuri',
     items: [
@@ -1099,7 +1135,7 @@ const NIGHT_PARTS = { 4: [[22, 30]] };   // doar T4 conține 22:00–06:00
 // (inclusiv când ziua de start e ultima din lună — cele 6h cad în prima zi a lunii următoare).
 
 
-const T4_SPILL_TIP = 'Tura T4 (22:00–06:00) începe astăzi la 22:00; cele 8h se contorizează astăzi, iar în ziua următoare codul T4 marchează terminarea ei. La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții.';
+const T4_SPILL_TIP = 'Tura T4 (22:00–06:00) se împarte pe zile calendaristice: 2h în ziua de start (22:00–24:00) + 6h în ziua următoare (00:00–06:00). Cu T1, cele 12h se socotesc 6h în ziua T1 (4h T1 + 2h noapte) + 6h în ziua cu codul 4. La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții.';
 
 // Explicațiile afișate la hover pe celulele din grafic.
 function dedlShiftTip(emp, dk, v) {
@@ -1107,7 +1143,7 @@ function dedlShiftTip(emp, dk, v) {
   if (v === 1) {
     const night = t1NightCredit(emp.id, dk);
     return night
-      ? 'T1 06:00–10:00 — 12h azi: 4h T1 + 8h noapte T4 (22:00–06:00).'
+      ? 'T1 06:00–10:00 — cu T4 în ziua următoare: 6h azi (4h T1 + 2h noapte 22:00–24:00) + 6h mâine (00:00–06:00, codul 4). Total T4 = 8h.'
       : 'T1 06:00–10:00 — 4h azi. Fără cod 4 mâine, deci noaptea T4 nu se adaugă.';
   }
   if (v === 2) return 'T2 10:00–16:00 — 6h.';
@@ -1115,7 +1151,7 @@ function dedlShiftTip(emp, dk, v) {
   if (v === 4) {
     const prev = getShift(prevDateKeyOf(dk), emp.id) || 0;
     return prev === 1
-      ? 'T4 22:00–06:00 — terminarea nopții începute ieri la T1. 0h azi; cele 8h sunt la T1 de ieri.'
+      ? 'T4 22:00–06:00 — terminarea nopții începute ieri la T1. În această zi se socotesc 6h (00:00–06:00); celelalte 6h (4h T1 + 2h noapte) sunt la ziua T1 de ieri.'
       : 'T4 22:00–06:00 — marcaj de terminare. 0h azi; nu există T1 ieri, deci nu adaugă noapte.';
   }
   if (v === 5) return 'T5 06:00–10:00 — 4h, tură suplimentară.';
@@ -1177,6 +1213,14 @@ function t1NightCredit(empId, dk) {
   return ((state.schedule[dk] || {})[String(empId)] || 0) === 1 && t1HasNightWith(empId, dk, 1);
 }
 
+// 6h din continuarea nopții unui T1 de pe ultima zi a lunii precedente, când celula zilei curente
+// lipsește (luna următoare nu e generată) — simetric cu spill-ul T4 din Dispecer.
+function t1CarryInHours(empId, dk) {
+  const raw = getShift(dk, empId);
+  if (raw !== null && raw !== undefined) return 0;
+  return t1NightCredit(empId, prevDateKeyOf(dk)) ? 6 : 0;
+}
+
 // Ore lunare, pe zile calendaristice: fiecare T1 urmat de codul 4 dă 6h în ziua de start
 // (4h T1 + 2h noapte 22–24) + 6h a doua zi (00–06, marcată de codul 4). La granița de lună,
 // cele 6h de după miezul nopții se numără în luna următoare (ca la T4 din Dispecer).
@@ -1188,6 +1232,7 @@ function t1NightAdjust(empId, y, m, hours) {
     if (t1NightCredit(empId, dk)) add += 2;
     if (((state.schedule[dk] || {})[String(empId)] || 0) === 4 && getShift(prevDateKeyOf(dk), empId) === 1) add += 6;
   }
+  add += t1CarryInHours(empId, dateKey(y, m, 1));
   return hours + add;
 }
 
@@ -1332,7 +1377,8 @@ function consemnMonthStats(empId, y, m) {
 // după un T1 în ziua anterioară.
 function workedHoursOnDay(empId, dk) {
   let h = 0;
-  const v = getShift(dk, empId) || 0;
+  const raw = getShift(dk, empId);
+  const v = raw || 0;
   if (v === 1) {
     h += 4;                                      // T1 06:00–10:00
     if (t1NightCredit(empId, dk)) h += 2;        // 22:00–24:00, doar dacă urmează T4 (noaptea T1+T4)
@@ -1346,6 +1392,7 @@ function workedHoursOnDay(empId, dk) {
     (SHIFT_PARTS[v] || []).forEach(([s, e]) => { h += Math.max(0, Math.min(e, 24) - s); });
     if (v === 9 || v === 10 || v === 14 || v === 16 || v === 18 || v === 19) h += 6;   // I/Z/O/CFP/EMP/SSM = 6h lucrate, fără interval orar
   }
+  if (raw === null || raw === undefined) h += t1CarryInHours(empId, dk);
   return h;
 }
 
@@ -1464,6 +1511,21 @@ function hoursToDate(empId, dk) {
   return m.hours - (d ? d.hours : 0) + _dedlHoursContribution(empId, dk);
 }
 
+// Orele din anul țintei până în ziua `dk` (exclusiv) — baza de echitate pentru ziua `dk`;
+// nu trece niciodată în anul precedent (1 ianuarie pornește de la 0).
+function hoursBeforeDate(empId, dk) {
+  const { m, d } = dedlPrefixState(empId, dk);
+  return m.hours - (d ? d.hours : 0);
+}
+
+// Estimarea orelor pentru o valoare candidată pe ziua `dk` (aceeași bază ca statisticile):
+// T1+T4 se socotește perechea completă 12h (6h azi + 6h mâine cu codul 4); codul 4 dă 6h doar după T1.
+function valueHoursForDay(empId, dk, v) {
+  if (v === 1) return 12;
+  if (v === 4) return getShift(prevDateKeyOf(dk), empId) === 1 ? 6 : 0;
+  return SHIFT_HOURS[v] || 0;
+}
+
 // Câte ture de un anumit tip are persoana în an, până în ziua `dk` (exclusiv).
 function shiftCountToDate(empId, slot, dk) {
   const { m, d } = dedlPrefixState(empId, dk);
@@ -1570,6 +1632,7 @@ function onConsemnChange(dk, empId, sel) {
     v = 0;
   }
   setConsemn(dk, empId, v);
+  resetModeCaches();   // consemnul intră în fairness/prefix cache
   saveState();
   render();
 }
@@ -1642,8 +1705,15 @@ function ytdTotals(empId) {
     months.add(mm);
     const v = state.schedule[dk][String(empId)] || 0;
     hours += SHIFT_HOURS[v] || 0;
-    if (t1NightCredit(empId, dk)) hours += 2;
+    const t1Night = t1NightCredit(empId, dk);
+    if (t1Night) hours += 2;
     if (v === 4 && getShift(prevDateKeyOf(dk), empId) === 1) hours += 6;
+    if (v === 1 && t1Night) {
+      const nk = nextDateKeyOf(dk);
+      const nv = getShift(nk, empId);
+      const nextInPeriod = nk.slice(0, 4) === String(y) && +nk.slice(5, 7) <= m;
+      if (nextInPeriod && (nv === null || nv === undefined)) hours += 6;   // spill-ul din ziua următoare, fără celulă generată
+    }
     if (MODE.normLeaveValues.includes(v)) coDays++;
   }
   // „Alte ore” dintr-o lună fără grafic intră și ea în totalurile pe an (altfel cardul lunii
@@ -1653,6 +1723,8 @@ function ytdTotals(empId) {
     const mm = +mk.slice(5, 7);
     if (mm >= 1 && mm <= m) months.add(mm);
   }
+  // Spill-ul din 31 decembrie anul precedent (T1 cu noapte presupusă) intră doar dacă ianuarie e în perioadă.
+  if (months.has(1) && t1CarryInHours(empId, y + '-01-01')) hours += 6;
   months.forEach(mm => { extra += extraHoursFor(empId, y, mm); });
   hours += extra;   // consemnul se socotește separat, nu se adaugă la orele lucrate
   months.forEach(mm => { norm += MODE.expectedHoursFor(emp, y, mm) || 0; });
@@ -1925,8 +1997,8 @@ function assignDedlShifts(emps, dk, assigned, year, month, day) {
       if (ta !== tb) return ta - tb;
       const wa = Math.floor(weekendHolidayHoursToDate(a.id, dk) / 12);
       const wb = Math.floor(weekendHolidayHoursToDate(b.id, dk) / 12);
-      const ha = Math.floor(hoursToDate(a.id, prevDk) / 12);
-      const hb = Math.floor(hoursToDate(b.id, prevDk) / 12);
+      const ha = Math.floor(hoursBeforeDate(a.id, dk) / 12);
+      const hb = Math.floor(hoursBeforeDate(b.id, dk) / 12);
       if (specialDay) {
         if (wa !== wb) return wa - wb;
         if (ha !== hb) return ha - hb;
@@ -2045,21 +2117,10 @@ function dayContext(year, month, day) {
   return {
     key,
     prevKey: key(-1), nextKey: key(1),
-    // Ore acumulate de la 1 ianuarie până ieri (report între luni): ture lucrate + credit CO/CM
-    // pe zile lucrătoare (media ciclului). Folosit ca să alegem uniform cine preia / cine e liber.
+    // Ore acumulate de la 1 ianuarie până ieri — aceeași bază ca generatorul (prefix cache:
+    // ture + activități + noaptea T1/T4, fără consemn), ca redistribuirea să fie consecventă.
     yearHours(e) {
-      const dk = dateKey(year, month, day);
-      let h = 0;
-      for (const k in state.schedule) {
-        if (k.slice(0, 4) !== String(year) || k >= dk) continue;
-        const v = state.schedule[k][String(e.id)] || 0;
-        if (MODE.isWorkShift(v)) h += SHIFT_HOURS[v];
-        else if (MODE.normLeaveValues.includes(v)) {
-          const dow = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)).getDay();
-          if (dow !== 0 && dow !== 6) h += avgHoursPerDay();
-        }
-      }
-      return h;
+      return hoursBeforeDate(e.id, dateKey(year, month, day));
     },
     runBefore(e) {
       let r = 0;
@@ -2137,7 +2198,7 @@ function rebalanceCoverage(dk, year, month, day) {
     const covered = COVER_SLOTS.filter(t => pinnedCovers(t) || avail.some(e => final[e.id] === t)).length;
     let sq = 0, changes = 0;
     avail.forEach(e => {
-      const h = hrs[e.id] + (SHIFT_HOURS[final[e.id]] || 0);
+      const h = hrs[e.id] + valueHoursForDay(e.id, dk, final[e.id]);
       sq += h * h;
       if (final[e.id] !== val(e)) changes++;
     });

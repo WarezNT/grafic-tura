@@ -97,7 +97,7 @@ export function pruneEmployeeMaps(s) {
       if (!Object.keys(day).length) delete obj[k];
     }
   };
-  prune(s.schedule); prune(s.pinned); prune(s.consemn); prune(s.extraHours);
+  prune(s.schedule); prune(s.pinned); prune(s.consemn); prune(s.extraHours); prune(s.preservedCOCM);
 }
 
 // ── Adoptarea completă a stării ─────────────────────────────────────────────

@@ -57,11 +57,13 @@ fiindcă valorile 1–19 au acum alt înțeles. „Alte ore” stau separat în 
 | 18 | EMP | 6 | Examinare medicală periodică (lucrat, ca la Dispecer) |
 | 19 | SSM | 6 | Examinare SSM (lucrat) |
 
-\* T4 are 0h în celula proprie. Dacă ziua următoare are cod 4, T1 din ziua precedentă primește
-noaptea de 8h, împărțită pe zile calendaristice: 2h în ziua de start (22–24) + 6h în ziua cu
-codul 4 (00–06); totalul T1+T4 = 6h în ziua de start + 6h a doua zi. Weekendul/sărbătoarea se
-împart la fel (2h + 6h, adică 6h + 6h cu cele 4h de T1). La granița de lună, cele 6h de după
-miezul nopții se numără în luna următoare (ca la T4 din Dispecer). T4 rămâne cuplat cu T1 la
+\* T4 are 0h în celula proprie. Dacă ziua următoare are cod 4, T1 din ziua de start are 4h + 2h
+noapte (22–24) = 6h, iar ziua cu codul 4 primește 6h (00–06). Total T4 = 8h (2h + 6h), total
+T1+T4 = 12h (6h în ziua de start + 6h a doua zi). Weekendul/sărbătoarea se împart la fel
+(6h + 6h cu cele 4h de T1). T1 poate fi pus doar dacă ziua următoare din aceeași lună este
+liberă (atunci codul 4 se adaugă automat) sau are deja codul 4; dacă are altă tură/absență,
+T1 este blocat până se schimbă ziua următoare. La granița de lună, cele 6h de după miezul
+nopții se numără în luna următoare (ca la T4 din Dispecer). T4 rămâne cuplat cu T1 la
 adăugare (4 fără T1 ieri este blocat), dar poate fi scos sau schimbat direct din dropdown cu
 avertisment (T1 rămâne fără noapte, 4h în loc de 12h).
 
@@ -82,8 +84,9 @@ Generatorul alocă zilnic T1, T2, T3 și T4 (T4 este cuplat cu T1 din ziua anter
 - odihnă minimă 11h față de tura reală de ieri;
 - după T4 urmează o zi liberă (L), când există suficienți oameni;
 - maximum 4 zile lucrate la rând;
-- T1–T3 se aleg după orele din an (toleranță 12h), apoi după orele de weekend/sărbători lucrate
-  (pe calendarul angajatului), după numărul turei respective și varietate.
+- T1–T3 se aleg după orele din an (toleranță 12h) și după orele de weekend/sărbători lucrate
+  (pe calendarul angajatului; în zilele de weekend/sărbătoare orele de weekend/sărbători au
+  prioritate), apoi după numărul turei respective și varietate.
 
 Cu **5 sau 6 dispeceri** și fără absențe/fixări, se folosește ciclul determinist
 T1→T4→liber→T3→T2, ca acoperirea 24h, orele și weekendurile să fie echilibrate; faza curge
@@ -137,17 +140,19 @@ Statisticile și Excel au coloane separate:
 - **🎉 Sărb. h** — orele lucrate în ture în sărbători legale.
 - **T1 fără T4** nu adaugă orele de noapte (rămâne 4h), iar **T4 fără T1** în ziua anterioară nu adaugă 6h;
   pentru perechea validă T1+T4, weekend/sărbătoare se împart 6h în ziua T1 (4h + 2h) + 6h în ziua T4.
-- **Predare/preluare** și **Ture sărbători** numără doar turele T1–T8, nu activitățile de 6h.
+- **Predare/preluare** = 0,25h × turele T1–T3 și T5–T8 (codul T4 e continuarea nopții lui T1
+  și nu se adună separat); **Ture sărbători** numără turele T1–T8, nu activitățile de 6h.
 
 Consemnul (C1/C2/C3) se socotește **separat** și nu intră în aceste coloane, în Lucrate/normă/±
 sau în SLE. O oră de noapte din weekend/sărbătoare intră în **ambele** categorii (noapte +
-weekend/sărbătoare). Pentru T1+T4, orele de weekend/sărbătoare se împart 2h în ziua de start +
-6h în ziua cu codul 4 (4h T1 + 2h noapte = 6h în ziua de start); totalul de 8h de noapte rămâne
-în ziua de start. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și
+weekend/sărbătoare). Pentru T1+T4, orele de weekend/sărbătoare se împart 6h în ziua de start
+(4h T1 + 2h noapte) + 6h în ziua cu codul 4 (00–06); totalul de 8h de noapte rămâne în ziua de
+start. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și
 sâmbătă/duminică și sărbătoare legală, orele intră **doar la 🎉 Sărb. h** (prioritate
 sărbătoarea, ca în VBA), nu și la Weekend; altfel o zi de weekend intră la Weekend.
 C3 se împarte 2h + 6h pe zile calendaristice. Se mai calculează
-**SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × ture**.
+**SLE = 2 × ore weekend + ore sărbători** și **predare/preluare = 0,25h × turele T1–T3 și
+T5–T8** (codul T4 nu se adună separat).
 Coloana „🎉 Sărb. h" folosește orele efectiv lucrate pe zile (T4: 2h + 6h), nu numărul de ture × 6.
 
 ## Normă
@@ -191,8 +196,8 @@ modulele în `src/core/ui/versions.js` / bundle-urile de pagină):
 ## T4 în interfață
 
 - `T4` este eticheta, iar `4` este codul numeric din date; sunt aceeași tură.
-- Convenția rămâne cea VBA: `T1` în ziua de start (4h + 8h noapte = 12h), codul `4` în
-  ziua următoare (0h, marcaj de terminare).
+- Convenția rămâne cea VBA: `T1` în ziua de start (4h + 2h noapte 22–24 = 6h), codul `4` în
+  ziua următoare (0h în celulă, dar primește 6h din 00–06); total T4 = 8h, total T1+T4 = 12h.
 - Marcajul „T4” de sub `T1` și din Excel apare doar când `T1` are efectiv noaptea
   (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii). În tabel este suprapus
   discret în colțul celulei, ca să rămână lizibil și pe chenarul de sărbătoare/weekend.
@@ -219,12 +224,14 @@ modulele în `src/core/ui/versions.js` / bundle-urile de pagină):
 
 Implementarea urmează `compute_Clc` din `FormTiPont`/`FormMonthSel`/`FormSalvModif`:
 
-- codul 4 este **marcajul de terminare** a nopții; 8h se creditează zilei precedente;
+- codul 4 este **marcajul de terminare** a nopții; orele se împart pe zile calendaristice
+  (2h în ziua de start + 6h în ziua cu codul 4; cu T1, 6h + 6h);
 - weekend/sărbătoare: 2h în ziua de start + 6h în ziua cu codul 4;
 - normă: zile lucrătoare − CO (C) − medical (B) − ED, × norma zilnică;
 - `O` și `FP/CFP` sunt tratate ca 6h lucrate (ca în `FormTiPont`);
 - pontaj: T1/T5 → `T1`, T2/T3/T6/T7 → `T2`, T4 → `T3` (marcaj `/T3` pe ziua precedentă),
-  T8 → `8`; SLE = 2×SD + SL; predare/preluare = 0,25h × ture. **Foaia oficială `Pontaj`
+  T8 → `8`; SLE = 2×SD + SL; predare/preluare = 0,25h × turele T1–T3 și T5–T8 (codul T4 nu
+  se adună separat). **Foaia oficială `Pontaj`
   nu se generează** — pontajul se face în altă aplicație; Excel-ul rămâne doar cu `Grafic`.
 
 Decizii confirmate pentru codurile de absență:

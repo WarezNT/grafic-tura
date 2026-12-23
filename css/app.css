@@ -186,7 +186,7 @@ td.hours.ok{background:var(--hours-ok-bg);color:var(--hours-ok-text)}
 [data-tooltip]{position:relative}
 [data-tooltip]::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:0;transform:none;background:var(--tooltip-bg);color:var(--tooltip-text);font-size:11px;font-weight:400;padding:7px 11px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:9999;max-width:260px;white-space:normal;line-height:1.5;box-shadow:var(--shadow-tooltip);width:max-content}
 [data-tooltip]::before{content:'';position:absolute;bottom:calc(100% + 3px);left:16px;border:5px solid transparent;border-top-color:var(--tooltip-bg);pointer-events:none;opacity:0;transition:opacity .15s;z-index:9999}
-[data-tooltip]:hover::after,[data-tooltip]:hover::before{opacity:1}
+[data-tooltip]:hover::after,[data-tooltip]:hover::before,[data-tooltip]:focus-visible::after,[data-tooltip]:focus-visible::before{opacity:1}
 td.emp-name-cell{cursor:pointer;font-weight:600;padding:4px 10px;white-space:nowrap}
 td.emp-name-cell:hover{text-decoration:underline}
 .signatures{display:none;justify-content:space-around;gap:40px;margin-top:32px;page-break-inside:avoid}
@@ -222,7 +222,8 @@ td.emp-name-cell:hover{text-decoration:underline}
   @page{size:A3 landscape;margin:1.2cm 1cm;@top-left{content:''}@top-center{content:''}@top-right{content:''}@bottom-left{content:''}@bottom-right{content:''}@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#555}}
   body{background:#fff;padding:0;margin:0;font-size:11px;font-family:'Segoe UI','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',Roboto,sans-serif}
   #app{box-shadow:none;border-radius:0;padding:0;max-width:100%}
-  .no-print,.no-print-hide,.controls,.summary .btn{display:none!important}
+  .no-print,.no-print-hide,.controls,.summary .btn,.summary [data-action="toggle-summary"] button,.legend-toggle{display:none!important}
+  #sum-cards,#sum-table,#sum-year{display:block!important}
   .summary,.summary *,.shift-pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .table-wrap{border:none;overflow:visible;border-radius:0;margin-bottom:0;width:100%}
   table{table-layout:fixed;width:100%;min-width:0;font-size:9pt;border-collapse:separate;border-spacing:1px}

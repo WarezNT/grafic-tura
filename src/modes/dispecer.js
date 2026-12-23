@@ -11,7 +11,7 @@ export const VERSION_KEY = 'graficTura_dispecer_version';
 
 export const ORG_KEY = 'graficTura_dispecer_org';
 
-export const APP_VERSION = 'V2026.12.20';
+export const APP_VERSION = 'V2026.12.21';
 
 export const DB_NAME = 'GraficTuraDispecerDB';
 
@@ -82,6 +82,26 @@ export const MODE = {
     }
     if (pairChanged) { try { globalThis.saveState(); } catch (e) {} }
     return true;   // re-randează tabelul: T4 din ziua următoare se actualizează imediat
+  },
+  // Avertismente la aplicarea concediului pe interval (înainte de înlocuire, cu confirmare).
+  validateLeaveInterval(empId, targets) {
+    const out = [];
+    if (!Array.isArray(targets)) return out;
+    const eid = String(empId);
+    const set = new Set(targets);
+    targets.forEach(dk => {
+      const v = valueOn(empId, dk);
+      if (v === 1) {
+        const nk = nextDateKeyOf(dk);
+        const nd = state.schedule[nk];
+        const pinned4 = state.pinned && state.pinned[nk] && state.pinned[nk][eid] === 4;
+        const clears = nd && nd[eid] === 4 && !pinned4 && !set.has(nk);
+        out.push('Ziua ' + dk + ': T1+T4 se înlocuiește' + (clears ? ', iar T4 de continuare din ' + nk + ' se șterge automat.' : '.'));
+      } else if (v === 4 && valueOn(empId, prevDateKeyOf(dk)) === 1 && !set.has(prevDateKeyOf(dk))) {
+        out.push('Ziua ' + dk + ': T4 de continuare se înlocuiește (T1+T4 din ' + prevDateKeyOf(dk) + ' rămâne fără celula T4).');
+      }
+    });
+    return out;
   },
   // Concediul pe interval suprascrie ziua: curăță continuarea T4 rămasă nepinată în ziua următoare.
   afterLeaveInterval(empId, changedKeys) {
@@ -334,6 +354,17 @@ export const MODE = {
         + ' data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">'
         + esc(emp.name) + '</td>';
     },
+    cellTip(emp, dk, v) {
+      if (v === 4) {
+        return isT4ContinuationAt(emp.id, dk, v)
+          ? 'T4 de continuare (după T1+T4 de ieri): 0h proprii azi; se socotesc 6h din spill-ul de ieri. Nu e tură T4 nouă.'
+          : 'T4 autonom (22:00–06:00): 8h — 2h azi + 6h mâine.';
+      }
+      if (prevDayIsT4(emp.id, dk)) return T4_SPILL_TIP;
+      if ((v === 5 || v === 6) && isWeekendKey(dk)) return (SHIFT_NAMES[v] || 'CO/CM') + ' setat pentru această zi (afișat L în weekend) — se păstrează la generare.';
+      if (v === 1) return 'T1+T4: 12h — 6h azi (4h T1 + 2h T4 22–24) + 6h mâine (00–06).';
+      return '';
+    },
     // ziua de după T4: cele 6h de la 00:00 la 06:00 aparțin acestei zile calendaristice — se vede „T4” sub celulă.
     // Dacă celula are deja valoarea T4 (continuare automată sau T4 manual), nu mai dublăm marcajul.
     cellExtra(emp, dk) {
@@ -441,9 +472,13 @@ export const MODE = {
         if (mm > m) continue;
         months.add(mm);
         const day = state.schedule[dk];
+        const dow = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10)).getDay();
+        const isWeekend = dow === 0 || dow === 6;
         emps.forEach(e => {
           const v = day[String(e.id)];
           if (Number.isInteger(v) && v >= 0 && v < SHIFT_NAMES.length) {
+            // Aceleași reguli ca statisticile lunare: CO/CM în weekend nu se numără (se afișează ca L).
+            if (isWeekend && (MODE.weekendNoCount ? MODE.weekendNoCount.includes(v) : v >= 5)) return;
             if (v === 4 && isT4ContinuationAt(e.id, dk, v)) return;   // continuarea T4 nu e tură T4 nouă
             counts[e.id][v]++;
           }
@@ -618,7 +653,7 @@ export const MODE = {
         <button data-action="export-full" data-tooltip="Exportă TOATE lunile salvate, toți dispecerii și toate setările — backup complet al aplicației">💿 Descarcă tot (backup complet) <span class="tb-dd-hint">JSON</span></button>
         <div class="tb-dd-sep"></div>
         <button data-action="load-json" data-tooltip="Deschide un fișier JSON exportat de aici — recunoaște automat dacă e o lună sau un backup complet">📂 Încarcă fișier (lună sau backup)</button>
-        <button data-action="choose-import-employees" data-tooltip="Adaugă electricieni dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
+        <button data-action="choose-import-employees" data-tooltip="Adaugă dispeceri dintr-un alt fișier JSON, fără să șteargă graficul sau dispecerii existenți">👥 Adaugă dispeceri din fișier</button>`,
     devNote: ``,
     leaveInstOption: `          <option value="7">IL — Instruire lunară</option>
           <option value="8">EMP — Examinare medicală periodică</option>
@@ -635,6 +670,15 @@ export const MODE = {
 };
 
 export const CHANGELOG = {
+  'V2026.12.21': {
+    title: 'Corecturi după audit: navigare, Excel, statistici și accesibilitate',
+    items: [
+      { icon: '🧭', text: 'Navigarea „Ziua → / ← Ziua N”: după completare, „← Ziua 31” regenerează ultima zi, iar pasul înainte revine la ziua următoare; mesajul inițial indică butoanele reale.' },
+      { icon: '📊', text: 'Excel: coloana „Normă” folosește norma efectivă (scăzută cu CO/CM), la fel ca statisticile; tabelul anual exclude CO/CM din weekend ca statistica lunară; totalul anual corect la început de an.' },
+      { icon: '🛠️', text: 'Redistribuirea automată nu mai creează al doilea T4 când există un T4 autonom fixat; cache-urile se resetează la editarea angajatului; concediile snapshotate (genCOCM) sunt validate și curățate la ștergerea angajatului/import.' },
+      { icon: '♿', text: 'Concediul pe interval cere confirmare când înlocuiește ture fixate/T1+T4; „Curăță” dă mesaj corect când nu are ce șterge; tooltipuri pe celule (T4, CO/CM ascuns în weekend, 📌), etichete accesibile și statistici vizibile la print.' }
+    ]
+  },
   'V2026.12.20': {
     title: 'T1+T4 pune automat T4 în ziua următoare; reparații T4',
     items: [
@@ -1102,9 +1146,9 @@ export function ytdTotals(empId) {
       if (dow !== 0 && dow !== 6 && !isHolidayForEmployee(emp, dk)) coDays++;
     }
   }
-  // Spill-ul din 31 decembrie anul precedent intră în orele anului (ca în t4SplitAdjust), indiferent
-  // ce valoare are celula din 1 ianuarie (continuare 4, altă tură sau L).
-  if (receivesT4FromPrevDay(empId, y + '-01-01')) hours += T4_SPILL_H;
+  // Spill-ul din 31 decembrie anul precedent intră în orele anului (ca în t4SplitAdjust) doar dacă
+  // ianuarie face parte din perioada afișată; altfel (ex. doar martie generat) ar umfla totalul.
+  if (months.has(1) && receivesT4FromPrevDay(empId, y + '-01-01')) hours += T4_SPILL_H;
   if (spillsIntoTomorrow(empId, dateKey(y, m, daysInMonth(y, m)))) hours -= T4_SPILL_H;
   months.forEach(mm => { norm += MODE.expectedHoursFor(emp, y, mm) || 0; });
   norm -= coDays * NORM_H_PER_DAY;
@@ -1495,8 +1539,9 @@ export function rebalanceCoverage(dk, year, month, day) {
   const pinCovers = (eid, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3
     : (v === 1 || (v === 4 && valueOn(eid, prevDateKeyOf(dk)) !== 1));
   const pinnedCovers = t => emps.some(e => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
-  // T1+T4 acopera T1 si T4: daca oricare slot e fixat manual, nu se mai aloca altcuiva.
-  const slotTakenByPin = t => emps.some(e => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
+  // T1+T4 acoperă T1 ȘI T4: valoarea 1 nu se poate aloca dacă oricare dintre cele două sloturi e
+  // deja acoperit de o fixare manuală (ex. T4 autonom fixat -> nu mai punem al doilea T4 prin 1).
+  const slotTakenByPin = t => t === 1 ? (pinnedCovers(1) || pinnedCovers(4)) : pinnedCovers(t);
   // Turele T4 (autonome sau de continuare) nu se ating în redistribuire — doar T1–T3 sunt reasignate.
   const avail = emps.filter(e => (val(e) === 0 || (val(e) >= 1 && val(e) <= 3)) && !isPinned(e));
   const hrs = {}, fair = {};
@@ -1513,7 +1558,8 @@ export function rebalanceCoverage(dk, year, month, day) {
     const prevZ = (prevDay[String(e.id)] || 0) === 9;
     COVER_SLOTS.forEach(t => {
       if (t === 3 && prevZ) { can[e.id][t] = false; return; }
-      can[e.id][t] = val(e) === t || (!slotTakenByPin(t) && ctx.restOk(e, t) && ctx.consecOk(e, t));
+      const blocked = slotTakenByPin(t);
+      can[e.id][t] = !blocked && (val(e) === t || (ctx.restOk(e, t) && ctx.consecOk(e, t)));
     });
   });
   const holderOf = {};
