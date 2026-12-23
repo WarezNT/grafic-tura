@@ -82,7 +82,7 @@ const manual = {
             <li><strong>T2</strong> — 10:00–16:00 (6h)</li>
             <li><strong>T3</strong> — 16:00–22:00 (6h)</li>
             <li><strong>T4</strong> — 22:00–06:00 (8h); codul 4 se pune în ziua în care se termină noaptea și are 0h în acea zi. Cele 8h se contorizează în ziua precedentă, la T1.</li>
-            <li><strong>Marcajul „T4” de sub T1</strong> apare doar când T1 are efectiv noaptea (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii când luna următoare nu e generată). Dacă alegi T1 fără 4 mâine, aplicația te avertizează că se contorizează doar 4h; dacă alegi 4 fără T1 ieri, te avertizează că are 0h și nu adaugă noapte.</li>
+            <li><strong>Marcajul „T4” de sub T1</strong> apare doar când T1 are efectiv noaptea (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii când luna următoare nu e generată). Dacă alegi T1 fără 4 mâine, aplicația te avertizează că se contorizează doar 4h; dacă alegi 4 fără T1 ieri, adăugarea este blocată. T4 se poate scoate sau schimba direct din dropdown, cu avertismentul că T1 din ziua anterioară rămâne fără noapte (4h în loc de 12h).</li>
             <li><strong>T5</strong> — 06:00–10:00 (4h) — suplimentară, manuală, fără noapte</li>
             <li><strong>T6</strong> — 10:00–16:00 (6h) — suplimentară, manuală</li>
             <li><strong>T7</strong> — 16:00–22:00 (6h) — suplimentară, manuală</li>
@@ -164,7 +164,7 @@ const manual = {
         </div>
         <div class="help-section">
           <div class="help-section-title">✕ Curăță</div>
-          <p>Șterge <strong>doar turele generate</strong> pentru luna afișată. <strong>Motivele de absență (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM) și turele fixate manual (📌) se păstrează.</strong> Dispecerii și setările rămân neatinse. Cere confirmare înainte.</p>
+          <p>Șterge <strong>doar turele generate</strong> pentru luna afișată. <strong>Motivele de absență (I/Z/N/B/C/O/ED/CFP/M/EMP/SSM) și turele fixate manual (📌) se păstrează.</strong> Dispecerii și setările rămân neatinse. Cere confirmare înainte. Păstrează T4 lângă T1 fixat (📌) și curăță T4/pinurile orfane din luna curățată și la granița de lună.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🏷️ Legendă ture</div>
@@ -248,7 +248,7 @@ const manual = {
           <p>Concediile ED/M sunt disponibile și în weekend; se afișează codul real, iar norma scade cu 6h pe zi. <strong>CM (B) și CO (C) nu se planifică sâmbăta/duminica</strong>. <strong>Instruirea (I), EMP și SSM nu se planifică în weekend sau în zilele libere legale</strong> (opțiunile sunt ascunse și setarea este blocată). Z/O/CFP rămân activități de 6h lucrate.</p>
           <p>Dacă schimbi o tură deja setată (diferită de L) în alta, apare o confirmare.</p>
           <p><strong>Turele alese manual rămân fixate</strong> (marcaj 📌 în colțul celulei): se păstrează la „Generare” și la „Curăță”, ca absențele. La fixare aplicația verifică regulile — un singur dispecer pe tură principală, odihnă minimă 11h și max. 4 zile lucrate la rând — iar dacă ceva se încalcă îți arată exact ce și cere confirmarea înainte să păstreze tura. Schimbă valoarea în L ca să o deblochezi.</p>
-          <p><strong>Legătura T1 ↔ T4:</strong> T4 rămâne cuplat cu T1 — poate fi pus doar aceleiași persoane care are T1 în ziua anterioară. Când fixezi un T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar când scoți T1, T4 rămas orfan se curăță automat. Dacă ziua următoare are deja altă tură la acea persoană, schimb-o mai întâi. Codul 4 nu se fixează cu 📌.</p>
+          <p><strong>Legătura T1 ↔ T4:</strong> T4 rămâne cuplat cu T1 — poate fi adăugat doar aceleiași persoane care are T1 în ziua anterioară (4 fără T1 ieri rămâne blocat). Când fixezi un T1, T4 din ziua următoare se pune automat pe aceeași persoană (dacă ziua nu are deja altă tură la acea persoană), iar T4 orfan de la altcineva se curăță împreună cu pinul lui. <strong>T4 se poate scoate sau schimba direct din dropdown</strong>, cu avertisment: T1 din ziua anterioară rămâne fără noapte (se contorizează 4h în loc de 12h). Când scoți sau schimbi T1, T4 din ziua următoare se curăță automat (inclusiv pinul lui). La „Curăță”, T4 rămas lângă T1 fixat (📌) se păstrează, iar T4/pinurile orfane se șterg (și la granița de lună); concediul pe interval curăță T4 din ziua următoare și pinul aferent. Un pin fantomă rămas fără valoare nu mai readuce T4 la regenerare. Dacă ziua următoare are deja altă tură la acea persoană, T1 nu se poate pune până nu schimbi ziua următoare. Codul 4 nu se fixează cu 📌.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">📌 Mod de lucru cu ture fixate manual</div>
@@ -257,7 +257,7 @@ const manual = {
             <li>Dacă fixarea încalcă o regulă, apare un dialog cu ce anume încalcă. „Anulează” renunță la schimbare; confirmarea o păstrează, cu avertisment.</li>
             <li>După generare, sub tabel rămân avertismentele: <strong>odihnă sub 11h</strong>, serii peste 4 zile (inclusiv din fixări), dubluri pe tură sau ture neacoperite.</li>
             <li>Corectezi din dropdown: schimbi tura fixată în L (sau într-o tură validă); pinul dispare și regenerarea poate realoca ziua.</li>
-            <li>Cele mai sigure fixări sunt <strong>T2</strong> și <strong>T3</strong>; T4 se pune doar cuplat cu T1 din ziua anterioară și nu se fixează cu 📌.</li>
+            <li>Cele mai sigure fixări sunt <strong>T2</strong> și <strong>T3</strong>; T4 se pune doar cuplat cu T1 din ziua anterioară (poate fi scos direct, cu avertisment) și nu se fixează cu 📌.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -268,6 +268,7 @@ const manual = {
             <li>ED/M pot acoperi și weekendul și reduc norma; CM (B) și CO (C) se aplică doar luni–vineri (weekendul este sărit). I/EMP/SSM se aplică pe interval doar în zilele lucrătoare; Instruirea (I), EMP și SSM nu se planifică nici în zilele libere legale. Z, O, CFP, EMP și SSM sunt activități de 6h lucrate.</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
+            <li>La aplicare, T4 din ziua următoare se curăță automat, împreună cu pinul aferent.</li>
           </ul>
         </div>
         <div class="help-section">

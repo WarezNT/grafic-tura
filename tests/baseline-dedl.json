@@ -111,8 +111,8 @@
     "org": "55ace85b",
     "add": "c9a7a5ae",
     "edit": "32c8a41b",
-    "changelog": "b53af91e",
-    "help": "f7ce3adc"
+    "changelog": "9db91336",
+    "help": "792b4372"
   },
   "d-n7-nov:xlsx": "b9751d22",
   "d-n7-nov-co:xlsx": "331a9d50",
@@ -128,11 +128,11 @@
       "msg": "e8153028"
     },
     "leaveCO": {
-      "st": "d49437d3",
+      "st": "7eb171cf",
       "msg": "7b6521b4"
     },
     "leaveCM": {
-      "st": "6cd19d4b",
+      "st": "3407b567",
       "msg": "588da9f7"
     },
     "leaveBad": "65392274",
@@ -180,7 +180,7 @@
   },
   "d-holidays-2027": "6eeddacd",
   "shell": {
-    "hash": "d0d7f430",
-    "len": 112846
+    "hash": "270b111a",
+    "len": 116467
   }
 }

@@ -38,7 +38,7 @@ Organizația (formație, șef, responsabil) este **distinctă** între cele dou�
 | 1 | T1+T4 | 12 | 06:00–10:00 + 22:00–06:00 | O singură celulă, aceeași persoană; 6h în ziua de start + 6h a doua zi |
 | 2 | T2 | 6 | 10:00–16:00 | |
 | 3 | T3 | 6 | 16:00–22:00 | Prima tură din ciclu (începe blocul) |
-| 4 | T4 | 8 | 22:00–06:00 | Doar manual; trece de miezul nopții |
+| 4 | T4 | 8 | 22:00–06:00 | Autonom manual (fără T1+T4 ieri); continuare automată după T1+T4 (vezi §4/§13) |
 | 5 | CO | 0 | — | Concediu odihnă (manual) |
 | 6 | CM | 0 | — | Concediu medical (manual) |
 | 7 | IL | 6 | — | Instruire lunară (manual; nu acoperă nicio tură) |
@@ -49,6 +49,14 @@ Organizația (formație, șef, responsabil) este **distinctă** între cele dou�
 T1+T2+T3+T4 = 24h (acoperire completă a zilei). Valorile 7–10 sunt doar manuale, contează 6h lucrate și
 **nu** acoperă turele T1–T4 (introduse în V2026.10.10). **Din Z nu se poate trece în T3**
 (ziua următoare) — blocat la generare și la editare manuală; invers, T3 → Z este permis.
+
+**T4 de continuare (V2026.12.20, Varianta B):** `T1+T4` (valoarea `1`) în ziua `d` pune automat `T4`
+(valoarea `4`) în ziua `d+1` ca marcaj de continuare care ocupă ziua (nu e o tură T4 nouă); la
+ștergerea/schimbarea lui `1` se șterge automat și `4` din `d+1` (inclusiv pinul lui); ștergerea directă a lui `4` de continuare scoate și `1` din `d-1` (cu avertisment). Dacă `d+1` are deja
+altă tură/absență la acea persoană, `1` se permite doar cu avertisment, iar `4` nu se plasează automat acolo.
+Generatorul scrie și el `4` în `d+1` după `1`, cu excepția zilelor cu concediu sau fixare (📌) la acea
+persoană. Tabelul se re-randează imediat după editare (`afterShiftChange` întoarce `true`), deci marcajul
+și valoarea T4 se actualizează pe loc.
 
 ## 3. Blocuri de ture (V2026.10.8 — înlocuiește ciclul fix pe poziții)
 
@@ -67,7 +75,7 @@ ale săptămânii (măsurat 2026: ture în weekend 104/52/0/0/52/104/104, T4 mer
 ## 4. Algoritm (`assignDispecerShifts`)
 
 Pentru ziua d, pornind de la tura reală de IERI a fiecărui dispecer (`BLOCK_NEXT`):
-1. **Continuă blocurile în curs**: ieri T3 → azi T2; T2 → T1; T1 → T4; T4 → L.
+1. **Continuă blocurile în curs**: ieri T3 → azi T2; T2 → T1; T1 → T4 (continuare, valoarea 4 în ziua următoare); T4 → L.
 2. **Alege cine începe T3 azi** dintre cei odihniți (ieri nu T4/bloc, nu în CO/CM, fără CO/CM în următoarele 2 zile, ca să
    nu rupă blocul). **Prioritatea e acoperirea și regulile**: candidații trebuie să păstreze T1+T4, T2 și T3 în fiecare zi,
    un singur om pe tură, odihna de 11h, maximum 4 zile consecutive, blocarea Z→T3 și CO/CM existente; doar între
@@ -85,6 +93,14 @@ Pentru ziua d, pornind de la tura reală de IERI a fiecărui dispecer (`BLOCK_NE
 3. Fără istoric (prima zi generată): „ieri" virtual T2 pentru primul și T3 pentru al doilea, ca toate cele 4 ture să
    pornească din prima zi (primul continuă în T1+T4, al doilea în T2, al treilea începe T3).
 4. CO/CM introduse manual se păstrează; golurile rezultate se completează prin §12.
+
+**Varianta B — T4 de continuare (V2026.12.20):** `T1+T4` (`1`) în ziua `d` pune automat `T4` (`4`) în
+`d+1` ca marcaj de continuare care ocupă ziua; generatorul scrie acest `4` și la `d+1` (dacă persoana nu
+are concediu sau fixare 📌 acolo). `4` imediat după `1` nu este o tură T4 nouă. `afterShiftChange` /
+`validateShiftChange` din `MODE` aplică perechea la editare: la ștergerea/schimbarea lui `1` se curăță `4`
+din `d+1` și pinul lui; dacă `d+1` are deja altă tură/absență, `1` se permite doar cu avertisment, iar `4`
+nu se plasează automat. Tabelul se re-randează imediat după editare. „Curăță” păstrează `4` de lângă `1`
+fixat (📌) și șterge continuările orfane; concediul pe interval curăță T4 de continuare rămas orfan.
 
 Blocul garantează prin construcție: T1→T4, odihnă ≥ 11h, max 4 zile la rând, cel puțin o zi liberă după T4, o singură persoană pe tură.
 Schimbarea numărului de dispeceri la mijloc de an nu cere nicio recalculare (starea e în `state.schedule`, nu într-o formulă).
@@ -173,7 +189,10 @@ stă în `src/core/domain/holidays.js` (o folosește și Exploatarea, cu ×8h �
   (T1–T4, CO, CM, ore) și „Statistici ture — anul …”, cu aceleași coloane însumate de la 1 ianuarie
   până la luna afișată (doar lunile generate).
 - Ture fixate manual: celula aleasă din dropdown primește marcaj 📌 și se păstrează la generare/Curăță
-  (ca CO/CM). `MODE.validatePin` verifică la editare un singur om pe tură, odihna 11h, seriile și
+  (ca CO/CM). `T1+T4` pune automat `T4` în ziua următoare; ștergerea/schimbarea `T1+T4` curăță `T4` de
+  continuare (și pinul lui) din ziua următoare, iar tabelul se re-randează imediat după editare. Dacă ziua
+  următoare are deja altă tură/absență, `T1+T4` se permite doar cu avertisment, fără plasarea automată a T4.
+  `MODE.validatePin` verifică la editare un singur om pe tură, odihna 11h, seriile și
   restul blocului; dacă ceva se încalcă, utilizatorul confirmă explicit. Conflictele rămase
   (odihnă <11h, dubluri, ture neacoperite) apar ca avertismente sub tabel, cu marcaj „fixat manual”.
 - Bara de jos: Fișiere (JSON), Excel, Print/PDF, Manual, versiune.
@@ -240,9 +259,15 @@ Un dispecer poate prelua o tură t doar dacă: nu e în CO/CM; are ≥ 11h odihn
 (zile lucrate înainte + restul blocului din tura preluată, `BLOCK_REMAINING`) ≤ 4 — `ctx.consecOk(e, t)`.
 Seriile socotesc și **dimineața de 6h de după T4** (`runBefore`), ca regula de 4 zile să fie reală, nu doar pe hârtie.
 
-Efecte: fără CO/CM rezultatul e identic cu ciclul pur (no-op, ore egale). „T1 urmat de T4" poate fi
-încălcată — acoperirea 24h are prioritate. Lanțurile (A preia golul, B preia tura lui A) apar des:
-de ex. T4 poate fi preluat doar de cine are T1 azi (mâine tot T4), iar T1 rămas gol e preluat de altul.
+**T4 nu se atinge în redistribuire (V2026.12.20):** `rebalanceCoverage` reasignează doar T1–T3
+(`COVER_SLOTS = [1, 2, 3]`); celulele T4 (autonome sau de continuare) nu sunt reasignate și nu sunt
+înlocuite cu T3. Acoperirea sloturilor este contextuală (`coversAt`/`pinCovers`, nu doar prin `SLOT_VALUES`):
+`1` (T1+T4) acoperă T1 și T4, `4` autonom acoperă T4, iar `4` după `1` (continuare) nu acoperă niciun slot
+nou de azi; `SLOT_VALUES` rămâne maparea de catalog. Numărul de ture T4 din statistici (`decorateStats`,
+tabelele pe an, `holidayShifts*`) numără doar T4 autonome, nu continuările.
+
+Efecte: fără CO/CM rezultatul e identic cu ciclul pur (no-op, ore egale). Redistribuirea lucrează doar pe
+T1–T3 (T4 rămâne neatins); lanțurile (A preia golul, B preia tura lui A) apar des.
 
 Testat headless (2026-10-30, an întreg 2026 generat lună cu lună; ore efective = ture + credit CO/CM;
 0 zile cu 2 pe aceeași tură în toate scenariile):
@@ -295,6 +320,20 @@ Ce rămâne:
   Lucrate, iar SLE = 2 × Weekend + Sărb. h.
 - Coloanele „🎉 Sărb." / „🎉 Sărb. an" rămân numărul de ture (nu se înmulțesc cu 6h);
   orele din „🎉 Sărb. h" sunt luate din orele efective, cu T4 împărțit pe zile.
+
+### T4 de continuare (Varianta B, V2026.12.20)
+
+- `T1+T4` (valoarea `1`) în ziua `d` pune automat `T4` (valoarea `4`) în `d+1` ca marcaj de continuare
+  care ocupă ziua (nu e o tură T4 nouă). `4` după `1` are **0h proprii** în `d+1`, se socotesc doar cele
+  6h din spill-ul de ieri, nu dă spill în `d+2` și nu se numără ca tură T4 nouă în statistici (coloana T4,
+  `decorateStats`, tabelele pe an, turele de sărbătoare) sau la acoperirea slotului T4.
+- `T4` autonom (ales manual, fără `T1+T4` în ziua anterioară) rămâne 8h: 2h în ziua de start + 6h a doua zi.
+- La editare, ștergerea/schimbarea `T1+T4` curăță `4` din `d+1` (și pinul lui); dacă `d+1` are deja altă
+  tură/absență, `T1+T4` se permite doar cu avertisment, iar `4` nu se plasează acolo. Tabelul se re-randează
+  imediat după editare, deci marcajul/valoarea T4 se actualizează pe loc.
+- Generatorul scrie `4` în `d+1` după `1`, cu excepția zilelor cu concediu sau fixare (📌) la acea persoană.
+- „Curăță” păstrează `4` lângă `T1+T4` fixat (📌) și șterge continuările orfane; concediul pe interval
+  curăță T4 de continuare rămas orfan.
 
 Istoric: în V2026.10.3 raționalizarea ținea 4 persoane/sărbătoare cu spread ore 10–16h/an (vs 0h
 fără); scoasă la cerere, fiindcă utilizatorul preferă control manual.

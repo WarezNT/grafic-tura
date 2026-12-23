@@ -9,7 +9,7 @@ const VERSION_KEY = 'graficTura_dedl_version';
 
 const ORG_KEY = 'graficTura_dedl_org';
 
-const APP_VERSION = 'V2026.12.24';
+const APP_VERSION = 'V2026.12.25';
 
 const DB_NAME = 'GraficTuraDedlDB';
 
@@ -106,9 +106,7 @@ const MODE = {
         return 'T4 poate fi pus doar aceleiași persoane care are T1 în ziua anterioară.';
       }
     }
-    if (existing === 4 && v !== 4 && prevDay && (prevDay[eid] || 0) === 1) {
-      return 'T4 este legat de T1 din ziua anterioară — schimbă mai întâi T1 în L sau într-o altă tură.';
-    }
+    // T4 se poate scoate/schimba direct (cu avertisment): T1 din ziua anterioară rămâne fără noapte.
     if (v === 1 && nextDay) {
       const cur = nextDay[eid] || 0;
       if (cur !== 0 && cur !== 4) {
@@ -125,14 +123,15 @@ const MODE = {
     const prevDay = state.schedule[prevDateKeyOf(dk)];
     const nextDay = state.schedule[nextDateKeyOf(dk)];
     const nextVal = nextDay ? nextDay[String(empId)] : undefined;
-    if (v === 1 && !nextDay && !t1HasNightWith(empId, dk, 1)) {
-      issues.push('T1 fără T4 în ziua următoare — se contorizează doar 4h, nu 12h.');
-    }
+    // T1 primește automat T4 în ziua următoare la confirmare; avertismentul rămâne doar pentru T4 scos direct.
     if (v === 4 && prevDay && !prevDay[String(empId)]) {
       issues.push('T4 fără T1 în ziua anterioară — 0h, nu adaugă ore de noapte.');
     }
     if (existing === 1 && v !== 1 && nextVal === 4) {
       issues.push('Ziua următoare are T4 — se scoate automat, fiindcă nu mai există T1 în ziua anterioară.');
+    }
+    if (existing === 4 && v !== 4 && prevDay && (prevDay[String(empId)] || 0) === 1) {
+      issues.push('T1 din ziua anterioară rămâne fără T4 — se contorizează doar 4h, nu 12h (sau pune T4 înapoi).');
     }
     if (v === 1 || v === 5) {
       const pd = prevDateKeyOf(dk);
@@ -286,19 +285,35 @@ const MODE = {
     // încă în grafic (în aceeași lună; la granița de lună se păstrează regula „se presupune noaptea”).
     if (v === 1 && !nd && nk.slice(0, 7) === dk.slice(0, 7)) nd = state.schedule[nk] = {};
     let pairChanged = false;
+    const clearNextPin4 = (otherEid) => {
+      if (state.pinned && state.pinned[nk] && state.pinned[nk][otherEid] === 4) {
+        delete state.pinned[nk][otherEid];
+        if (!Object.keys(state.pinned[nk]).length) delete state.pinned[nk];
+        pairChanged = true;
+      }
+    };
     if (nd) {
       if (v === 1) {
-        // T1 atrage automat T4 în ziua următoare pe aceeași persoană.
-        if ((nd[eid] || 0) !== 4) { nd[eid] = 4; pairChanged = true; }
-        // Curăță T4 orfan rămas la altcineva care nu are T1 în ziua curentă.
+        // T1 atrage automat T4 în ziua următoare pe aceeași persoană (dacă ziua nu are deja altă tură).
+        const cur = nd[eid] || 0;
+        if (cur === 0 || cur === 4) { if (cur !== 4) { nd[eid] = 4; pairChanged = true; } }
+        // Curăță T4 orfan rămas la altcineva care nu are T1 în ziua curentă (inclusiv pinul lui).
         const today = state.schedule[dk] || {};
         for (const other in nd) {
-          if (other !== eid && nd[other] === 4 && (today[other] || 0) !== 1) { nd[other] = 0; pairChanged = true; }
+          if (other !== eid && nd[other] === 4 && (today[other] || 0) !== 1) {
+            nd[other] = 0; pairChanged = true;
+            clearNextPin4(other);
+          }
         }
       } else if (nd[eid] === 4) {
         // Fără T1 ieri, T4 nu mai are pereche.
         nd[eid] = 0; pairChanged = true;
+        clearNextPin4(eid);
+      } else {
+        clearNextPin4(eid);   // pin fantomă rămas fără valoare
       }
+    } else {
+      clearNextPin4(eid);
     }
     if (v === 1 || v === 5) {
       const pd = prevDateKeyOf(dk);
@@ -310,7 +325,7 @@ const MODE = {
         pairChanged = true;
       }
     }
-    if (pairChanged) saveState();
+    if (pairChanged) { try { globalThis.saveState(); } catch (e) {} }
     if (!state.consemn) return true;
     const cur = getConsemn(dk, empId);
     if (cur) {
@@ -322,6 +337,85 @@ const MODE = {
     }
     // Re-randează mereu: opțiunile din rândul de Consemn depind de tura normală abia schimbată.
     return true;
+  },
+  // Concediul pe interval suprascrie ziua: curăță T4 din ziua următoare (și pinul aferent),
+  // ca să nu rămână un cod 4 fără T1 în ziua anterioară.
+  afterLeaveInterval(empId, changedKeys) {
+    const eid = String(empId);
+    if (!Array.isArray(changedKeys)) return;
+    changedKeys.forEach(dk => {
+      if (((state.schedule[dk] || {})[eid] || 0) === 1) return;
+      const nk = nextDateKeyOf(dk);
+      const nd = state.schedule[nk];
+      if (nd && nd[eid] === 4) {
+        nd[eid] = 0;
+        if (!Object.keys(nd).length) delete state.schedule[nk];
+      }
+      if (state.pinned && state.pinned[nk] && state.pinned[nk][eid] === 4) {
+        delete state.pinned[nk][eid];
+        if (!Object.keys(state.pinned[nk]).length) delete state.pinned[nk];
+      }
+    });
+  },
+  // „Curăță”: păstrează perechea T1→T4 când T1 e fixat manual, curăță T4 orfan (inclusiv pinul)
+  // din luna curățată și din prima zi a lunii următoare.
+  afterClearSchedule(y, m) {
+    const dim = daysInMonth(y, m);
+    const dropPin4 = (dayKey, eid) => {
+      if (state.pinned && state.pinned[dayKey] && state.pinned[dayKey][eid] === 4) {
+        delete state.pinned[dayKey][eid];
+        if (!Object.keys(state.pinned[dayKey]).length) delete state.pinned[dayKey];
+      }
+    };
+    for (let d = 1; d <= dim; d++) {
+      const dk = dateKey(y, m, d);
+      const day = state.schedule[dk];
+      if (!day) continue;
+      for (const eid in day) {
+        if (day[eid] !== 1) continue;
+        const nk = nextDateKeyOf(dk);
+        const sameMonth = nk.slice(0, 7) === dk.slice(0, 7);
+        const nd = state.schedule[nk];
+        if (nd) {
+          const cur = nd[eid];
+          if (cur === undefined || cur === 0 || cur === 4) { if (cur !== 4) nd[eid] = 4; }
+        } else if (sameMonth) {
+          state.schedule[nk] = {};
+          state.schedule[nk][eid] = 4;
+        }
+      }
+    }
+    for (let d = 1; d <= dim; d++) {
+      const dk = dateKey(y, m, d);
+      const day = state.schedule[dk];
+      if (!day) continue;
+      const pk = prevDateKeyOf(dk);
+      for (const eid in day) {
+        if (day[eid] !== 4) continue;
+        const prevV = (state.schedule[pk] || {})[eid] || 0;
+        if (prevV === 1) continue;
+        // T4 „virtual” în prima zi a lunii fără date în luna anterioară rămâne permis.
+        const prevMonthEmpty = !Object.keys(state.schedule).some(k => k.slice(0, 7) === pk.slice(0, 7));
+        if (d === 1 && prevMonthEmpty) continue;
+        delete day[eid];
+        dropPin4(dk, eid);
+        if (!Object.keys(day).length) delete state.schedule[dk];
+      }
+    }
+    const lastDk = dateKey(y, m, dim);
+    const nfDk = nextDateKeyOf(lastDk);
+    const nf = state.schedule[nfDk];
+    if (nf) {
+      for (const eid in nf) {
+        if (nf[eid] !== 4) continue;
+        const prevV = (state.schedule[lastDk] || {})[eid] || 0;
+        if (prevV !== 1) {
+          delete nf[eid];
+          dropPin4(nfDk, eid);
+        }
+      }
+      if (!Object.keys(nf).length) delete state.schedule[nfDk];
+    }
   },
   decorateStats(st, empId) {
     const cs = consemnMonthStats(empId, state.currentYear, state.currentMonth);
@@ -769,6 +863,13 @@ const MODE = {
 };
 
 const CHANGELOG = {
+  'V2026.12.25': {
+    title: 'T4 se poate șterge direct; curățare pereche T1–T4 și pinuri',
+    items: [
+      { icon: '🗑️', text: 'T4 se poate scoate sau schimba direct din dropdown, cu avertisment: T1 din ziua anterioară rămâne fără noapte (4h în loc de 12h). Adăugarea unui T4 fără T1 ieri rămâne blocată.' },
+      { icon: '🧹', text: 'Curățare corectă a T4 și a pinului aferent: la ștergerea T1, la concediul pe interval, la „Curăță” (păstrează T4 lângă T1 fixat și curăță T4/pinurile orfane, inclusiv la granița de lună). Pinul fantomă nu mai readuce T4 la regenerare.' }
+    ]
+  },
   'V2026.12.24': {
     title: 'Din Z nu se poate trece în T3',
     items: [

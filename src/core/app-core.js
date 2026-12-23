@@ -43,7 +43,7 @@ document.addEventListener('keydown', e => {
   if (window.getComputedStyle(top).display !== 'none') top.style.display = 'none';  // plasă de siguranță
 });
 
-export const COMMIT_COUNT = 168;
+export const COMMIT_COUNT = 169;
 
 export const DB_VERSION = 1;
 
@@ -851,6 +851,10 @@ export function clearSchedule() {
     if (Object.keys(day).length === 0) delete state.schedule[k];
   });
   if (state.consemn) consemnKeys.forEach(k => { delete state.consemn[k]; });
+  // Cârlig de mod: păstrează/curăță perechile după ștergerea turelor lunii (ex. T1→T4).
+  if (typeof MODE.afterClearSchedule === 'function') {
+    try { MODE.afterClearSchedule(y, m); } catch (e) { console.warn('afterClearSchedule:', e); }
+  }
   // Reset atât pe state.gen* CÂT ȘI pe variabilele de modul — saveState() de mai jos suprascrie
   // necondiționat state.gen* cu variabilele de modul, deci un reset doar pe state.* era anulat
   // instant (bug găsit la audit: după Curăță, butoanele de generare rămâneau active, iar un
@@ -878,6 +882,7 @@ export function applyLeaveInterval() {
   const end = new Date(to + 'T00:00:00');
   const empForLeave = state.employees.find(e => e.id === modalEmpId) || null;
   const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
+  const changedKeys = [];
   let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     // Tipurile din MODE.leaveSkipWeekend (ex. INST) nu sunt permise în weekend (aceeași regulă ca la
@@ -897,12 +902,23 @@ export function applyLeaveInterval() {
     }
     if (!state.schedule[dk]) state.schedule[dk] = {};
     state.schedule[dk][String(modalEmpId)] = type;
+    changedKeys.push(dk);
+    // Valoarea celulei a fost schimbată manual: marcajul de fixare vechi nu mai este valabil.
+    if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(modalEmpId))) {
+      delete state.pinned[dk][String(modalEmpId)];
+      if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
+    }
     // Concediile/instruirea înlocuiesc și rândul secundar (ex. Consemn) — nu poți fi în CO/CM și consemn.
     if (state.consemn && MODE.leaveTypes[type] && state.consemn[dk]) {
       delete state.consemn[dk][String(modalEmpId)];
       if (!Object.keys(state.consemn[dk]).length) delete state.consemn[dk];
     }
     count++;
+  }
+  // Cârlig de mod: după aplicarea concediului pe interval, modulele pot repara perechile
+  // dependente de ziua anterioară (ex. T1→T4 din ziua următoare).
+  if (typeof MODE.afterLeaveInterval === 'function') {
+    try { MODE.afterLeaveInterval(modalEmpId, changedKeys); } catch (e) { console.warn('afterLeaveInterval:', e); }
   }
   resetModeCaches();
   globalThis.saveState();
@@ -1013,7 +1029,7 @@ export function onShiftChange(dk, empId, sel) {
   resetModeCaches();
   // Cârlig de mod: după schimbarea turei, modul poate curăța un rând secundar incompatibil
   // și poate cere o re-randare (ex. opțiunile de Consemn depind de tura normală).
-  const needRender = typeof MODE.afterShiftChange === 'function' && MODE.afterShiftChange(dk, empId, v);
+  const needRender = typeof MODE.afterShiftChange === 'function' && MODE.afterShiftChange(dk, empId, v, existing);
   resetModeCaches();
   const td = sel.parentElement;
   td.className = td.className.replace(/\bshift-\d+\b/, 'shift-' + v);
@@ -1047,8 +1063,10 @@ export function holidayShiftsCount(empId, y, m) {
     const dk = dateKey(y, m, d);
     if (!holidaySet.has(dk)) continue;
     const v = state.schedule[dk] ? state.schedule[dk][String(empId)] : undefined;
-    const isTour = typeof MODE.isTourShift === 'function' ? MODE.isTourShift : MODE.isWorkShift;
-    if (isTour(v)) count++;
+    const isTour = typeof MODE.isTourShiftAt === 'function'
+      ? MODE.isTourShiftAt(empId, dk, v)
+      : (typeof MODE.isTourShift === 'function' ? MODE.isTourShift(v) : MODE.isWorkShift(v));
+    if (isTour) count++;
   }
   return count;
 }

@@ -61,7 +61,9 @@ fiindcă valorile 1–19 au acum alt înțeles. „Alte ore” stau separat în 
 noaptea de 8h, împărțită pe zile calendaristice: 2h în ziua de start (22–24) + 6h în ziua cu
 codul 4 (00–06); totalul T1+T4 = 6h în ziua de start + 6h a doua zi. Weekendul/sărbătoarea se
 împart la fel (2h + 6h, adică 6h + 6h cu cele 4h de T1). La granița de lună, cele 6h de după
-miezul nopții se numără în luna următoare (ca la T4 din Dispecer).
+miezul nopții se numără în luna următoare (ca la T4 din Dispecer). T4 rămâne cuplat cu T1 la
+adăugare (4 fără T1 ieri este blocat), dar poate fi scos sau schimbat direct din dropdown cu
+avertisment (T1 rămâne fără noapte, 4h în loc de 12h).
 
 T1–T4 sunt ture principale, generate automat: **4 dispeceri pe zi** (T1, T2, T3, T4).
 T5–T8 sunt suplimentare, doar manuale; se fixează cu 📌 și se păstrează la regenerare/Curăță.
@@ -194,11 +196,21 @@ modulele în `src/core/ui/versions.js` / bundle-urile de pagină):
 - Marcajul „T4” de sub `T1` și din Excel apare doar când `T1` are efectiv noaptea
   (cod 4 în ziua următoare sau presupunerea de la sfârșitul lunii). În tabel este suprapus
   discret în colțul celulei, ca să rămână lizibil și pe chenarul de sărbătoare/weekend.
-- `T4` rămâne cuplat cu `T1`: codul `4` poate fi pus doar aceleiași persoane care are `T1`
-  în ziua anterioară. Când se fixează un `T1`, `T4` din ziua următoare se mută automat pe
-  aceeași persoană; când se scoate `T1`, `T4` rămas orfan se curăță automat. Dacă ziua
-  următoare are deja altă tură la acea persoană, editarea este blocată până se schimbă ziua.
+- `T4` rămâne cuplat cu `T1` la adăugare: codul `4` poate fi pus doar aceleiași persoane care
+  are `T1` în ziua anterioară (`4` fără `T1` ieri este blocat). Când se fixează un `T1`, `T4`
+  din ziua următoare se pune automat pe aceeași persoană (dacă ziua nu are deja altă tură la ea);
+  `T4` rămas orfan de la altcineva se curăță automat.
+- `T4` se poate scoate sau schimba direct din dropdown (V2026.12.25), cu avertisment: `T1` din
+  ziua anterioară rămâne fără noapte (4h în loc de 12h). Când se scoate/schimbă `T1`, `T4` din
+  ziua următoare se curăță automat, inclusiv pinul lui.
+- Curățare: `Curăță` păstrează `T4` lângă `T1` fixat (📌) și șterge `T4`/pinurile orfane din luna
+  curățată, precum și la granița de lună; concediul pe interval curăță `T4` din ziua următoare și
+  pinul aferent; un pin fantomă rămas fără valoare nu mai readuce `T4` la regenerare.
+- Dacă ziua următoare are deja altă tură la acea persoană, `T1` nu se poate pune până nu se
+  schimbă ziua următoare.
 - Codul `4` rămâne selectabil manual doar pentru perechea validă, dar nu se fixează cu 📌.
+- Istoric: până în V2026.12.24 scoaterea `T4` după `T1` era blocată; din V2026.12.25 se face
+  direct din dropdown, cu avertisment.
 - La ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
   prima zi generată păstrează codul `4` „virtual” (0h, fără noapte și fără ore de weekend/
   sărbătoare/SLE în luna curentă).

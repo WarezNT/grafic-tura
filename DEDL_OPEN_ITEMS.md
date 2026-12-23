@@ -64,9 +64,11 @@ apoi se regenerează baseline-urile și se rulează toate probele.
       Excel-ul rămâne doar cu foaia `Grafic` (ture, absențe, consemn, totaluri).
 - [x] **Convenția T4 în interfață** — rămâne T1 în ziua de start și codul 4 în ziua
       următoare (T1 = 12h, codul 4 = 0h). Marcajul „T4” sub T1 (și în Excel) apare doar
-      când T1 are efectiv noaptea. La editare apar avertismente pentru T1 fără 4 mâine,
-      4 fără T1 ieri și pentru ruperea unei perechi T1↔4; codul 4 rămâne selectabil manual,
-      dar nu se fixează cu 📌.
+      când T1 are efectiv noaptea. La editare apar avertismente pentru T1 fără 4 mâine și
+      pentru scoaterea T4 după T1 (T1 rămâne fără noapte, 4h în loc de 12h); adăugarea unui
+      4 fără T1 ieri rămâne blocată. Codul 4 nu se fixează cu 📌; curățarea la ștergerea T1,
+      concediu pe interval și „Curăță” include T4 și pinul aferent (pinul fantomă nu mai
+      readuce T4 la regenerare).
 - [x] **Instruire / EMP / SSM doar în zile lucrătoare** — nu se planifică în weekend sau în
       zilele libere legale (dropdown, editare directă și aplicare pe interval). **CM (B) și
       CO (C)** nu se planifică sâmbăta/duminica.
@@ -85,8 +87,8 @@ Toate punctele de decizie sunt închise: 1–5 rezolvate, 6–10 neaplicabile/ig
 rezolvat.
 
 6. Reguli de generator: **nu se aplică** relaxarea pentru 4 oameni — în practică nu se
-   lucrează niciodată cu 4 dispeceri; minimul este 5. T4 rămâne cuplat cu T1, iar
-   weekendul liber legat a fost eliminat.
+   lucrează niciodată cu 4 dispeceri; minimul este 5. T4 rămâne cuplat cu T1 la adăugare
+   (poate fi scos direct, cu avertisment), iar weekendul liber legat a fost eliminat.
 7. `S` din foaia `Sarbatori` — **nu se aplică** (rămâne doar marcaj de sărbătoare legală în
    vechiul workbook; aplicația folosește calendarul propriu și nu generează `Pontaj`).
 8. Fixture cu grila ianuarie 2027 — **nu se aplică** (nu folosim workbook-ul ca referință).
@@ -168,10 +170,12 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
   12h, codul 4 are 0h;
 - marcajul „T4” sub T1 și în Excel apare doar când T1 are efectiv noaptea (cod 4 în ziua
   următoare sau presupunerea de la sfârșitul lunii);
-- avertismente la editare:
-  - T1 fără 4 în ziua următoare => doar 4h, nu 12h;
-  - 4 fără T1 în ziua anterioară => 0h, fără ore de noapte;
-  - schimbarea unui T1 când ziua următoare are 4, sau scoaterea unui 4 de după T1;
+- avertismente și blocaje la editare (V2026.12.25):
+  - T1 fără 4 în ziua următoare => avertisment: doar 4h, nu 12h;
+  - 4 fără T1 în ziua anterioară => adăugarea este blocată;
+  - scoaterea/schimbarea T4 după T1 => permisă direct din dropdown, cu avertisment: T1 rămâne fără noapte (4h în loc de 12h);
+  - schimbarea/scoaterea T1 când ziua următoare are 4 => T4 se curăță automat, inclusiv pinul;
+- curățare T4/pinuri: „Curăță” păstrează T4 lângă T1 fixat (📌) și șterge T4/pinurile orfane din luna curățată și la granița de lună; concediul pe interval curăță T4 din ziua următoare și pinul; pinul fantomă nu mai readuce T4 la regenerare;
 - codul 4 rămâne selectabil manual pentru corecții, dar nu se fixează cu 📌;
 - la ultima zi de lună, dacă luna următoare nu e generată, se presupune continuarea nopții;
 - prima zi generată păstrează codul 4 „virtual” (0h, fără noapte în luna curentă).
@@ -187,7 +191,7 @@ numeric) sunt același lucru; 4 este valoarea din date, T4 este numele afișat.
 
 **De decis:**
 - [x] „Weekend liber legat” — **eliminat**: nu mai există constrângere de alocare și nici avertisment sub tabel.
-- [x] T4 rămâne cuplat cu T1: T4 se poate pune doar aceleiași persoane care are T1 în ziua anterioară; la fixarea unui T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar T4 orfan se curăță.
+- [x] T4 rămâne cuplat cu T1 la adăugare: T4 se poate pune doar aceleiași persoane care are T1 în ziua anterioară; la fixarea unui T1, T4 din ziua următoare se mută automat pe aceeași persoană, iar T4 orfan se curăță. Din V2026.12.25 T4 se poate scoate/schimba direct din dropdown cu avertisment (T1 rămâne fără noapte, 4h în loc de 12h); curățarea la ștergerea T1, concediu pe interval și „Curăță” include T4 și pinul aferent (pinul fantomă nu mai readuce T4).
 - [x] Relaxarea pentru 4 oameni — **nu se aplică**: nu se lucrează niciodată cu 4 dispeceri; minimul practic este 5.
 
 ### 7. `S` din foaia `Sarbatori` — NU se aplică (decizie)

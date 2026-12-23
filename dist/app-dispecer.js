@@ -394,8 +394,9 @@
             <li><strong>T1+T4</strong> — aceeași persoană face T1 (06:00–10:00, 4h) și T4 (22:00–06:00 a doua zi, 8h) = 12h</li>
             <li><strong>T2</strong> (10:00–16:00, 6h)</li>
             <li><strong>T3</strong> (16:00–22:00, 6h)</li>
-            <li><strong>T4</strong> (22:00–06:00, 8h)</li>
+            <li><strong>T4</strong> (22:00–06:00, 8h) — T4 autonom, ales manual (fără T1+T4 în ziua anterioară)</li>
           </ul>
+          <p><strong>T4 de continuare:</strong> după T1+T4 (1) în ziua d, aplicația pune automat T4 (4) în ziua d+1, ca marcaj de continuare care ocupă ziua (nu este o tură T4 nouă). T4 de continuare are 0h proprii în ziua d+1 — se socotesc doar cele 6h din spill-ul de ieri — nu produce spill în ziua d+2 și nu se numără ca tură T4 în statistici sau la acoperirea slotului T4.</p>
           <p>Împreună acoperă 24h. Nu există configurare numerică: alocarea e automată, în funcție de numărul de dispeceri.</p>
         </div>
         <div class="help-section">
@@ -432,6 +433,7 @@
           <div class="help-section-title">🔄 Cum se alocă turele</div>
           <ul class="help-list">
             <li>Un <strong>bloc</strong> înseamnă <strong>T3 → T2 → T1+T4</strong> (3 zile la rând), plus dimineața de 6h în care se termină T4 (00:00–06:00), iar apoi o <strong>zi liberă întreagă</strong>. Un bloc nou începe abia după ziua liberă — altfel s-ar lucra 5 sau mai multe zile la rând.</li>
+            <li><strong>Continuare T4:</strong> după T1+T4, generatorul scrie T4 (valoarea 4) în ziua următoare ca marcaj de continuare care ocupă ziua; nu se scrie dacă persoana are acolo concediu sau o tură fixată manual (📌).</li>
             <li>În <strong>fiecare zi începe exact un bloc nou</strong> (tura T3). Așa, fiecare tură are un singur dispecer în fiecare zi, iar ceilalți sunt liberi.</li>
             <li><strong>Cine începe</strong> blocul se alege dintre candidații legali (care păstrează acoperirea și regulile), echitabil, printr-un <strong>scor ponderat pe praguri</strong>: <strong>ore în sărbători legale</strong> (după calendarul fiecăruia, prag 12h, pondere 7) → <strong>ore de weekend</strong> (sâmbătă/duminică, fără zilele de sărbătoare, prag 12h, pondere 6) → <strong>număr ture T1+T4</strong> din an (pondere 4) → <strong>ore totale</strong> (cu credit CO/CM, prag 24h, pondere 2), apoi id. Se compară doar candidații din fereastra de ore totale (toleranță un bloc 24h), ca un criteriu rar să nu suprasolicite pe cineva în zilele normale. De aceea nu lucrezi „mereu aceleași zile ale săptămânii”.</li>
             <li><strong>Orele de sărbători și de weekend</strong> se iau pe zile calendaristice reale: T1+T4 = 6h în ziua de start + 6h a doua zi, T4 singur = 2h + 6h, iar o zi care e și weekend și sărbătoare legală intră doar la sărbători, fără dublare, ca în statistici.</li>
@@ -444,6 +446,7 @@
         <div class="help-section">
           <div class="help-section-title">✕ Curăță</div>
           <p>Șterge <strong>doar turele generate</strong> pentru luna afișată. <strong>CO/CM/IL/EMP/Z/A și turele fixate manual (📌) se păstrează.</strong> Dispecerii și setările rămân neatinse. Cere confirmare înainte.</p>
+          <p>După „Curăță”, T4 de continuare rămas lângă un T1+T4 fixat manual (📌) se păstrează, iar continuările T4 orfane (fără T1+T4 în ziua anterioară) se șterg. Concediul pe interval curăță la fel T4 de continuare rămas orfan în ziua următoare.</p>
         </div>
         <div class="help-section">
           <div class="help-section-title">🏷️ Legendă ture</div>
@@ -460,7 +463,7 @@
             <span class="shift-pill pill-a" style="padding:3px 10px;font-size:12px">A — Autorizare anuală (6h)</span>
             <span class="shift-pill" style="padding:3px 10px;font-size:12px;background:var(--shift0-bg);color:var(--shift0-text)">L — Liber</span>
           </div>
-          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 singur rămâne doar pentru introducere manuală (ziua de după T4 rămâne „L”, dar are dedesubt marcajul „T4” — tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
+          <p style="margin-top:8px">Orele se contorizează real per tură: T1 = 4h, T2 = 6h, T3 = 6h, T4 = 8h (T1+T4 = 12h). <strong>T4 (22:00–06:00) se împarte pe zile calendaristice:</strong> 2h în ziua de start, 6h în ziua următoare (deci T1+T4 = 6h în ziua de start + 6h a doua zi). T4 de continuare (valoarea 4 imediat după T1+T4) are 0h proprii în ziua sa — se socotesc doar cele 6h din spill-ul de ieri — nu dă spill în ziua următoare și nu se numără ca tură T4 nouă. T4 ales manual fără T1+T4 în ziua anterioară (T4 autonom) are 8h: 2h în ziua de start + 6h a doua zi; ziua de după rămâne „L”, dar are dedesubt marcajul „T4” (tura continuă până la 06:00; la hover apare explicația, iar în Excel textul „T4” sub „L” și un comentariu). Dacă T4 începe în ultima zi a lunii, cele 6h se numără în prima zi a lunii următoare. <strong>IL, EMP, Z și A</strong> se aleg manual din dropdown, contează câte <strong>6h lucrate</strong> (și în weekend), nu acoperă nicio tură T1–T4, nu reduc norma și se păstrează la regenerare. În „pe interval” se aplică doar în zilele lucrătoare. <strong>Orele de weekend și de sărbătoare legală</strong> se iau din orele efectiv lucrate pe fiecare zi calendaristică (T4 se împarte 2h + 6h) și sunt defalcate fără suprapunere: dacă ziua este sărbătoare legală, orele intră la Sărb. h (chiar dacă e și sâmbătă/duminică); altfel, dacă e weekend, intră la Weekend. Aceleași ore pe zile calendaristice, fără dublare, stau la baza criteriilor de echitate.</p>
         </div>
       </div>
 
@@ -471,6 +474,7 @@
           <ul class="help-list">
             <li><strong>Cel mult un dispecer pe tură</strong> într-o zi; restul sunt liberi.</li>
             <li><strong>Bloc T3→T2→T1+T4</strong>; T1 și T4 sunt la aceeași persoană, în aceeași zi de start. După T1+T4 urmează dimineața de 6h (00:00–06:00) și apoi o zi liberă întreagă.</li>
+            <li><strong>Continuare T4</strong> — după T1+T4 (valoarea 1) în ziua d, generatorul scrie T4 (valoarea 4) în ziua d+1 ca marcaj de continuare care ocupă ziua (nu e tură nouă), dacă persoana nu are acolo concediu sau fixare (📌).</li>
             <li><strong>Odihnă minimă 11h</strong> între două ture consecutive și maximum <strong>4 zile lucrate la rând</strong>. Dacă o tură fixată manual lasă o odihnă sub 11h, perechea apare ca avertisment sub tabel („fixat manual”).</li>
             <li><strong>Acoperire 24h</strong> — în fiecare zi există câte un dispecer pe T1+T4, T2 și T3 (cu cel puțin 4 dispeceri și fără concedii suprapuse). Acoperirea și regulile au prioritate; doar dintre candidații care le păstrează se aplică echitatea. Dacă nu rămâne nimeni legal, tura rămâne goală cu avertisment ⚠️.</li>
             <li><strong>Echitate</strong> — între candidații legali (și în fereastra de 24h pe ore totale), cine începe un bloc se alege prin scor ponderat pe praguri: ore în sărbători legale (prag 12h, pondere 7) → ore de weekend fără sărbători (prag 12h, pondere 6) → număr de ture T1+T4 (pondere 4) → ore totale cu credit CO/CM (prag 24h, pondere 2) → id. Nu apar dispeceri „blocați” pe aceleași zile ale săptămânii.</li>
@@ -479,6 +483,7 @@
             <li><strong>Din Z nu se poate trece în T3</strong> (ziua următoare) — blocat automat și manual; invers, <strong>T3 → Z</strong> este permis.</li>
             <li><strong>Weekend liber legat</strong> — pe cât posibil, fiecare dispecer are în lună cel puțin un weekend complet liber (sâmbătă + duminică, fără tură). Nu începe un bloc cine și-ar pierde ultimul weekend liber posibil când există o alternativă legală. Cu concedii, sub 6 dispeceri sau acoperire strânsă nu se poate mereu — atunci apare ⚠️ sub tabel cu cei rămași fără weekend liber (la 5 dispeceri nu e posibil).</li>
             <li><strong>Redistribuire automată</strong> — dacă CO/CM lasă o tură fără nimeni într-o zi, aplicația caută cea mai bună reasignare a zilei (inclusiv lanțuri de mutări: A preia tura goală, B preia tura lui A ș.a.m.d.). Se aleg, în ordine: cât mai multe ture acoperite, echitatea (aceleași praguri ponderate ca la generare: sărbători legale 7 → weekend 6 → număr T1+T4 4 → ore totale 2), apoi orele brute și cât mai puține schimbări — cu 11h odihnă și max. 4 zile la rând. CO/CM nu se ating.</li>
+            <li><strong>Redistribuirea automată nu atinge T4</strong> — celulele T4 (autonome sau de continuare) nu sunt reasignate și nu sunt înlocuite cu T3; se redistribuie doar T1–T3. Acoperirea slotului T4 este contextuală: T4 după T1+T4 nu acoperă slotul T4 de azi.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -515,6 +520,8 @@
           <div class="help-section-title">📌 Mod de lucru cu ture fixate manual</div>
           <ul class="help-list">
             <li>Alegi tura din dropdown → celula primește 📌 și rămâne fixată: „Generare” completează restul în jurul ei, iar „Curăță” nu o șterge.</li>
+            <li><strong>T1+T4 pune automat T4 în ziua următoare</strong> (valoarea 4, marcaj de continuare care ocupă ziua); ștergerea sau schimbarea T1+T4 curăță automat T4 de continuare din ziua următoare și pinul lui. Dacă ștergi direct T4 de continuare, se scoate și T1+T4 din ziua anterioară (cu avertisment). Tabelul se re-randează imediat după editare, deci marcajul/valoarea T4 se actualizează pe loc.</li>
+            <li>Dacă ziua următoare are deja altă tură sau absență pentru acea persoană, T1+T4 se poate pune doar cu avertisment (confirmare), iar T4 nu se mai plasează automat acolo.</li>
             <li>Dacă fixarea încalcă o regulă, apare un dialog cu ce anume încalcă. „Anulează” renunță la schimbare; confirmarea o păstrează, cu avertisment.</li>
             <li>După generare, sub tabel rămân avertismentele: <strong>odihnă sub 11h</strong>, serii peste 4 zile (inclusiv din fixări), dubluri pe tură sau ture neacoperite.</li>
             <li>Corectezi din dropdown: schimbi tura fixată în L (sau într-o tură validă); pinul dispare și regenerarea poate realoca ziua.</li>
@@ -529,6 +536,7 @@
             <li>CO/CM acoperă și weekendul (afișat ca L, fără să consume normă).</li>
             <li>Datele pornesc pe prima zi a <strong>lunii afișate</strong>.</li>
             <li>Intervalul poate traversa mai multe luni.</li>
+            <li>La aplicare, T4 de continuare rămas orfan în ziua următoare se curăță automat.</li>
           </ul>
         </div>
         <div class="help-section">
@@ -549,7 +557,7 @@
           <div class="help-section-title">🎉 Sărbători legale</div>
           <p>Sărbătorile legale din România sunt calculate automat pentru orice an și marcate pe coloane. Ele <strong>nu schimbă acoperirea</strong> (dispeceratul lucrează 24/7), dar orele lucrate în ele intră ca prim criteriu de echitate la alocare.</p>
           <p><strong>🎉 Sărbători</strong> din bara de jos deschide pagina comună de setări: poți dezactiva o zi de bază, adăuga/edita zile noi apărute în cursul anului și reseta anul la lista de bază. Setările sunt comune pentru toate modulele.</p>
-          <p>Fiecare dispecer are în modalul de adăugare/editare câmpul <strong>Calendar Paște</strong> (Ortodox sau Catolic). Pentru cel catolic se înlocuiesc doar zilele mobile de Paște, iar norma, statisticile de sărbători și echitatea pe sărbători folosesc calendarul lui.</p> Pe carduri apare <em>„🎉 Sărb.: N lună · M an”</em>, iar în Statistici coloanele „🎉 Sărb.” și „🎉 Sărb. an” — le folosești ca să decizi manual cine lucrează în sărbători.</p>
+          <p>Fiecare dispecer are în modalul de adăugare/editare câmpul <strong>Calendar Paște</strong> (Ortodox sau Catolic). Pentru cel catolic se înlocuiesc doar zilele mobile de Paște, iar norma, statisticile de sărbători și echitatea pe sărbători folosesc calendarul lui.</p> Pe carduri apare <em>„🎉 Sărb.: N lună · M an”</em>, iar în Statistici coloanele „🎉 Sărb.” și „🎉 Sărb. an” — le folosești ca să decizi manual cine lucrează în sărbători.
         </div>
       </div>
 
@@ -558,7 +566,8 @@
         <div class="help-section">
           <div class="help-section-title">📊 Ore și normă în tabel</div>
           <ul class="help-list">
-            <li><strong>Lucrate</strong> — suma orelor reale pe ture (T1=4h, T2=6h, T3=6h, T4=8h).</li>
+            <li><strong>Lucrate</strong> — suma orelor reale pe ture (T1=4h, T2=6h, T3=6h, T4=8h). T4 de continuare (4 după 1) are 0h proprii; se socotesc doar cele 6h din spill-ul de ieri.</li>
+            <li><strong>T4 (ture)</strong> — coloana T4 și contorul de ture T4 numără doar T4 autonome (alese manual, fără T1+T4 în ziua anterioară); T4 de continuare (4 după 1) nu este tură T4 nouă și nu se adună.</li>
             <li><strong>CO/CM</strong> — orele de concediu (doar zile lucrătoare).</li>
             <li><strong>Normă</strong> — zilele lucrătoare (luni–vineri, fără sărbătorile legale) × 6h, minus 6h pentru fiecare zi de CO/CM.</li>
             <li><strong>An</strong> — pe fiecare card apare și situația pe an: ore de la prima lună generată din an (dacă ai generat tot anul, de la 1 ianuarie) până la luna afișată, față de norma aceleiași perioade minus CO/CM luat, plus câte zile de concediu are în an. Cu 20 de zile de CO legal (120h), norma anului scade de la 1500h la 1380h.</li>
@@ -571,7 +580,7 @@
             <li><strong>Carduri dispeceri</strong> — ore lucrate față de normă (procent), situația pe an (ore / normă an, cu CO scăzut), câte ture de fiecare tip (T1–T4, CO, CM, IL, EMP, Z, A), orele de noapte / weekend / sărbători legale (defalcate fără suprapunere), SLE = 2 × ore weekend + ore sărbători legale și „🎉 Sărb.” (numărul de ture în lună · în an).</li>
             <li><strong>Statistici ture</strong> — tabel detaliat cu ture pe tip, sărbători (lună și an), ore, normă, diferența (±) și coloanele de pontaj 🌙 Noapte / 📅 Weekend / 🎉 Sărb. h / SLE.</li>
             <li><strong>Statistici ture — anul …</strong> — același tabel, dar însumat de la 1 ianuarie până la luna afișată (doar lunile generate): ture pe tip, sărbători în an, ore, normă pe an, diferența (±) și totalurile de noapte/weekend/sărbători/SLE. Norma anului scade automat CO/CM.</li>
-            <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Aceleași ore pe zile calendaristice, fără dublare, stau și la baza criteriilor de echitate (sărbători, weekend). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
+            <li><strong>🎉 Sărb. h</strong> — orele efectiv lucrate în sărbători legale (T4 se împarte pe zile: 2h în ziua de start + 6h a doua zi; T4 de continuare are 0h proprii și nu dă spill a doua zi); nu se calculează ca număr de ture × 6. Orele sunt unice și defalcate fără suprapunere: dacă o zi este și weekend și sărbătoare legală, orele intră doar la <strong>Sărb. h</strong>, nu și la Weekend; astfel <strong>Weekend + Sărb. h + ore normale = Lucrate</strong>, iar SLE = 2 × Weekend + Sărb. h (fără dublare sau triplare). Aceleași ore pe zile calendaristice, fără dublare, stau și la baza criteriilor de echitate (sărbători, weekend). Coloana „🎉 Sărb.” / „🎉 Sărb. an” rămâne numărul de ture.</li>
           </ul>
           <p>Toate secțiunile se pot plia/desface cu butonul ▼/▶ din antetul lor.</p>
         </div>
@@ -686,7 +695,7 @@
   var STORAGE_KEY2 = "graficTura_dispecer";
   var VERSION_KEY2 = "graficTura_dispecer_version";
   var ORG_KEY2 = "graficTura_dispecer_org";
-  var APP_VERSION2 = "V2026.12.19";
+  var APP_VERSION2 = "V2026.12.20";
   var DB_NAME2 = "GraficTuraDispecerDB";
   var MODE2 = {
     id: "dispecer",
@@ -721,6 +730,134 @@
     },
     isTourShift(v) {
       return v >= 1 && v <= 4;
+    },
+    // Tură propriu-zisă în ziua dk: continuarea T4 (4 după 1) nu este o tură nouă.
+    isTourShiftAt(empId, dk, v) {
+      return v >= 1 && v <= 4 && !isT4ContinuationAt(empId, dk, v);
+    },
+    // Varianta B: T1+T4 (1) pune automat T4 (4) în ziua următoare (marcaj de continuare, ocupă ziua);
+    // la ștergerea/schimbarea T1+T4 se șterge automat T4-ul de continuare din ziua următoare.
+    afterShiftChange(dk, empId, v, existing) {
+      const eid = String(empId);
+      const nk = nextDateKeyOf(dk);
+      let pairChanged = false;
+      const clearNextPin4 = () => {
+        if (state.pinned && state.pinned[nk] && state.pinned[nk][eid] === 4) {
+          delete state.pinned[nk][eid];
+          if (!Object.keys(state.pinned[nk]).length) delete state.pinned[nk];
+          pairChanged = true;
+        }
+      };
+      if (existing === 1 && v !== 1) {
+        const nd = state.schedule[nk];
+        if (nd && nd[eid] === 4) {
+          nd[eid] = 0;
+          pairChanged = true;
+        }
+        clearNextPin4();
+      }
+      if (existing === 4 && v !== 4 && valueOn(empId, prevDateKeyOf(dk)) === 1) {
+        const pk = prevDateKeyOf(dk);
+        const pd = state.schedule[pk];
+        if (pd && pd[eid] === 1) {
+          pd[eid] = 0;
+          pairChanged = true;
+        }
+        if (state.pinned && state.pinned[pk] && state.pinned[pk][eid] === 1) {
+          delete state.pinned[pk][eid];
+          if (!Object.keys(state.pinned[pk]).length) delete state.pinned[pk];
+          pairChanged = true;
+        }
+      }
+      if (v === 1) {
+        const nd = state.schedule[nk];
+        const sameMonth = nk.slice(0, 7) === dk.slice(0, 7);
+        if (nd) {
+          const cur = nd[eid];
+          if (cur === void 0 || cur === 0 || cur === 4) {
+            if (cur !== 4) {
+              nd[eid] = 4;
+              pairChanged = true;
+            }
+          }
+        } else if (sameMonth) {
+          state.schedule[nk] = {};
+          state.schedule[nk][eid] = 4;
+          pairChanged = true;
+        }
+      }
+      if (pairChanged) {
+        try {
+          globalThis.saveState();
+        } catch (e) {
+        }
+      }
+      return true;
+    },
+    // Concediul pe interval suprascrie ziua: curăță continuarea T4 rămasă nepinată în ziua următoare.
+    afterLeaveInterval(empId, changedKeys) {
+      const eid = String(empId);
+      if (!Array.isArray(changedKeys)) return;
+      changedKeys.forEach((dk) => {
+        if (valueOn(empId, dk) === 1) return;
+        const nk = nextDateKeyOf(dk);
+        const nd = state.schedule[nk];
+        const pinned4 = state.pinned && state.pinned[nk] && state.pinned[nk][eid] === 4;
+        if (nd && nd[eid] === 4 && !pinned4) nd[eid] = 0;
+      });
+    },
+    // „Curăță”: păstrează T4 de continuare lângă T1+T4 fixat manual și curăță continuările orfane.
+    afterClearSchedule(y, m) {
+      const dim = daysInMonth(y, m);
+      for (let d = 1; d <= dim; d++) {
+        const dk = dateKey(y, m, d);
+        const day = state.schedule[dk];
+        if (!day) continue;
+        for (const eid in day) {
+          if (day[eid] !== 1) continue;
+          const nk = nextDateKeyOf(dk);
+          const sameMonth = nk.slice(0, 7) === dk.slice(0, 7);
+          const nd = state.schedule[nk];
+          if (nd) {
+            const cur = nd[eid];
+            if (cur === void 0 || cur === 0 || cur === 4) {
+              if (cur !== 4) nd[eid] = 4;
+            }
+          } else if (sameMonth) {
+            state.schedule[nk] = {};
+            state.schedule[nk][eid] = 4;
+          }
+        }
+      }
+      const lastDk = dateKey(y, m, dim);
+      const nfDk = nextDateKeyOf(lastDk);
+      const nf = state.schedule[nfDk];
+      if (nf) {
+        for (const eid in nf) {
+          if (nf[eid] !== 4) continue;
+          const pinned4 = state.pinned && state.pinned[nfDk] && state.pinned[nfDk][eid] === 4;
+          const prevVal = (state.schedule[lastDk] || {})[eid] || 0;
+          if (prevVal !== 1 && !pinned4) nf[eid] = 0;
+        }
+      }
+    },
+    validateShiftChange(dk, empId, v) {
+      const issues = [];
+      const eid = String(empId);
+      const existing = valueOn(empId, dk);
+      const nk = nextDateKeyOf(dk);
+      const nd = state.schedule[nk];
+      const curNext = nd ? nd[eid] || 0 : void 0;
+      if (v === 1 && nd && curNext !== 0 && curNext !== 4) {
+        issues.push("Ziua următoare are " + (SHIFT_NAMES2[curNext] || curNext) + " — T4 nu se poate pune automat acolo; schimbă mai întâi ziua următoare.");
+      }
+      if (existing === 1 && v !== 1 && curNext === 4) {
+        issues.push("Ziua următoare are T4 (continuare) — se scoate automat.");
+      }
+      if (existing === 4 && v !== 4 && valueOn(empId, prevDateKeyOf(dk)) === 1) {
+        issues.push("T4 este continuarea lui T1+T4 de ieri — se scoate și T1+T4 din ziua anterioară.");
+      }
+      return issues;
     },
     // Blocare dură: din Z nu se poate trece direct în T3 (ziua următoare); T3 → Z este permis.
     canChangeShift(dk, empId, v, existing) {
@@ -759,22 +896,38 @@
         const x = (state.schedule[k] || {})[String(id)];
         return x === void 0 ? 0 : x;
       };
-      const hasT4v = (x) => x === 1 || x === 4;
-      const covers = (x, t) => t === 1 ? x === 1 : t === 2 ? x === 2 : t === 3 ? x === 3 : x === 1 || x === 4;
-      const slots = v === 1 ? [1, 4] : v === 4 ? [4] : [v];
+      const isContVal = (id, k, x) => x === 4 && getV(id, prevOf(k)) === 1;
+      const coversAt = (id, k, x, t) => t === 1 ? x === 1 : t === 2 ? x === 2 : t === 3 ? x === 3 : x === 1 || x === 4 && !isContVal(id, k, x);
+      const slots = [1, 2, 3, 4].filter((t) => coversAt(empId, dk, v, t));
       for (const t of slots) {
-        const others = state.employees.filter((e) => e.id !== empId && covers(getV(e.id, dk), t)).map((e) => e.name);
+        const others = state.employees.filter((e) => e.id !== empId && coversAt(e.id, dk, getV(e.id, dk), t)).map((e) => e.name);
         if (others.length) issues.push("slotul " + SLOT_LABELS[t] + " e deja acoperit de " + others.join(", "));
       }
-      const prev = getV(empId, shiftDate(-1)), next = getV(empId, shiftDate(1));
-      const rest = (a, b) => !SHIFT_SPAN[a] || !SHIFT_SPAN[b] ? Infinity : 24 + SHIFT_SPAN[b][0] - SHIFT_SPAN[a][1];
-      if (rest(prev, v) < MIN_REST_H) issues.push("doar " + rest(prev, v) + "h odihnă față de " + SHIFT_NAMES2[prev] + " ieri (minim " + MIN_REST_H + "h)");
-      if (rest(v, next) < MIN_REST_H) issues.push("doar " + rest(v, next) + "h până la " + SHIFT_NAMES2[next] + " mâine (minim " + MIN_REST_H + "h)");
+      const prevDk = shiftDate(-1), nextDk = shiftDate(1);
+      const prev = getV(empId, prevDk), next = getV(empId, nextDk);
+      const restAt = (pk, a, ck, b) => {
+        if (!a || !b) return Infinity;
+        if (b === 4 && isContVal(empId, ck, b)) return Infinity;
+        const spanA = a === 4 && isContVal(empId, pk, a) ? [0, 6] : SHIFT_SPAN[a];
+        const spanB = SHIFT_SPAN[b];
+        if (!spanA || !spanB) return Infinity;
+        return 24 + spanB[0] - spanA[1];
+      };
+      const rPrev = restAt(prevDk, prev, dk, v);
+      if (rPrev < MIN_REST_H) issues.push("doar " + rPrev + "h odihnă față de " + SHIFT_NAMES2[prev] + " ieri (minim " + MIN_REST_H + "h)");
+      const rNext = restAt(dk, v, nextDk, next);
+      if (rNext < MIN_REST_H) issues.push("doar " + rNext + "h până la " + SHIFT_NAMES2[next] + " mâine (minim " + MIN_REST_H + "h)");
       if (v === 3 && prev === 9) issues.push("din Z nu se poate trece în T3 (ziua anterioară are Z)");
       if (v === 9 && next === 3) issues.push("din Z nu se poate trece în T3 (ziua următoare are T3)");
+      const spillsInto = (id, k) => {
+        const p = getV(id, prevOf(k));
+        if (p === 1) return true;
+        if (p === 4) return getV(id, prevOf(prevOf(k))) !== 1;
+        return false;
+      };
       const worked = (id, k) => {
         const x = getV(id, k);
-        return x >= 1 && x <= 4 || x >= 7 || hasT4v(getV(id, prevOf(k)));
+        return x >= 1 && x <= 4 || x >= 7 || spillsInto(id, k);
       };
       let before = 0, after = 0;
       for (let off = 1; off <= 6; off++) {
@@ -867,7 +1020,7 @@
       ["pill-t1", "T1+T4 &nbsp;06:00–10:00 + 22:00–06:00 (12h)"],
       ["pill-t2", "T2 &nbsp;10:00–16:00 (6h)"],
       ["pill-t3", "T3 &nbsp;16:00–22:00 (6h)"],
-      ["pill-t4", "T4 &nbsp;22:00–06:00 (8h) — doar manual"],
+      ["pill-t4", "T4 &nbsp;22:00–06:00 (8h) — manual sau continuare după T1+T4"],
       ["pill-co", "CO — Concediu Odihnă"],
       ["pill-cm", "CM — Concediu Medical"],
       ["pill-il", "IL — Instruire lunară (6h)"],
@@ -890,6 +1043,14 @@
       return t4SplitAdjust(empId, y, m, hours);
     },
     decorateStats(st, empId) {
+      let cont4 = 0;
+      const prefix = state.currentYear + "-" + pad(state.currentMonth) + "-";
+      for (const dk in state.schedule) {
+        if (!dk.startsWith(prefix)) continue;
+        const v = state.schedule[dk][String(empId)] || 0;
+        if (v === 4 && isT4ContinuationAt(empId, dk, v)) cont4++;
+      }
+      if (cont4) st.counts[4] = Math.max(0, (st.counts[4] || 0) - cont4);
       const sp = specialHours(empId, state.currentYear, state.currentMonth);
       st.nightHours = sp.night;
       st.weekendHours = sp.weekend;
@@ -914,8 +1075,11 @@
         const eid = Number(emp.id) || 0;
         return '<td class="emp-name-cell" tabindex="0" role="button" aria-label="Editează ' + escAttr(emp.name) + '" data-action="open-edit-employee" data-keydown="open-edit-employee" data-emp-id="' + eid + '">' + esc(emp.name) + "</td>";
       },
-      // ziua de după T4: cele 6h de la 00:00 la 06:00 aparțin acestei zile calendaristice — se vede „T4” sub celulă
+      // ziua de după T4: cele 6h de la 00:00 la 06:00 aparțin acestei zile calendaristice — se vede „T4” sub celulă.
+      // Dacă celula are deja valoarea T4 (continuare automată sau T4 manual), nu mai dublăm marcajul.
       cellExtra(emp, dk) {
+        const v = valueOn(emp.id, dk);
+        if (v === 4) return "";
         return prevDayIsT4(emp.id, dk) ? '<span class="t4-spill" data-tooltip="' + T4_SPILL_TIP + '">T4</span>' : "";
       }
     },
@@ -986,7 +1150,10 @@
           const day = state.schedule[dk];
           emps.forEach((e) => {
             const v = day[String(e.id)];
-            if (Number.isInteger(v) && v >= 0 && v < SHIFT_NAMES2.length) counts[e.id][v]++;
+            if (Number.isInteger(v) && v >= 0 && v < SHIFT_NAMES2.length) {
+              if (v === 4 && isT4ContinuationAt(e.id, dk, v)) return;
+              counts[e.id][v]++;
+            }
           });
         }
         if (!months.size) return "";
@@ -1032,14 +1199,14 @@
           { value: st.sleHours || 0, fg: "5B2C6F", bg: "F4ECF7" }
         ];
       },
-      dayText: (emp, dk, sv) => shiftLabel(sv) + (prevDayIsT4(emp.id, dk) ? "\nT4" : ""),
-      cellNote: (emp, dk) => prevDayIsT4(emp.id, dk) ? T4_SPILL_TIP : "",
+      dayText: (emp, dk, sv) => shiftLabel(sv) + (sv !== 4 && prevDayIsT4(emp.id, dk) ? "\nT4" : ""),
+      cellNote: (emp, dk) => receivesT4FromPrevDay(emp.id, dk) ? T4_SPILL_TIP : "",
       // comentariu pe celulă, ca sfatul din pagină
       legend: [
         ["T1+T4  06-10 + 22-06 (12h)", "D6EAF8", "1A5276"],
         ["T2  10-16 (6h)", "FDEBD0", "935116"],
         ["T3  16-22 (6h)", "AED6F1", "154360"],
-        ["T4  22-06 manual (8h)", "FAD7A0", "7E4D0E"],
+        ["T4  22-06 (8h manual / continuare)", "FAD7A0", "7E4D0E"],
         ["CO  Concediu", "E8D5F5", "6C3483"],
         ["CM  Medical", "E8E8E8", "555555"],
         ["IL  Instruire lunară", "F0F4F8", "2C3E50"],
@@ -1160,6 +1327,14 @@
     }
   };
   var CHANGELOG2 = {
+    "V2026.12.20": {
+      title: "T1+T4 pune automat T4 în ziua următoare; reparații T4",
+      items: [
+        { icon: "🔗", text: "T1+T4 (valoarea 1) pune automat T4 (valoarea 4) în ziua următoare, ca marcaj de continuare care ocupă ziua; la ștergerea/schimbarea T1+T4 se șterge automat și T4 din ziua următoare (inclusiv pinul)." },
+        { icon: "🧮", text: "T4 de continuare (4 după 1) nu adaugă ore proprii — doar cele 6h din spill-ul de ieri — și nu se numără ca tură T4 nouă sau la acoperirea slotului T4; T4 ales manual fără T1+T4 ieri rămâne T4 autonom de 8h (2h azi + 6h mâine)." },
+        { icon: "🛠️", text: "Tabelul se re-randează imediat după editare (marcajul T4 nu mai rămâne agățat); redistribuirea automată nu mai atinge T4 (nu-l mai suprascrie cu T3); „Curăță” și concediul pe interval păstrează perechea T1+T4–T4 și curăță continuările orfane." }
+      ]
+    },
     "V2026.12.19": {
       title: "Fairness DED pe sărbători, weekend și T1+T4",
       items: [
@@ -1441,17 +1616,50 @@
   var T4_SPILL_H = 6;
   var T4_SPILL_TIP = "Continuarea turei T4 începute ieri la 22:00 (00:00–06:00): 6h lucrate în această zi";
   var hasT4 = (v) => v === 1 || v === 4;
+  function nextDateKeyOf(dk) {
+    const d = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) + 1);
+    return dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function valueOn(empId, dk) {
+    return (state.schedule[dk] || {})[String(empId)] || 0;
+  }
+  function isT4ContinuationAt(empId, dk, v) {
+    if (v !== 4) return false;
+    return valueOn(empId, prevDateKeyOf(dk)) === 1;
+  }
+  function spillsIntoTomorrowAt(empId, dk, v) {
+    if (v === 1) return true;
+    if (v === 4) return !isT4ContinuationAt(empId, dk, v);
+    return false;
+  }
+  function spillsIntoTomorrow(empId, dk) {
+    return spillsIntoTomorrowAt(empId, dk, valueOn(empId, dk));
+  }
+  function receivesT4FromPrevDay(empId, dk) {
+    const pk = prevDateKeyOf(dk);
+    const pv = valueOn(empId, pk);
+    if (pv === 1) return true;
+    if (pv === 4) return valueOn(empId, prevDateKeyOf(pk)) !== 1;
+    return false;
+  }
   function prevDayIsT4(empId, dk) {
-    const d = new Date(+dk.slice(0, 4), +dk.slice(5, 7) - 1, +dk.slice(8, 10) - 1);
-    return hasT4((state.schedule[dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate())] || {})[String(empId)] || 0);
+    return receivesT4FromPrevDay(empId, dk);
   }
   function t4SplitAdjust(empId, y, m, hours) {
     const at = (yy, mm, dd) => (state.schedule[dateKey(yy, mm, dd)] || {})[String(empId)] || 0;
     const dim = daysInMonth(y, m);
     const prev = new Date(y, m - 2, 1), pdim = daysInMonth(prev.getFullYear(), prev.getMonth() + 1);
     let adj = 0;
-    if (hasT4(at(y, m, dim))) adj -= T4_SPILL_H;
-    if (hasT4(at(prev.getFullYear(), prev.getMonth() + 1, pdim))) adj += T4_SPILL_H;
+    const monthPrefix = y + "-" + pad(m) + "-";
+    for (const dk in state.schedule) {
+      if (!dk.startsWith(monthPrefix)) continue;
+      const v = state.schedule[dk][String(empId)] || 0;
+      if (v === 4 && isT4ContinuationAt(empId, dk, v)) adj -= SHIFT_HOURS2[4];
+    }
+    const lastDk = dateKey(y, m, dim);
+    if (spillsIntoTomorrowAt(empId, lastDk, at(y, m, dim))) adj -= T4_SPILL_H;
+    const prevLastDk = dateKey(prev.getFullYear(), prev.getMonth() + 1, pdim);
+    if (spillsIntoTomorrowAt(empId, prevLastDk, at(prev.getFullYear(), prev.getMonth() + 1, pdim))) adj += T4_SPILL_H;
     return hours + adj;
   }
   function prevDateKeyOf(dk) {
@@ -1465,10 +1673,10 @@
   function workedHoursForValue(empId, dk, v) {
     let h = 0;
     if (v === 1) h += 6;
-    else if (v === 4) h += 2;
-    else if (v === 2 || v === 3 || v === 7 || v === 8 || v === 9 || v === 10) h += 6;
-    const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
-    if (hasT4(pv)) h += 6;
+    else if (v === 4) {
+      if (!isT4ContinuationAt(empId, dk, v)) h += 2;
+    } else if (v === 2 || v === 3 || v === 7 || v === 8 || v === 9 || v === 10) h += 6;
+    if (receivesT4FromPrevDay(empId, dk)) h += 6;
     return h;
   }
   function workedHoursOnDay(empId, dk) {
@@ -1478,9 +1686,8 @@
   function nightHoursOnDay(empId, dk) {
     let h = 0;
     const v = (state.schedule[dk] || {})[String(empId)] || 0;
-    if (hasT4(v)) h += 2;
-    const pv = (state.schedule[prevDateKeyOf(dk)] || {})[String(empId)] || 0;
-    if (hasT4(pv)) h += 6;
+    if (v === 1 || v === 4 && !isT4ContinuationAt(empId, dk, v)) h += 2;
+    if (receivesT4FromPrevDay(empId, dk)) h += 6;
     return h;
   }
   function specialHours(empId, y, m) {
@@ -1527,13 +1734,17 @@
       if (mm > m) continue;
       months.add(mm);
       const v = state.schedule[dk][String(empId)] || 0;
-      hours += SHIFT_HOURS2[v] || 0;
+      if (v === 4 && isT4ContinuationAt(empId, dk, v)) {
+      } else {
+        hours += SHIFT_HOURS2[v] || 0;
+      }
       if (v === 5 || v === 6) {
         const dow = new Date(y, mm - 1, +dk.slice(8, 10)).getDay();
         if (dow !== 0 && dow !== 6 && !isHolidayForEmployee(emp, dk)) coDays++;
       }
     }
-    if (hasT4((state.schedule[dateKey(y, m, daysInMonth(y, m))] || {})[String(empId)] || 0)) hours -= T4_SPILL_H;
+    if (receivesT4FromPrevDay(empId, y + "-01-01")) hours += T4_SPILL_H;
+    if (spillsIntoTomorrow(empId, dateKey(y, m, daysInMonth(y, m)))) hours -= T4_SPILL_H;
     months.forEach((mm) => {
       norm += MODE2.expectedHoursFor(emp, y, mm) || 0;
     });
@@ -1635,11 +1846,14 @@
           c.holSets.set(id, _dispHolidaySet(e, year));
         }
         const v = day[id] || 0;
-        if (v >= 1 && v <= 4 || v >= 7) m.hours += SHIFT_HOURS2[v] || 0;
-        else if (v === 5 || v === 6) {
-          if (!isW && !(c.holSets.get(id) && c.holSets.get(id).has(dk))) m.hours += avg;
+        const cont4 = v === 4 && isT4ContinuationAt(e.id, dk, v);
+        if (!cont4) {
+          if (v >= 1 && v <= 4 || v >= 7) m.hours += SHIFT_HOURS2[v] || 0;
+          else if (v === 5 || v === 6) {
+            if (!isW && !(c.holSets.get(id) && c.holSets.get(id).has(dk))) m.hours += avg;
+          }
         }
-        if (v >= 1 && v <= 4 && (isW || c.holSets.get(id) && c.holSets.get(id).has(dk))) m.weekendShifts++;
+        if (v >= 1 && v <= 4 && !cont4 && (isW || c.holSets.get(id) && c.holSets.get(id).has(dk))) m.weekendShifts++;
         const wh = workedHoursOnDay(e.id, dk);
         const holSet = c.holSets.get(id);
         if (holSet && holSet.has(dk)) m.holidayHours += wh;
@@ -1678,15 +1892,23 @@
     const yesterday = (e) => hasHistory ? prev[String(e.id)] || 0 : virtual[e.id] || 0;
     const today = state.schedule[dk];
     const pinsToday = state.pinned && state.pinned[dk] || {};
-    const covers = (v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4;
-    const slotsOf = (v) => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
-    const slotPinned = (t) => Object.values(pinsToday).some((v) => covers(v, t));
-    const slotTaken = (v) => slotsOf(v).some(slotPinned);
+    const pinCovers = (eid, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4 && valueOn(eid, prevDateKeyOf(dk)) !== 1;
+    const slotPinned = (t) => Object.keys(pinsToday).some((eid) => pinCovers(eid, pinsToday[eid], t));
+    const slotTaken = (v) => {
+      if (v === 1) return slotPinned(1) || slotPinned(4);
+      if (v === 2) return slotPinned(2);
+      if (v === 3) return slotPinned(3);
+      return false;
+    };
     emps.forEach((e) => {
-      const next = BLOCK_NEXT[yesterday(e)] || 0;
-      if (next > 0 && !slotTaken(next)) {
+      const yVal = yesterday(e);
+      const next = BLOCK_NEXT[yVal] || 0;
+      if (next > 0 && !assigned.includes(e.id) && !slotTaken(next)) {
         today[String(e.id)] = next;
-        if (!assigned.includes(e.id)) assigned.push(e.id);
+        assigned.push(e.id);
+      } else if (yVal === 1 && !assigned.includes(e.id)) {
+        today[String(e.id)] = 4;
+        assigned.push(e.id);
       }
     });
     if (slotPinned(3)) return;
@@ -1761,13 +1983,21 @@
     if (!SHIFT_SPAN[prev] || !SHIFT_SPAN[cur]) return Infinity;
     return 24 + SHIFT_SPAN[cur][0] - SHIFT_SPAN[prev][1];
   }
+  function restBetweenAt(empId, prevDk, prev, curDk, cur) {
+    if (!prev || !cur) return Infinity;
+    if (cur === 4 && isT4ContinuationAt(empId, curDk, cur)) return Infinity;
+    const prevSpan = prev === 4 && isT4ContinuationAt(empId, prevDk, prev) ? [0, 6] : SHIFT_SPAN[prev];
+    const curSpan = SHIFT_SPAN[cur];
+    if (!prevSpan || !curSpan) return Infinity;
+    return 24 + curSpan[0] - prevSpan[1];
+  }
   function holidayShiftsYear(empId, y, uptoMonth) {
     let n = 0;
     const emp = state.employees.find((e) => e.id === empId);
     getLegalHolidaysFor(emp, y).forEach((h) => {
       if (parseInt(h.date.slice(5, 7), 10) > uptoMonth) return;
       const v = (state.schedule[h.date] || {})[String(empId)];
-      if (v >= 1 && v <= 4) n++;
+      if (v >= 1 && v <= 4 && !isT4ContinuationAt(empId, h.date, v)) n++;
     });
     return n;
   }
@@ -1807,7 +2037,7 @@
       restOk(e, t) {
         const y = (state.schedule[this.prevKey] || {})[String(e.id)] || 0;
         if (t === 3 && y === 9) return false;
-        return restBetween(y, t) >= MIN_REST_H;
+        return restBetweenAt(e.id, this.prevKey, y, dateKey(year, month, day), t) >= MIN_REST_H;
       }
     };
   }
@@ -1819,10 +2049,10 @@
     const ctx = dayContext(year, month, day);
     const pins = state.pinned && state.pinned[dk] || {};
     const isPinned = (e) => String(e.id) in pins;
-    const slotsOf = (v) => v === 1 ? [1, 4] : v === 4 ? [4] : [v];
-    const pinnedCovers = (t) => emps.some((e) => isPinned(e) && slotsOf(pins[String(e.id)]).includes(t));
-    const slotTakenByPin = (t) => slotsOf(t).some((s) => emps.some((e) => isPinned(e) && slotsOf(pins[String(e.id)]).includes(s)));
-    const avail = emps.filter((e) => val(e) < 5 && !isPinned(e));
+    const pinCovers = (eid, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4 && valueOn(eid, prevDateKeyOf(dk)) !== 1;
+    const pinnedCovers = (t) => emps.some((e) => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
+    const slotTakenByPin = (t) => emps.some((e) => isPinned(e) && pinCovers(String(e.id), pins[String(e.id)], t));
+    const avail = emps.filter((e) => (val(e) === 0 || val(e) >= 1 && val(e) <= 3) && !isPinned(e));
     const hrs = {}, fair = {};
     avail.forEach((e) => {
       hrs[e.id] = ctx.yearHours(e);
@@ -1867,7 +2097,8 @@
           taken.add(h.id);
         }
       }
-      const covered = [1, 2, 3, 4].filter((t) => pinnedCovers(t) || avail.some((e) => SLOT_VALUES[t].includes(final[e.id]))).length;
+      const finalValOf = (e) => Object.prototype.hasOwnProperty.call(final, e.id) ? final[e.id] : val(e);
+      const covered = [1, 2, 3, 4].filter((t) => emps.some((e) => pinCovers(String(e.id), finalValOf(e), t))).length;
       let holSq = 0, wkSq = 0, t14Sq = 0, tbSq = 0, sq = 0, changes = 0;
       avail.forEach((e) => {
         const { base, isHol } = fair[e.id];
@@ -1931,20 +2162,24 @@
     const gaps = [];
     const emps = state.employees;
     if (!emps.length) return gaps;
+    const coversSlot = (eid, dk, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4 && !isT4ContinuationAt(eid, dk, v);
     for (let d = 1; d <= daysInMonth(year, month); d++) {
-      const day = state.schedule[dateKey(year, month, d)];
+      const dk = dateKey(year, month, d);
+      const day = state.schedule[dk];
       if (!day || Object.keys(day).length < emps.length) continue;
-      const miss = [1, 2, 3, 4].filter((t) => !emps.some((e) => SLOT_VALUES[t].includes(day[String(e.id)])));
+      const miss = [1, 2, 3, 4].filter((t) => !emps.some((e) => coversSlot(e.id, dk, day[String(e.id)] || 0, t)));
       if (miss.length) gaps.push({ day: d, shifts: miss.map((t) => SLOT_LABELS[t]) });
     }
     return gaps;
   }
   function duplicateShifts(year, month) {
     const out = [];
+    const coversSlot = (eid, dk, v, t) => t === 1 ? v === 1 : t === 2 ? v === 2 : t === 3 ? v === 3 : v === 1 || v === 4 && !isT4ContinuationAt(eid, dk, v);
     for (let d = 1; d <= daysInMonth(year, month); d++) {
-      const day = state.schedule[dateKey(year, month, d)];
+      const dk = dateKey(year, month, d);
+      const day = state.schedule[dk];
       if (!day) continue;
-      const dup = [1, 2, 3, 4].filter((t) => state.employees.filter((e) => SLOT_VALUES[t].includes(day[String(e.id)])).length > 1);
+      const dup = [1, 2, 3, 4].filter((t) => state.employees.filter((e) => coversSlot(e.id, dk, day[String(e.id)] || 0, t)).length > 1);
       if (dup.length) out.push({ day: d, shifts: dup.map((t) => SLOT_LABELS[t]) });
     }
     return out;
@@ -1966,7 +2201,7 @@
       emps.forEach((e) => {
         const cur = day[String(e.id)] || 0;
         const prev = prevDay2[String(e.id)] || 0;
-        const rest = restBetween(prev, cur);
+        const rest = restBetweenAt(e.id, pk, prev, dk, cur);
         if (rest >= MIN_REST_H) return;
         const pinned = Object.prototype.hasOwnProperty.call(pinToday, String(e.id)) || Object.prototype.hasOwnProperty.call(pinPrev, String(e.id));
         out.push({ day: d, name: e.name, from: prev, to: cur, rest, pinned });
@@ -4622,7 +4857,7 @@
     if (typeof top.click === "function") top.click();
     if (window.getComputedStyle(top).display !== "none") top.style.display = "none";
   });
-  var COMMIT_COUNT = 168;
+  var COMMIT_COUNT = 169;
   var DB_VERSION = 1;
   var DB_STORE = "state";
   var idbAdapter = globalThis.GT.platform.createIdb({
@@ -5322,6 +5557,13 @@
     if (state.consemn) consemnKeys.forEach((k) => {
       delete state.consemn[k];
     });
+    if (typeof MODE.afterClearSchedule === "function") {
+      try {
+        MODE.afterClearSchedule(y, m);
+      } catch (e) {
+        console.warn("afterClearSchedule:", e);
+      }
+    }
     unmarkMonthGenerated(y, m);
     state.genDay = 0;
     state.genStats = null;
@@ -5356,6 +5598,7 @@
     const end = /* @__PURE__ */ new Date(to + "T00:00:00");
     const empForLeave = state.employees.find((e) => e.id === modalEmpId) || null;
     const skipHoliday = Array.isArray(MODE.leaveSkipHoliday) ? MODE.leaveSkipHoliday : [];
+    const changedKeys = [];
     let count = 0, skippedWeekend = 0, skippedHoliday = 0, skippedRule = 0;
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       if (MODE.leaveSkipWeekend.includes(type) && (d.getDay() === 0 || d.getDay() === 6)) {
@@ -5377,11 +5620,23 @@
       }
       if (!state.schedule[dk]) state.schedule[dk] = {};
       state.schedule[dk][String(modalEmpId)] = type;
+      changedKeys.push(dk);
+      if (state.pinned && state.pinned[dk] && Object.prototype.hasOwnProperty.call(state.pinned[dk], String(modalEmpId))) {
+        delete state.pinned[dk][String(modalEmpId)];
+        if (!Object.keys(state.pinned[dk]).length) delete state.pinned[dk];
+      }
       if (state.consemn && MODE.leaveTypes[type] && state.consemn[dk]) {
         delete state.consemn[dk][String(modalEmpId)];
         if (!Object.keys(state.consemn[dk]).length) delete state.consemn[dk];
       }
       count++;
+    }
+    if (typeof MODE.afterLeaveInterval === "function") {
+      try {
+        MODE.afterLeaveInterval(modalEmpId, changedKeys);
+      } catch (e) {
+        console.warn("afterLeaveInterval:", e);
+      }
     }
     resetModeCaches2();
     globalThis.saveState();
@@ -5500,7 +5755,7 @@
     pinShift(dk, empId, v);
     setShift(dk, empId, v);
     resetModeCaches2();
-    const needRender = typeof MODE.afterShiftChange === "function" && MODE.afterShiftChange(dk, empId, v);
+    const needRender = typeof MODE.afterShiftChange === "function" && MODE.afterShiftChange(dk, empId, v, existing);
     resetModeCaches2();
     const td = sel.parentElement;
     td.className = td.className.replace(/\bshift-\d+\b/, "shift-" + v);
@@ -5534,8 +5789,8 @@
       const dk = dateKey(y, m, d);
       if (!holidaySet.has(dk)) continue;
       const v = state.schedule[dk] ? state.schedule[dk][String(empId)] : void 0;
-      const isTour = typeof MODE.isTourShift === "function" ? MODE.isTourShift : MODE.isWorkShift;
-      if (isTour(v)) count++;
+      const isTour = typeof MODE.isTourShiftAt === "function" ? MODE.isTourShiftAt(empId, dk, v) : typeof MODE.isTourShift === "function" ? MODE.isTourShift(v) : MODE.isWorkShift(v);
+      if (isTour) count++;
     }
     return count;
   }
